@@ -47,6 +47,9 @@ const TEMPLATE_NAMES: Record<string, string> = {
   'golden-milestone': 'Golden Rooftop Soirée (Men & Young Adults 20+ Yrs)',
   'vintage-distillery-milestone': 'Oak & Amber Supper Club (Men 30–55 Yrs)',
   'couture-botanical-women': 'Parisian Botanical Couture (Women 20+ Yrs)',
+  'royal-express-giftbox': 'Royal Express & Gift Box (1st Birthday)',
+  'birthday-mela-carnival': 'Birthday Mela & Gift Chest (Kids 1–5 Yrs)',
+  'royal-wax-seal-keepsake': 'Wax-Sealed Royal Keepsake (Milestone Birthday)',
   'emerald-heirloom-jubilee': 'Warm Heritage Golden Years (Seniors 60+ Yrs)',
   'birthday-joy': 'Golden Rooftop Soirée (Youngster 18–29 Yrs)',
   // Engagement

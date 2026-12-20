@@ -1,0 +1,42 @@
+.ih-royal-express.ih-stage-root {
+  background-image:
+    radial-gradient(circle at 25px 25px, rgba(200, 161, 90, 0.13) 1.75px, transparent 0),
+    radial-gradient(circle at 75px 75px, rgba(14, 77, 92, 0.08) 1.75px, transparent 0);
+  background-size: 100px 100px;
+}
+
+.re-mughal-arch {
+  border-radius: 210px 210px 28px 28px;
+}
+
+@keyframes reSkyLanternFloat {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.84);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.96;
+  }
+  85% {
+    opacity: 0.88;
+  }
+  100% {
+    transform: translateY(-92vh) translateX(var(--re-drift, 24px)) scale(1.08);
+    opacity: 0;
+  }
+}
+
+.re-sky-lantern {
+  position: fixed;
+  bottom: -64px;
+  z-index: 48;
+  pointer-events: none;
+  animation: reSkyLanternFloat 6.2s ease-in-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .re-sky-lantern {
+    display: none;
+  }
+}
+

@@ -100,8 +100,91 @@
 }
 
 .hg-layer-video {
-  z-index: 2;
+  z-index: 3;
   object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.16s linear;
+}
+
+.hg-layer-video.is-playing {
+  opacity: 1;
+}
+
+.hg-layer-video-closed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.9s ease, transform 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hg-mode-video.is-native-video .hg-layer-open,
+.hg-mode-video.is-native-video.is-opening .hg-layer-open {
+  transform: none;
+}
+
+.hg-mode-video.is-native-video .hg-layer-video-closed.is-faded {
+  opacity: 0;
+  transform: scale(1);
+  transition: opacity 0.35s ease 0.45s;
+}
+
+.hg-mode-video.is-video-fallback .hg-layer-video-closed {
+  transform: scale(1.015);
+}
+
+.hg-mode-video.is-video-fallback .hg-layer-video-closed.is-faded {
+  opacity: 0;
+  transform: scale(1.07);
+}
+
+.hg-video-tap-zone {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  cursor: pointer;
+}
+
+.hg-mode-video .hg-proclamation {
+  z-index: 10;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.72s ease 0.1s, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.hg-mode-video.is-opening:not(.is-revealed) .hg-proclamation {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.hg-mode-video.is-revealed .hg-proclamation {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hg-alcove-milestone {
+  font-family: var(--hg-eyebrow-font, 'Cinzel', Georgia, serif);
+  font-size: clamp(9.5px, calc(var(--hg-stage-w, 400px) * 0.024), 12px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hg-accent-gold, #c8a15a);
+  margin: calc(var(--hg-stage-w, 400px) * 0.01) 0 0;
+}
+
+.hg-closed-milestone {
+  font-family: var(--hg-eyebrow-font, 'Cinzel', Georgia, serif);
+  font-size: clamp(10px, calc(var(--hg-stage-w, 400px) * 0.026), 13px);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hg-accent-gold, #f0ca69);
+  margin: 4px 0 0;
 }
 
 /* Warm Dawn Light Bloom */
@@ -588,7 +671,8 @@
 
 .hg-mode-envelope .hg-closed-top-crest,
 .hg-mode-card .hg-closed-top-crest,
-.hg-mode-gatefold .hg-closed-top-crest {
+.hg-mode-gatefold .hg-closed-top-crest,
+.hg-mode-video.is-light-alcove .hg-closed-top-crest {
   background: radial-gradient(
     ellipse at center,
     rgba(252, 246, 232, 0.86) 0%,
@@ -642,7 +726,8 @@
 
 .hg-mode-envelope.is-light-alcove .hg-closed-blessing,
 .hg-mode-card.is-light-alcove .hg-closed-blessing,
-.hg-mode-gatefold.is-light-alcove .hg-closed-blessing {
+.hg-mode-gatefold.is-light-alcove .hg-closed-blessing,
+.hg-mode-video.is-light-alcove .hg-closed-blessing {
   color: var(--hg-primary-ink, #5f161d);
   text-shadow: none;
 }
@@ -659,7 +744,8 @@
 
 .hg-mode-envelope.is-light-alcove .hg-closed-eyebrow,
 .hg-mode-card.is-light-alcove .hg-closed-eyebrow,
-.hg-mode-gatefold.is-light-alcove .hg-closed-eyebrow {
+.hg-mode-gatefold.is-light-alcove .hg-closed-eyebrow,
+.hg-mode-video.is-light-alcove .hg-closed-eyebrow {
   color: var(--hg-secondary-ink, #4e3930);
   text-shadow: none;
 }
@@ -676,7 +762,8 @@
 
 .hg-mode-envelope.is-light-alcove .hg-closed-names,
 .hg-mode-card.is-light-alcove .hg-closed-names,
-.hg-mode-gatefold.is-light-alcove .hg-closed-names {
+.hg-mode-gatefold.is-light-alcove .hg-closed-names,
+.hg-mode-video.is-light-alcove .hg-closed-names {
   color: var(--hg-primary-ink, #2a1a14);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
 }
@@ -717,14 +804,15 @@
 
 .hg-mode-envelope.is-light-alcove .hg-closed-tagline,
 .hg-mode-card.is-light-alcove .hg-closed-tagline,
-.hg-mode-gatefold.is-light-alcove .hg-closed-tagline {
+.hg-mode-gatefold.is-light-alcove .hg-closed-tagline,
+.hg-mode-video.is-light-alcove .hg-closed-tagline {
   color: var(--hg-primary-ink, #3b4b38);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
   background: radial-gradient(
     ellipse at center,
-    rgba(252, 246, 234, 0.92) 0%,
-    rgba(252, 246, 234, 0.65) 75%,
-    rgba(252, 246, 234, 0) 100%
+    rgba(255, 249, 237, 0.94) 0%,
+    rgba(255, 249, 237, 0.82) 72%,
+    rgba(255, 249, 237, 0) 100%
   );
 }
 

@@ -1,0 +1,23 @@
+.ih-wax-keepsake.ih-stage-root {
+  background-image:
+    radial-gradient(rgba(198, 151, 73, 0.09) 1px, transparent 0),
+    radial-gradient(rgba(142, 36, 56, 0.04) 1px, transparent 0);
+  background-size: 36px 36px;
+  background-position: 0 0, 18px 18px;
+}
+
+.wk-folio-frame {
+  position: relative;
+  border: 1px solid rgba(198, 151, 73, 0.45);
+  box-shadow:
+    0 24px 55px -20px rgba(77, 45, 34, 0.2),
+    inset 0 0 0 6px rgba(255, 253, 249, 0.85),
+    inset 0 0 0 7px rgba(198, 151, 73, 0.35);
+}
+
+.wk-ribbon-tag {
+  background: linear-gradient(135deg, #8E2438 0%, #6D1829 100%);
+  color: #FCF2DF;
+  border: 1px solid rgba(230, 201, 135, 0.55);
+}
+

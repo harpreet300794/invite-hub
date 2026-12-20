@@ -69,6 +69,9 @@ const GulabMahal = React.lazy(() => import('./gulab-mahal/Template'));
 const PhulkariCelebration = React.lazy(() => import('./phulkari-celebration/Template'));
 const CoastalPearl = React.lazy(() => import('./coastal-pearl/Template'));
 const GoldenMilestone = React.lazy(() => import('./golden-milestone/Template'));
+const RoyalExpressGiftbox = React.lazy(() => import('./royal-express-giftbox/Template'));
+const BirthdayMelaCarnival = React.lazy(() => import('./birthday-mela-carnival/Template'));
+const RoyalWaxSealKeepsake = React.lazy(() => import('./royal-wax-seal-keepsake/Template'));
 const SilverJubilee = React.lazy(() => import('./silver-jubilee/Template'));
 const CelestialLullaby = React.lazy(() => import('./celestial-lullaby/Template'));
 const HearthHeritage = React.lazy(() => import('./hearth-heritage/Template'));
@@ -461,6 +464,36 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     category: 'birthday',
     description: 'Luminous alabaster garden orangerie birthday salon for women (20+ yrs) with wax-seal envelope opening, editorial magazine layout & pressed-flower patisserie cake',
     component: Catalog.CoutureBotanicalWomen,
+  },
+  'royal-express-giftbox': {
+    id: 'royal-express-giftbox-01',
+    slug: 'royal-express-giftbox',
+    componentName: 'RoyalExpressGiftboxTemplate',
+    themeId: 'b1700011-1111-4222-8333-000000000011',
+    name: 'Royal Express & Gift Box (1st Birthday)',
+    category: 'birthday',
+    description: 'Peacock-teal & marigold royal first birthday suite featuring gift-box unboxing video gate, Mughal arch hero portrait, floating sky lanterns, dress palette swatches & interactive wish cake',
+    component: RoyalExpressGiftbox,
+  },
+  'birthday-mela-carnival': {
+    id: 'birthday-mela-carnival-01',
+    slug: 'birthday-mela-carnival',
+    componentName: 'BirthdayMelaCarnivalTemplate',
+    themeId: 'b1700012-1111-4222-8333-000000000012',
+    name: 'Birthday Mela & Gift Chest (Kids 1–5 Yrs)',
+    category: 'birthday',
+    description: 'Warm sunlit cream & terracotta Birthday Mela suite with festive gift-unwrapping opening video, bunting garlands, playful safari animal friends, countdown & interactive mela cake',
+    component: BirthdayMelaCarnival,
+  },
+  'royal-wax-seal-keepsake': {
+    id: 'royal-wax-seal-keepsake-01',
+    slug: 'royal-wax-seal-keepsake',
+    componentName: 'RoyalWaxSealKeepsakeTemplate',
+    themeId: 'b1700013-1111-4222-8333-000000000013',
+    name: 'Wax-Sealed Royal Keepsake (Milestone Birthday)',
+    category: 'birthday',
+    description: 'Heirloom deckle-edge cotton parchment birthday suite with wax-seal envelope unsealing opening video, rosewood medallion crest, candlelight keepsake gallery & interactive wish cake',
+    component: RoyalWaxSealKeepsake,
   },
   'golden-jubilee-50th': {
     id: 'golden-jubilee-50th-01',
@@ -1066,6 +1099,12 @@ export const TEMPLATE_COMPONENTS: Record<string, React.ComponentType<{ data: any
   'MermaidLagoonGirlsTemplate': Catalog.MermaidLagoonGirls,
   'VelvetFestivalPassTemplate': Catalog.VelvetFestivalPass,
   'CoutureBotanicalWomenTemplate': Catalog.CoutureBotanicalWomen,
+  'RoyalExpressGiftboxTemplate': RoyalExpressGiftbox,
+  'royal-express-giftbox': RoyalExpressGiftbox,
+  'BirthdayMelaCarnivalTemplate': BirthdayMelaCarnival,
+  'birthday-mela-carnival': BirthdayMelaCarnival,
+  'RoyalWaxSealKeepsakeTemplate': RoyalWaxSealKeepsake,
+  'royal-wax-seal-keepsake': RoyalWaxSealKeepsake,
   'GoldenJubilee50thTemplate': Catalog.GoldenJubilee50th,
   'RubyRomance40thTemplate': Catalog.RubyRomance40th,
   'BohoSunsetVowsTemplate': Catalog.BohoSunsetVows,

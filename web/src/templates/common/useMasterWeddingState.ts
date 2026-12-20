@@ -380,6 +380,15 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
     [musicPlaying, previewMode, safeAudioUrl, stopAudio]
   );
 
+  const replayOpening = useCallback(() => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    setIsOpeningDoor(false);
+    setCurtainOpen(false);
+  }, []);
+
   const handleOpenInvitation = useCallback(() => {
     if (isOpeningDoor || curtainOpen) return;
     setIsOpeningDoor(true);
@@ -819,6 +828,7 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
     curtainOpen,
     isOpeningDoor,
     handleOpenInvitation,
+    replayOpening,
     mobileNavOpen,
     setMobileNavOpen,
     musicPlaying,

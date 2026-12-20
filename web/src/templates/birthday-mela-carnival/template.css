@@ -1,0 +1,77 @@
+.ih-birthday-mela.ih-stage-root {
+  background-color: var(--occ-bg);
+}
+
+.mela-hero-banner {
+  position: relative;
+  background: linear-gradient(180deg, #F7DCAE 0%, #FFF0D5 66%, #E8EFDC 100%);
+  isolation: isolate;
+}
+
+.ih-birthday-mela[data-theme='safari-sunburst'] .mela-hero-banner {
+  background: linear-gradient(180deg, #28331F 0%, #1C2416 70%, #141B0F 100%);
+}
+
+.ih-birthday-mela[data-theme='pastel-carousel'] .mela-hero-banner {
+  background: linear-gradient(180deg, #E0F2FE 0%, #EFF8FF 70%, #FFF9F2 100%);
+}
+
+.ih-birthday-mela[data-theme='fairy-twilight'] .mela-hero-banner {
+  background: linear-gradient(180deg, #F5E8FF 0%, #FDF4FF 72%, #FFF9ED 100%);
+}
+
+.mela-hero-curve::after {
+  content: '';
+  position: absolute;
+  inset: auto -6% -80px;
+  height: 150px;
+  background: var(--occ-bg);
+  border-radius: 50% 50% 0 0;
+  z-index: -1;
+}
+
+@keyframes melaBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-9px); }
+}
+
+.mela-bob {
+  animation: melaBob 3s ease-in-out infinite;
+}
+
+@keyframes melaTwinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.mela-star {
+  animation: melaTwinkle 2.8s ease-in-out infinite;
+}
+
+.mela-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.85rem 1.45rem;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  text-transform: uppercase;
+  box-shadow: 0 5px 0 #91483E;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mela-pill-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #91483E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mela-bob,
+  .mela-star {
+    animation: none !important;
+  }
+}
+

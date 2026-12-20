@@ -9,6 +9,8 @@ export interface HeritageProclamationInfo {
   dateText: string;
   timeText: string;
   venueText: string;
+  /** When true, renders `p2` as a milestone badge instead of `p1 & p2` (for birthday / single-honoree invites). */
+  p2IsMilestone?: boolean;
 }
 
 export interface HeritageFallbackPalette {
@@ -42,7 +44,7 @@ export function HeritageGateFallback({
   hasWatermark = false,
   palette,
 }: HeritageGateFallbackProps) {
-  const { blessingLine, eyebrowLine, p1, p2, initial1, initial2, tagline, dateText, timeText, venueText } =
+  const { blessingLine, eyebrowLine, p1, p2, initial1, initial2, tagline, dateText, timeText, venueText, p2IsMilestone } =
     proclamation;
 
   const isDark = palette?.variant === 'dark-alcove';
@@ -92,7 +94,7 @@ export function HeritageGateFallback({
 
         <h1 className="hg-fallback-names" style={{ color: primaryInk }}>
           {p1}
-          {p2 ? (
+          {p2 && !p2IsMilestone ? (
             <>
               {' '}
               <span className="hg-fallback-amp" style={{ color: accent }}>
@@ -102,6 +104,11 @@ export function HeritageGateFallback({
             </>
           ) : null}
         </h1>
+        {p2 && p2IsMilestone && (
+          <p className="hg-fallback-eyebrow" style={{ color: accent, marginTop: '-6px', marginBottom: '10px' }}>
+            {p2}
+          </p>
+        )}
 
         {(dateText || timeText || venueText) && (
           <div className="hg-fallback-meta" style={{ borderColor: `${accent}4D`, color: secondaryInk }}>

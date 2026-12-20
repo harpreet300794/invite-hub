@@ -37,6 +37,8 @@ export interface HeritageGateThemeConfig {
   };
   alcoveBox?: { topPct: number; leftPct: number; rightPct: number; bottomPct: number };
   lamps?: Array<{ leftPct: number; topPct: number; sizeRatio?: number; color?: string }>;
+  videoTiming?: { revealAtMs?: number; holdAfterEndMs?: number; fallbackDurationMs?: number };
+  gateAriaLabel?: string;
   palette: HeritageFallbackPalette & {
     ctaOuterGradient: string;
     ctaInnerGradient: string;
@@ -125,6 +127,7 @@ export function HeritageOpeningGate({
   const [stage, setStage] = useState<RevealStage>('idle');
   const [isExiting, setIsExiting] = useState(false);
   const [assetError, setAssetError] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
 
   const [boxMetrics, setBoxMetrics] = useState<BoxMetrics>({
     stageW: 410,
@@ -247,11 +250,25 @@ export function HeritageOpeningGate({
     if (stage !== 'idle') return;
     setStage('opening');
 
-    if (config.mode === 'video' && videoRef.current) {
+    if (config.mode === 'video' && videoRef.current && !videoFailed) {
       videoRef.current.currentTime = 0;
       void videoRef.current.play().catch(() => {
-        /* fallback safely handled by timers */
+        /* fallback safely handled by closed->open crossfade and timers */
+        setVideoFailed(true);
       });
+    }
+
+    if (config.mode === 'video') {
+      const revealMs = config.videoTiming?.revealAtMs ?? 2800;
+      const holdMs = config.videoTiming?.holdAfterEndMs ?? 2200;
+      const fallbackDurMs = config.videoTiming?.fallbackDurationMs ?? 5200;
+      revealTimerRef.current = window.setTimeout(() => {
+        setStage('revealed');
+        autoAdvanceTimerRef.current = window.setTimeout(() => {
+          finishOpening(520);
+        }, Math.max(holdMs, fallbackDurMs - revealMs + 1000));
+      }, revealMs);
+      return;
     }
 
     const revealMs = config.mode === 'envelope' ? 1850 : 2000;
@@ -261,7 +278,24 @@ export function HeritageOpeningGate({
         finishOpening(520);
       }, 3000);
     }, revealMs);
-  }, [config.mode, finishOpening, onStartAudio, reducedMotion, stage]);
+  }, [config.mode, config.videoTiming, finishOpening, onStartAudio, reducedMotion, stage, videoFailed]);
+
+  const handleVideoEnded = useCallback(() => {
+    if (completedRef.current) return;
+    if (revealTimerRef.current !== null) {
+      window.clearTimeout(revealTimerRef.current);
+      revealTimerRef.current = null;
+    }
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+    setStage('revealed');
+    const holdMs = config.videoTiming?.holdAfterEndMs ?? 1900;
+    autoAdvanceTimerRef.current = window.setTimeout(() => {
+      finishOpening(520);
+    }, holdMs);
+  }, [config.videoTiming?.holdAfterEndMs, finishOpening]);
 
   const handleSkip = useCallback(() => {
     onStartAudio?.();
@@ -306,6 +340,7 @@ export function HeritageOpeningGate({
 
   const { palette, assets, mode } = config;
   const isDarkAlcove = palette.variant === 'dark-alcove';
+  const hasNativeVideo = mode === 'video' && Boolean(assets.videoSrc) && !videoFailed;
 
   const inlineThemeVars = useMemo(
     () =>
@@ -348,9 +383,9 @@ export function HeritageOpeningGate({
     );
   }
 
-  const { blessingLine, eyebrowLine, p1, p2, initial1, initial2, tagline, dateText, timeText, venueText } =
+  const { blessingLine, eyebrowLine, p1, p2, initial1, initial2, tagline, dateText, timeText, venueText, p2IsMilestone } =
     proclamation;
-  const isLongNames = p1.length + p2.length >= 19;
+  const isLongNames = p1.length + (p2IsMilestone ? 0 : p2.length) >= 19;
   const isIdle = stage === 'idle';
   const isOpeningOrRevealed = stage === 'opening' || stage === 'revealed';
   const isRevealed = stage === 'revealed';
@@ -376,13 +411,14 @@ export function HeritageOpeningGate({
       <p className="hg-alcove-eyebrow">{eyebrowLine || 'Wedding Invitation'}</p>
       <h2 className="hg-alcove-names">
         {p1}
-        {p2 ? (
+        {p2 && !p2IsMilestone ? (
           <>
             <span className="hg-alcove-amp"> &amp; </span>
             {p2}
           </>
         ) : null}
       </h2>
+      {p2 && p2IsMilestone && <p className="hg-alcove-milestone">{p2}</p>}
       <div className="hg-alcove-rule" aria-hidden="true">
         <span />
         <i />
@@ -401,13 +437,15 @@ export function HeritageOpeningGate({
   return (
     <section
       ref={gateRef}
-      className={`hg-gate hg-mode-${mode} ${isDarkAlcove ? 'is-dark-alcove' : 'is-light-alcove'} ${
+      className={`hg-gate hg-mode-${mode} ${
+        mode === 'video' ? (hasNativeVideo ? 'is-native-video' : 'is-video-fallback') : ''
+      } ${isDarkAlcove ? 'is-dark-alcove' : 'is-light-alcove'} ${
         isOpeningOrRevealed ? 'is-opening' : ''
       } ${isRevealed ? 'is-revealed' : ''} ${isExiting ? 'is-exiting' : ''}`}
       data-hg-theme={config.id}
       role="dialog"
       aria-modal="true"
-      aria-label={`${config.label} Wedding Cover`}
+      aria-label={config.gateAriaLabel || `${config.label} Invitation Cover`}
     >
       {/* Desktop Blurred Ambient Mirror Frame */}
       <div className="hg-ambient-backdrop" aria-hidden="true">
@@ -441,18 +479,37 @@ export function HeritageOpeningGate({
           aria-hidden="true"
         />
 
-        {/* Optional Native MP4/WebM Video Layer */}
-        {mode === 'video' && assets.videoSrc && (
-          <video
-            ref={videoRef}
-            src={assets.videoSrc}
-            poster={assets.closedImg}
-            muted
-            playsInline
-            preload="metadata"
-            className="hg-layer-video"
-            onError={() => setAssetError(true)}
-          />
+        {/* Optional Native MP4/WebM Video Layer + Smooth Closed Keyframe */}
+        {mode === 'video' && (
+          <>
+            <img
+              src={assets.closedImg}
+              alt=""
+              className={`hg-layer-video-closed ${isOpeningOrRevealed ? 'is-faded' : ''}`}
+              onError={() => setAssetError(true)}
+              aria-hidden="true"
+            />
+            {assets.videoSrc && !videoFailed && (
+              <video
+                ref={videoRef}
+                src={assets.videoSrc}
+                poster={assets.closedImg}
+                muted
+                playsInline
+                preload="auto"
+                className={`hg-layer-video ${isOpeningOrRevealed ? 'is-playing' : ''}`}
+                onEnded={handleVideoEnded}
+                onError={() => setVideoFailed(true)}
+              />
+            )}
+            {isIdle && (
+              <div
+                className="hg-video-tap-zone"
+                onClick={handleOpenSequence}
+                aria-hidden="true"
+              />
+            )}
+          </>
         )}
 
         {/* Warm Light Bloom on Threshold Release */}
@@ -620,13 +677,14 @@ export function HeritageOpeningGate({
             <p className="hg-closed-eyebrow">{eyebrowLine || 'Wedding Invitation'}</p>
             <h1 className="hg-closed-names">
               {p1}
-              {p2 ? (
+              {p2 && !p2IsMilestone ? (
                 <>
                   {' '}
                   <span className="hg-closed-amp">&amp;</span> {p2}
                 </>
               ) : null}
             </h1>
+            {p2 && p2IsMilestone && <p className="hg-closed-milestone">{p2}</p>}
           </div>
 
           {mode === 'envelope' && (

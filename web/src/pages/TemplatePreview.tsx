@@ -2114,6 +2114,24 @@ const TEMPLATE_INFO: Record<string, any> = {
     category: 'birthday',
     themeId: 'b170000e-1111-4222-8333-00000000000e'
   },
+  'royal-express-giftbox': {
+    name: 'Royal Express & Gift Box (1st Birthday)',
+    description: 'Peacock-teal & marigold royal first birthday suite featuring gift-box unboxing opening gate, Mughal arch hero, sky lanterns, dress palette & interactive cake',
+    category: 'birthday',
+    themeId: 'b1700011-1111-4222-8333-000000000011'
+  },
+  'birthday-mela-carnival': {
+    name: 'Birthday Mela & Gift Chest (Kids 1–5 Yrs)',
+    description: 'Warm sunlit cream & terracotta Birthday Mela suite with festive gift-unwrapping opening, bunting garlands, playful safari animal friends & interactive cake',
+    category: 'birthday',
+    themeId: 'b1700012-1111-4222-8333-000000000012'
+  },
+  'royal-wax-seal-keepsake': {
+    name: 'Wax-Sealed Royal Keepsake (Milestone Birthday)',
+    description: 'Heirloom deckle-edge cotton parchment birthday suite with wax-seal envelope unsealing opening, rosewood medallion crest, candlelight keepsakes & wish cake',
+    category: 'birthday',
+    themeId: 'b1700013-1111-4222-8333-000000000013'
+  },
   'golden-jubilee-50th': {
     name: '50th Golden Jubilee',
     description: 'Half a century of devotion with 24K polished gold, royal emerald, and grand gala banquet',

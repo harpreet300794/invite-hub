@@ -131,3 +131,25 @@ export function buildMasterProclamation(
   };
 }
 
+/**
+ * Extracts birthday / single-honoree proclamation details from a `useCelebrationState` hook instance.
+ */
+export function buildBirthdayProclamation(
+  s: any,
+  data: any,
+  defaultEyebrow: string,
+  defaultName = 'Birthday Star',
+  defaultMilestone = ''
+): HeritageProclamationInfo {
+  const base = buildMasterProclamation(s, data, defaultEyebrow);
+  const milestone = String(s.celebrationAge || base.p2 || defaultMilestone || '').trim();
+  return {
+    ...base,
+    p1: base.p1 || defaultName,
+    p2: milestone,
+    initial1: s.unicodeInitial(base.p1 || defaultName, 'B'),
+    initial2: '',
+    p2IsMilestone: Boolean(milestone),
+  };
+}
+

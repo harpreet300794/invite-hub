@@ -62,11 +62,12 @@ export function SharedVideoModal({
           {resolved.mode === 'native' && (
             <video
               controls
+              autoPlay
               playsInline
               preload="metadata"
               poster={isNonEmpty(video.thumbnail) ? video.thumbnail : undefined}
               src={resolved.url}
-              className="w-full h-full"
+              className="w-full h-full object-contain"
             />
           )}
           {resolved.mode === 'mock' && (
