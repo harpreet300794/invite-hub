@@ -367,7 +367,7 @@ export function OccasionGate3D({
   metaLine,
   ctaLabel,
   badgeEmoji,
-  soundEnabled = true,
+  soundEnabled = false,
 }: {
   gateStyle: OccasionGateStyle;
   crestKind: OccasionCrestKind;

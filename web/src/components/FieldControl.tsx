@@ -303,7 +303,7 @@ export default function FieldControl({
         <label className="relative inline-flex items-center cursor-pointer shrink-0">
           <input
             type="checkbox"
-            checked={Boolean(value)}
+            checked={value === undefined ? Boolean(field.defaultValue) : Boolean(value)}
             onChange={(e) => onChange(e.target.checked)}
             disabled={disabled}
             className="sr-only peer"

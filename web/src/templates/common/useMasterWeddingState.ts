@@ -250,7 +250,7 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
     1,
     Math.min(12, Math.round(Number(cakeCfg.candle_count ?? custom.settings?.candle_count) || 5))
   );
-  const soundEffectsEnabled: boolean = custom.settings?.sound_effects !== false;
+  const soundEffectsEnabled: boolean = custom.settings?.sound_effects === true;
   const sectionOrder: string[] = Array.isArray(custom.settings?.section_order)
     ? custom.settings.section_order.filter((k: unknown) => typeof k === 'string' && k.trim().length > 0)
     : [];
@@ -300,7 +300,10 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
 
   const musicUrl = (custom.settings?.music_url || data.music?.url || '').trim();
   const safeAudioUrl = musicUrl && safeHref(musicUrl) !== '#' ? safeHref(musicUrl) : '';
-  const musicAutoplay = Boolean(custom.settings?.music_autoplay || data.music?.autoplay);
+  const musicAutoplay =
+    custom.settings?.music_autoplay !== undefined
+      ? Boolean(custom.settings.music_autoplay)
+      : data.music?.autoplay ?? true;
   const musicTitle =
     custom.settings?.music_title ||
     data.music?.title ||

@@ -178,7 +178,7 @@ export function InteractiveBirthdayCake({
   ageLabel,
   candleCount = 5,
   variant = 'golden',
-  soundEnabled = true,
+  soundEnabled = false,
   isThumbnail = false,
   customHeading,
   customSubheading,
@@ -939,7 +939,7 @@ export function BirthdayCakeAndDressCode({
 export function PoppableBalloonsStage({
   notes,
   variant = 'balloons',
-  soundEnabled = true,
+  soundEnabled = false,
   isThumbnail = false,
   heading = 'Tap to Pop Celebration Notes',
 }: {
@@ -1057,7 +1057,7 @@ export function PoppableBalloonsStage({
 export function InteractiveBeatPadStage({
   title = 'Backstage Soundcheck Pad',
   subtitle = 'Tap a deck pad to test live party frequencies',
-  soundEnabled = true,
+  soundEnabled = false,
   isThumbnail = false,
 }: {
   title?: string;

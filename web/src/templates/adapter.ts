@@ -441,7 +441,10 @@ export function adaptInvitationToTemplateData(input: AdaptInvitationInput): Temp
             trackId: url,
             url,
             title: custom.settings?.music_title || undefined,
-            autoplay: Boolean(custom.settings?.music_autoplay),
+            autoplay:
+              custom.settings?.music_autoplay !== undefined
+                ? Boolean(custom.settings.music_autoplay)
+                : true,
           }
         : { enabled: false };
     })(),
