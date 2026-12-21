@@ -11,10 +11,7 @@ import '@fontsource/plus-jakarta-sans/700.css';
 import type { TemplateData } from '../adapter';
 import { useCelebrationState } from '../common/useMasterWeddingState';
 import { OccasionBodySections } from '../common/OccasionCommonSections';
-import {
-  InteractiveBirthdayCake,
-  PoppableBalloonsStage,
-} from '../common/BirthdayInteractiveWidgets';
+import { BirthdayCakeAndDressCode } from '../common/BirthdayInteractiveWidgets';
 import {
   AmbientCelebrationParticles,
   CelebrationTiltCard3D,
@@ -105,13 +102,6 @@ const KEEPSAKE_PRESETS: Record<string, Record<string, string>> = {
     '--occ-font-body': "'Plus Jakarta Sans', system-ui, sans-serif",
   },
 };
-
-const KEEPSAKE_NOTES = [
-  { label: 'TIME CAPSULE', text: 'Write a handwritten blessing card at the memory table to be opened at Milestone 18!' },
-  { label: 'CANDLELIGHT TEA', text: 'Artisanal rose-cardamom pastries, masala chai & pressed botanical florals.' },
-  { label: 'HEIRLOOM CAKE', text: 'Two-tier buttercream & gold-leaf cake topped with garden roses and tall taper candle.' },
-  { label: 'PORTRAIT CORNER', text: 'Warm golden-hour portraits styled beside brass diyas and vintage linen drapes.' },
-];
 
 export default function RoyalWaxSealKeepsakeTemplate({ data }: { data: TemplateData }) {
   const isThumbnail = Boolean((data as any)?._isThumbnail);
@@ -386,22 +376,14 @@ export default function RoyalWaxSealKeepsakeTemplate({ data }: { data: TemplateD
         layoutVariant="couture"
         interactiveSlot={
           !isThumbnail ? (
-            <>
-              <InteractiveBirthdayCake
-                honoreeName={honoreeName}
-                ageLabel={milestoneBadge}
-                candleCount={s.candleCount}
-                variant="couture"
-                soundEnabled={s.soundEffectsEnabled}
-                isThumbnail={isThumbnail}
-              />
-              <PoppableBalloonsStage
-                notes={KEEPSAKE_NOTES}
-                variant="sparkles"
-                soundEnabled={s.soundEffectsEnabled}
-                isThumbnail={isThumbnail}
-              />
-            </>
+            <BirthdayCakeAndDressCode
+              s={s}
+              variant="wax_seal"
+              honoreeName={honoreeName}
+              ageLabel={milestoneBadge}
+              layoutVariant="couture"
+              isThumbnail={isThumbnail}
+            />
           ) : undefined
         }
         labels={{

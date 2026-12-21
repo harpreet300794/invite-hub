@@ -7,10 +7,7 @@ import '@fontsource/plus-jakarta-sans/700.css';
 import type { TemplateData } from '../adapter';
 import { useCelebrationState } from '../common/useMasterWeddingState';
 import { OccasionBodySections } from '../common/OccasionCommonSections';
-import {
-  InteractiveBirthdayCake,
-  PoppableBalloonsStage,
-} from '../common/BirthdayInteractiveWidgets';
+import { BirthdayCakeAndDressCode } from '../common/BirthdayInteractiveWidgets';
 import {
   AmbientCelebrationParticles,
   CelebrationTiltCard3D,
@@ -105,13 +102,6 @@ const MELA_PRESETS: Record<string, Record<string, string>> = {
     '--occ-font-body': "'DM Sans', 'Plus Jakarta Sans', system-ui, sans-serif",
   },
 };
-
-const MELA_BALLOON_NOTES = [
-  { label: 'MELA RING TOSS', text: 'Colorful wooden ring-toss & carnival prize booth open on the lawn from 4:30 PM!' },
-  { label: 'BUBBLE WIZARD', text: 'Giant shimmering soap bubbles & cheerful sing-along circle for little guests.' },
-  { label: 'JUNGLE CAKE', text: 'Marigold & cream celebration cake surrounded by our little elephant, lion & monkey!' },
-  { label: 'CHAI & SNACKS', text: 'Warm masala chai, fresh fruit cups & kid-friendly carnival snacks all afternoon.' },
-];
 
 export default function BirthdayMelaCarnivalTemplate({ data }: { data: TemplateData }) {
   const isThumbnail = Boolean((data as any)?._isThumbnail);
@@ -402,22 +392,14 @@ export default function BirthdayMelaCarnivalTemplate({ data }: { data: TemplateD
         layoutVariant="storybook"
         interactiveSlot={
           !isThumbnail ? (
-            <>
-              <InteractiveBirthdayCake
-                honoreeName={honoreeName}
-                ageLabel={milestoneBadge}
-                candleCount={s.candleCount}
-                variant="safari"
-                soundEnabled={s.soundEffectsEnabled}
-                isThumbnail={isThumbnail}
-              />
-              <PoppableBalloonsStage
-                notes={MELA_BALLOON_NOTES}
-                variant="balloons"
-                soundEnabled={s.soundEffectsEnabled}
-                isThumbnail={isThumbnail}
-              />
-            </>
+            <BirthdayCakeAndDressCode
+              s={s}
+              variant="mela"
+              honoreeName={honoreeName}
+              ageLabel={milestoneBadge}
+              layoutVariant="storybook"
+              isThumbnail={isThumbnail}
+            />
           ) : undefined
         }
         labels={{

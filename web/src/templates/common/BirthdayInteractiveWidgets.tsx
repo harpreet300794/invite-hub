@@ -16,7 +16,33 @@ export type BirthdayThemeVariant =
   | 'safari'
   | 'cloud'
   | 'vintage'
-  | 'cosmic';
+  | 'cosmic'
+  | 'royal_peacock'
+  | 'mela'
+  | 'wax_seal';
+
+const CAKE_IMAGE_BY_VARIANT: Record<
+  BirthdayThemeVariant,
+  { src: string; plateauTopPct: number; plateauWidthPct: number }
+> = {
+  golden: { src: '/images/birthday-cakes/gold-noir-luxury.jpg', plateauTopPct: 27, plateauWidthPct: 30 },
+  vintage: { src: '/images/birthday-cakes/gold-noir-luxury.jpg', plateauTopPct: 27, plateauWidthPct: 30 },
+  heritage: { src: '/images/birthday-cakes/gold-noir-luxury.jpg', plateauTopPct: 27, plateauWidthPct: 30 },
+  fairy: { src: '/images/birthday-cakes/royal-ivory-floral.jpg', plateauTopPct: 28.5, plateauWidthPct: 28 },
+  couture: { src: '/images/birthday-cakes/royal-ivory-floral.jpg', plateauTopPct: 28.5, plateauWidthPct: 28 },
+  storybook: { src: '/images/birthday-cakes/royal-ivory-floral.jpg', plateauTopPct: 28.5, plateauWidthPct: 28 },
+  wax_seal: { src: '/images/birthday-cakes/royal-ivory-floral.jpg', plateauTopPct: 28.5, plateauWidthPct: 28 },
+  royal_peacock: { src: '/images/birthday-cakes/royal-peacock-cake.jpg', plateauTopPct: 29, plateauWidthPct: 27 },
+  safari: { src: '/images/birthday-cakes/safari-carnival-cake.jpg', plateauTopPct: 30.5, plateauWidthPct: 26 },
+  cloud: { src: '/images/birthday-cakes/safari-carnival-cake.jpg', plateauTopPct: 30.5, plateauWidthPct: 26 },
+  mela: { src: '/images/birthday-cakes/safari-carnival-cake.jpg', plateauTopPct: 30.5, plateauWidthPct: 26 },
+  arcade: { src: '/images/birthday-cakes/neon-cyber-cake.jpg', plateauTopPct: 31, plateauWidthPct: 30 },
+  festival: { src: '/images/birthday-cakes/neon-cyber-cake.jpg', plateauTopPct: 31, plateauWidthPct: 30 },
+  astronaut: { src: '/images/birthday-cakes/cosmic-galaxy-cake.jpg', plateauTopPct: 28, plateauWidthPct: 34 },
+  cosmic: { src: '/images/birthday-cakes/cosmic-galaxy-cake.jpg', plateauTopPct: 28, plateauWidthPct: 34 },
+  mermaid: { src: '/images/birthday-cakes/mermaid-lagoon-cake.jpg', plateauTopPct: 27.5, plateauWidthPct: 29 },
+  comic: { src: '/images/birthday-cakes/comic-hero-cake.jpg', plateauTopPct: 32, plateauWidthPct: 29 },
+};
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined') return false;
@@ -138,7 +164,7 @@ export function FireworksBurstCanvas({
 }
 
 /* ============================================================================
-   2. INTERACTIVE MULTI-CANDLE BIRTHDAY CAKE & WISH RITUAL
+   2. REALISTIC 3D INTERACTIVE BIRTHDAY CAKE & CANDLE WISH RITUAL
    ============================================================================ */
 export function InteractiveBirthdayCake({
   honoreeName,
@@ -163,21 +189,28 @@ export function InteractiveBirthdayCake({
 }) {
   const safeCount = Math.max(1, Math.min(12, Math.round(Number(candleCount) || 5)));
   const [litMask, setLitMask] = useState<boolean[]>(() => Array(safeCount).fill(true));
+  const [recentlyExtinguished, setRecentlyExtinguished] = useState<Record<number, boolean>>({});
   const [showFireworks, setShowFireworks] = useState(false);
   const [wishBanner, setWishBanner] = useState(false);
+  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setLitMask(Array(safeCount).fill(true));
+    setRecentlyExtinguished({});
     setWishBanner(false);
   }, [safeCount]);
 
   const litCount = litMask.filter(Boolean).length;
   const allOut = litCount === 0;
+  const litRatio = litCount / safeCount;
+  const cakeVisual = CAKE_IMAGE_BY_VARIANT[variant] || CAKE_IMAGE_BY_VARIANT.golden;
 
   const paletteForBurst = useMemo(() => {
     switch (variant) {
       case 'fairy':
       case 'couture':
+      case 'wax_seal':
         return ['#f472b6', '#fbcfe8', '#d97706', '#a7f3d0'];
       case 'comic':
         return ['#facc15', '#ef4444', '#3b82f6', '#ffffff'];
@@ -199,7 +232,7 @@ export function InteractiveBirthdayCake({
       ? 'arcade_blip'
       : variant === 'comic'
       ? 'comic_pow'
-      : variant === 'golden' || variant === 'vintage' || variant === 'heritage'
+      : variant === 'golden' || variant === 'vintage' || variant === 'heritage' || variant === 'wax_seal'
       ? 'champagne_pop'
       : 'magic_sparkle';
 
@@ -215,9 +248,10 @@ export function InteractiveBirthdayCake({
       if (!prev[idx]) return prev;
       const next = [...prev];
       next[idx] = false;
+      setRecentlyExtinguished((r) => ({ ...r, [idx]: true }));
       playCelebrationSfx('candle_blow', soundEnabled);
       if (next.every((v) => !v)) {
-        window.setTimeout(triggerWishCelebration, 160);
+        window.setTimeout(triggerWishCelebration, 180);
       }
       return next;
     });
@@ -226,32 +260,62 @@ export function InteractiveBirthdayCake({
   const blowAll = () => {
     if (allOut) {
       setLitMask(Array(safeCount).fill(true));
+      setRecentlyExtinguished({});
       setWishBanner(false);
       setShowFireworks(false);
       playCelebrationSfx('chime', soundEnabled);
       return;
     }
+    const puffed: Record<number, boolean> = {};
+    litMask.forEach((isLit, i) => {
+      if (isLit) puffed[i] = true;
+    });
+    setRecentlyExtinguished(puffed);
     setLitMask(Array(safeCount).fill(false));
     playCelebrationSfx('candle_blow', soundEnabled);
-    window.setTimeout(triggerWishCelebration, 220);
+    window.setTimeout(triggerWishCelebration, 240);
   };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion() || !stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: -(py * 7), ry: px * 9 });
+  };
+
+  const handlePointerLeave = () => setTilt({ rx: 0, ry: 0 });
 
   if (isThumbnail) return null;
 
   const isComic = variant === 'comic';
-  const isLightLuxury = variant === 'fairy' || variant === 'couture' || variant === 'cloud' || variant === 'storybook';
+  const spreadSpan = safeCount === 1 ? 0 : Math.min(cakeVisual.plateauWidthPct, 6 + safeCount * 2.2);
+
+  const headingText =
+    customHeading ||
+    (variant === 'festival' || variant === 'arcade' ? 'Birthday Wish Ritual' : 'Make a Wish');
+  const showAgePrefix =
+    Boolean(ageLabel) &&
+    !headingText.toLowerCase().includes(String(ageLabel).toLowerCase()) &&
+    !(
+      /turning\s*(1|one)/i.test(String(ageLabel)) &&
+      /turning\s*(1|one)/i.test(headingText)
+    );
 
   return (
-    <section
+    <motion.section
+      id="section-cake"
+      initial={prefersReducedMotion() ? undefined : { opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: 0.35 }}
       aria-label="Interactive birthday cake ritual"
-      className={`relative overflow-hidden rounded-[2rem] border p-6 sm:p-8 text-center transition-all ${
+      className={`relative overflow-hidden rounded-[2rem] border p-6 sm:p-9 text-center transition-all ${
         isComic
           ? 'border-[3px] border-black shadow-[6px_6px_0_#000]'
           : 'border-[var(--occ-border)] shadow-2xl'
       }`}
-      style={{
-        background: 'var(--occ-card)',
-      }}
+      style={{ background: 'var(--occ-card)' }}
     >
       <FireworksBurstCanvas
         active={showFireworks}
@@ -260,8 +324,8 @@ export function InteractiveBirthdayCake({
       />
 
       <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[var(--occ-accent)] mb-1">
-        {ageLabel ? `${ageLabel} • ` : ''}
-        {customHeading || (variant === 'festival' || variant === 'arcade' ? 'Birthday Wish Ritual' : 'Make a Wish')}
+        {showAgePrefix ? `${ageLabel} • ` : ''}
+        {headingText}
       </p>
       <h3 className="ih-stage-display text-2xl sm:text-3xl font-bold text-[var(--occ-ink)] mb-1.5">
         {allOut
@@ -271,143 +335,199 @@ export function InteractiveBirthdayCake({
       <p className="text-xs sm:text-sm text-[var(--occ-muted)] mb-6 max-w-md mx-auto">
         {allOut
           ? 'All candles are extinguished — may every wish from tonight come true.'
-          : 'Click individual flames one by one or blow them all out together for a celebratory burst.'}
+          : 'Tap individual flickering flames directly on the cake or blow them all out together.'}
       </p>
 
-      {/* SVG Interactive Tiered Birthday Cake */}
-      <div className="relative mx-auto max-w-md select-none">
-        {/* Candle Row */}
+      {/* Realistic 3D Cake Photography Stage with Perspective Candle Arc & Atmospheric Light */}
+      <div
+        ref={stageRef}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        className="relative mx-auto max-w-[540px] select-none"
+        style={{ perspective: '1100px' }}
+      >
         <div
-          className="flex items-end justify-center gap-2 sm:gap-3 px-4 -mb-1 relative z-10"
-          role="group"
-          aria-label="Birthday candles"
+          className={`relative w-full aspect-[4/3] rounded-[1.5rem] overflow-hidden border transition-transform duration-300 ease-out shadow-2xl ${
+            isComic ? 'border-[3px] border-black' : 'border-[var(--occ-border)]'
+          }`}
+          style={{
+            transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+            transformStyle: 'preserve-3d',
+          }}
         >
-          {litMask.map((isLit, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => blowCandle(idx)}
-              aria-label={isLit ? `Blow out candle ${idx + 1}` : `Candle ${idx + 1} blown out`}
-              aria-pressed={!isLit}
-              className="group relative flex flex-col items-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--occ-accent)] rounded-md p-0.5"
-            >
-              {/* Flame or Smoke Puff */}
-              <div className="h-7 flex items-end justify-center">
-                {isLit ? (
-                  <motion.span
-                    animate={{ scaleY: [1, 1.16, 0.94, 1], rotate: [-2, 3, -1, 0] }}
-                    transition={{ duration: 0.75 + (idx % 3) * 0.2, repeat: Infinity }}
-                    className="block w-3.5 h-5 rounded-full origin-bottom"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 50% 65%, #fff7d6 0%, #fbbf24 48%, #ea580c 100%)',
-                      boxShadow: '0 0 14px rgba(251, 191, 36, 0.9)',
-                    }}
-                  />
-                ) : (
-                  <motion.span
-                    initial={{ opacity: 0.9, y: 0, scale: 0.7 }}
-                    animate={{ opacity: 0, y: -18, scale: 1.5 }}
-                    transition={{ duration: 1.1 }}
-                    className="text-xs text-[var(--occ-muted)]"
-                  >
-                    ☁
-                  </motion.span>
-                )}
-              </div>
-              {/* Candle Stick */}
-              <div
-                className="w-2.5 sm:w-3 h-10 sm:h-11 rounded-t-sm border transition-transform group-hover:-translate-y-0.5"
-                style={{
-                  background:
-                    idx % 2 === 0
-                      ? 'linear-gradient(180deg, var(--occ-accent), var(--occ-accent-2))'
-                      : 'linear-gradient(180deg, #fff8eb, var(--occ-accent))',
-                  borderColor: isComic ? '#000' : 'var(--occ-border)',
-                  opacity: isLit ? 1 : 0.72,
-                }}
+          <img
+            src={cakeVisual.src}
+            alt={`3D celebration birthday cake for ${honoreeName}`}
+            className="w-full h-full object-cover transition-all duration-700"
+            style={{
+              filter: allOut ? 'brightness(0.88) contrast(1.04)' : 'brightness(1.02) saturate(1.05)',
+            }}
+          />
+
+          {/* Dynamic Warm Candlelight Pool Projected Across Cake Top */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-700"
+            style={{
+              opacity: litCount > 0 ? 0.3 + litRatio * 0.55 : 0.08,
+              mixBlendMode: 'screen',
+              background: `radial-gradient(ellipse 46% 32% at 50% ${cakeVisual.plateauTopPct}%, rgba(255, 214, 120, 0.85) 0%, rgba(251, 146, 60, 0.36) 42%, transparent 72%)`,
+            }}
+          />
+
+          {/* Celebratory Shimmer Veil When Candles Blow Out */}
+          <AnimatePresence>
+            {allOut && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-amber-200/15"
               />
-            </button>
-          ))}
+            )}
+          </AnimatePresence>
+
+          {/* Anchored Elliptical 3D Candle Row Right Atop the Real Cake Plateau */}
+          <div
+            className="absolute inset-x-0 top-0 bottom-0 z-10 pointer-events-none"
+            role="group"
+            aria-label="Birthday candles"
+          >
+            {litMask.map((isLit, idx) => {
+              const norm = safeCount === 1 ? 0 : (idx / (safeCount - 1)) * 2 - 1;
+              const leftPct = 50 + norm * (spreadSpan / 2);
+              // Elliptical 3D perspective curve: center candle sits slightly closer/lower on the round rim
+              const curveOffsetPct = (1 - norm * norm) * 2.4;
+              const anchorTopPct = cakeVisual.plateauTopPct + curveOffsetPct + 1.2;
+              const candleHeightClass =
+                safeCount > 8 ? 'h-[22px] sm:h-[34px]' : 'h-[26px] sm:h-[40px]';
+
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => blowCandle(idx)}
+                  aria-label={isLit ? `Blow out candle ${idx + 1}` : `Candle ${idx + 1} blown out`}
+                  aria-pressed={!isLit}
+                  className="pointer-events-auto group absolute -translate-x-1/2 -translate-y-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-full px-1 pt-2 pb-0.5"
+                  style={{
+                    left: `${leftPct}%`,
+                    top: `${anchorTopPct}%`,
+                    zIndex: 10 + Math.round((1 - Math.abs(norm)) * 10),
+                  }}
+                >
+                  <div className="relative flex flex-col items-center">
+                    {/* Multi-Layer Realistic Flickering Flame OR Rising Smoke Wisp */}
+                    <div className="relative h-6 sm:h-8 flex items-end justify-center mb-0.5">
+                      {isLit ? (
+                        <motion.div
+                          animate={
+                            prefersReducedMotion()
+                              ? undefined
+                              : {
+                                  scaleY: [1, 1.14, 0.92, 1.07, 1],
+                                  scaleX: [1, 0.94, 1.05, 0.97, 1],
+                                  rotate: [-2, 3.5, -1.5, 2, 0],
+                                }
+                          }
+                          transition={{ duration: 0.9 + (idx % 4) * 0.16, repeat: Infinity, ease: 'easeInOut' }}
+                          className="relative flex items-end justify-center origin-bottom"
+                        >
+                          {/* Soft atmospheric flame aura */}
+                          <span
+                            className="absolute -inset-3 rounded-full blur-md pointer-events-none"
+                            style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.75) 0%, rgba(234,88,12,0) 70%)' }}
+                          />
+                          {/* Outer golden teardrop */}
+                          <span
+                            className="block w-3.5 h-6 rounded-t-full rounded-b-[45%] relative shadow-lg"
+                            style={{
+                              background:
+                                'radial-gradient(ellipse at 50% 70%, #fffbeb 0%, #fde047 28%, #f59e0b 65%, rgba(234,88,12,0.85) 100%)',
+                              boxShadow: '0 0 18px 3px rgba(251, 191, 36, 0.92)',
+                            }}
+                          />
+                          {/* Inner hot core */}
+                          <span
+                            className="absolute bottom-0.5 w-1.5 h-3 rounded-full"
+                            style={{
+                              background: 'linear-gradient(180deg, #ffffff 0%, #93c5fd 100%)',
+                            }}
+                          />
+                        </motion.div>
+                      ) : (
+                        <div className="relative flex flex-col items-center">
+                          {/* Curly smoke trail rising on extinguish */}
+                          {recentlyExtinguished[idx] && (
+                            <motion.svg
+                              viewBox="0 0 24 48"
+                              initial={{ opacity: 0.9, y: 4, scale: 0.65 }}
+                              animate={{ opacity: [0.85, 0.55, 0], y: -28, scale: 1.45, x: [0, 3, -3, 2] }}
+                              transition={{ duration: 1.6, ease: 'easeOut' }}
+                              className="w-5 h-10 -mb-2 pointer-events-none"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d="M12 46 Q6 34 13 24 T11 4"
+                                fill="none"
+                                stroke="rgba(255,255,255,0.82)"
+                                strokeWidth="2.4"
+                                strokeLinecap="round"
+                              />
+                            </motion.svg>
+                          )}
+                          {/* Glowing cooling ember tip */}
+                          <motion.span
+                            initial={{ opacity: 1, scale: 1 }}
+                            animate={{ opacity: 0.15, scale: 0.7 }}
+                            transition={{ duration: 1.2 }}
+                            className="w-1.5 h-1.5 rounded-full bg-orange-400 shadow-[0_0_8px_#fb923c]"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Charred wick */}
+                    <span className="w-[1.5px] h-1.5 bg-zinc-900 block -mb-[1px]" />
+
+                    {/* Tapered 3D Metallic/Ivory Wax Cylinder Candle */}
+                    <div
+                      className={`w-1.5 sm:w-2.5 ${candleHeightClass} rounded-t-[2px] rounded-b-[3px] relative transition-transform group-hover:scale-110`}
+                      style={{
+                        background:
+                          idx % 2 === 0
+                            ? 'linear-gradient(90deg, #fde68a 0%, #fffbeb 38%, #d97706 100%)'
+                            : 'linear-gradient(90deg, #fdf4ff 0%, #ffffff 40%, #cbd5e1 100%)',
+                        boxShadow: isLit
+                          ? 'inset 0 2px 5px rgba(255,243,196,0.95), 0 4px 8px rgba(0,0,0,0.42)'
+                          : '0 3px 6px rgba(0,0,0,0.38)',
+                      }}
+                    >
+                      {/* Warm top wax collar glow when lit */}
+                      {isLit && (
+                        <span
+                          className="absolute inset-x-0 top-0 h-2 rounded-t-[2px]"
+                          style={{ background: 'rgba(251, 191, 36, 0.55)' }}
+                        />
+                      )}
+                    </div>
+
+                    {/* Contact shadow anchoring candle onto real cake top plateau */}
+                    <span
+                      className="w-3.5 h-1 rounded-full -mt-0.5 blur-[1px]"
+                      style={{ background: 'rgba(0,0,0,0.52)' }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
-
-        {/* Tiered Cake Sculpture SVG */}
-        <svg viewBox="0 0 360 155" className="w-full max-w-[340px] mx-auto drop-shadow-xl" aria-hidden="true">
-          {/* Cake Plate */}
-          <ellipse cx="180" cy="142" rx="158" ry="10" fill="var(--occ-accent)" fillOpacity="0.26" />
-          <rect x="42" y="132" width="276" height="8" rx="4" fill="var(--occ-border)" />
-
-          {/* Bottom Tier */}
-          <rect
-            x="56"
-            y="84"
-            width="248"
-            height="48"
-            rx="12"
-            fill={isLightLuxury ? '#fde2e8' : 'var(--occ-surface)'}
-            stroke={isComic ? '#000000' : 'var(--occ-accent)'}
-            strokeWidth={isComic ? '3.5' : '2'}
-          />
-          {/* Frosting Scallops Bottom */}
-          <path
-            d="M56 90 Q76 104 96 90 T136 90 T176 90 T216 90 T256 90 T304 90 L304 84 L56 84 Z"
-            fill="var(--occ-accent)"
-            fillOpacity={isLightLuxury ? '0.65' : '0.88'}
-          />
-
-          {/* Top Tier */}
-          <rect
-            x="88"
-            y="38"
-            width="184"
-            height="48"
-            rx="12"
-            fill={isLightLuxury ? '#fffaf7' : 'color-mix(in srgb, var(--occ-surface) 70%, var(--occ-accent) 30%)'}
-            stroke={isComic ? '#000000' : 'var(--occ-accent)'}
-            strokeWidth={isComic ? '3.5' : '2'}
-          />
-          {/* Top Frosting Drizzle */}
-          <path
-            d="M88 45 Q106 60 124 46 T160 46 T196 46 T232 46 T272 45 L272 38 L88 38 Z"
-            fill="var(--occ-accent-2)"
-            fillOpacity="0.9"
-          />
-
-          {/* Decorative Garnishes */}
-          {[114, 146, 180, 214, 246].map((cx, i) => (
-            <circle
-              key={cx}
-              cx={cx}
-              cy={i % 2 === 0 ? 67 : 112}
-              r="4.2"
-              fill={i % 2 === 0 ? 'var(--occ-accent)' : 'var(--occ-accent-2)'}
-            />
-          ))}
-
-          {/* Sculpted Theme-Specific Cake Crest Accent */}
-          {variant === 'comic' && (
-            <polygon
-              points="184,91 171,111 180,111 176,127 190,106 181,106"
-              fill="#facc15"
-              stroke="#000000"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-          )}
-          {variant === 'mermaid' && (
-            <circle cx="180" cy="110" r="8" fill="#ffffff" stroke="var(--occ-accent)" strokeWidth="2" />
-          )}
-          {(variant === 'astronaut' || variant === 'cosmic') && (
-            <g>
-              <circle cx="180" cy="110" r="8" fill="var(--occ-accent)" fillOpacity="0.85" />
-              <ellipse cx="180" cy="110" rx="16" ry="4.5" transform="rotate(-18 180 110)" fill="none" stroke="var(--occ-accent-2)" strokeWidth="2" />
-            </g>
-          )}
-        </svg>
       </div>
 
       {/* Action Button & Wish Status */}
-      <div className="mt-5 flex flex-col items-center gap-3 relative z-10">
+      <div className="mt-6 flex flex-col items-center gap-3 relative z-10">
         <button
           type="button"
           onClick={blowAll}
@@ -428,19 +548,204 @@ export function InteractiveBirthdayCake({
               initial={{ opacity: 0, y: 10, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0 }}
-              className="mt-2 px-5 py-2.5 rounded-2xl border border-[var(--occ-border)] bg-[var(--occ-surface)] text-xs sm:text-sm font-medium text-[var(--occ-accent)]"
+              className="mt-1 px-5 py-2.5 rounded-2xl border border-[var(--occ-border)] bg-[var(--occ-surface)] text-xs sm:text-sm font-medium text-[var(--occ-accent)]"
             >
               ✨ Wish captured in the stars for {honoreeName}!
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-    </section>
+    </motion.section>
   );
 }
 
 /* ============================================================================
-   3. POPPABLE BALLOONS / PLANETS / PEARLS SURPRISE REVEAL STAGE
+   3. CURATED BIRTHDAY DRESS CODE & INTERACTIVE COLOR PALETTE SECTION
+   ============================================================================ */
+export interface DressCodeSwatchItem {
+  name: string;
+  hex: string;
+  tagline?: string;
+  note?: string;
+}
+
+export function BirthdayDressCodeSection({
+  dressCodeCfg,
+  isComic = false,
+  isThumbnail = false,
+}: {
+  dressCodeCfg?: Record<string, any> | null;
+  isComic?: boolean;
+  isThumbnail?: boolean;
+}) {
+  const swatches: DressCodeSwatchItem[] = useMemo(() => {
+    if (!Array.isArray(dressCodeCfg?.swatches)) return [];
+    return dressCodeCfg.swatches.filter(
+      (sw: any) => sw && typeof sw.name === 'string' && sw.name.trim() && typeof sw.hex === 'string'
+    );
+  }, [dressCodeCfg?.swatches]);
+
+  const [selectedIdx, setSelectedIdx] = useState(0);
+
+  useEffect(() => {
+    if (selectedIdx >= swatches.length) {
+      setSelectedIdx(0);
+    }
+  }, [swatches.length, selectedIdx]);
+
+  if (isThumbnail) return null;
+
+  const sectionTitle = String(dressCodeCfg?.section_title || 'Dress Code & Color Palette').trim();
+  const dressLabel = String(dressCodeCfg?.dress_code_label || '').trim();
+  const attireSummary = String(dressCodeCfg?.attire_summary || '').trim();
+  const styleTip = String(dressCodeCfg?.style_tip || '').trim();
+
+  if (!dressLabel && !attireSummary && swatches.length === 0) {
+    return null;
+  }
+
+  const activeSwatch = swatches[selectedIdx] || swatches[0] || null;
+
+  return (
+    <motion.section
+      id="section-dress_code"
+      initial={prefersReducedMotion() ? undefined : { opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: 0.5 }}
+      aria-label="Celebration dress code"
+      className={`rounded-[2rem] border bg-[var(--occ-card)] p-6 sm:p-9 text-center ${
+        isComic ? 'border-[3px] border-black shadow-[6px_6px_0_#000]' : 'border-[var(--occ-border)] shadow-xl'
+      }`}
+    >
+      <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[var(--occ-accent)] mb-1">
+        Dress Code
+      </p>
+      <h3 className="ih-stage-display text-2xl sm:text-3xl font-bold text-[var(--occ-ink)]">
+        {sectionTitle}
+      </h3>
+
+      {dressLabel && (
+        <div className="mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[var(--occ-border)] bg-[var(--occ-surface)] text-xs sm:text-sm font-semibold text-[var(--occ-ink)]">
+          <span aria-hidden="true">👔</span>
+          <span>{dressLabel}</span>
+        </div>
+      )}
+
+      {attireSummary && (
+        <p className="mt-3.5 text-sm sm:text-base text-[var(--occ-muted)] max-w-2xl mx-auto leading-relaxed">
+          {attireSummary}
+        </p>
+      )}
+
+      {swatches.length > 0 && (
+        <div className="mt-6 max-w-2xl mx-auto">
+          <div
+            className={`grid gap-3 ${
+              swatches.length <= 2
+                ? 'grid-cols-2 max-w-md mx-auto'
+                : swatches.length === 3
+                ? 'grid-cols-3'
+                : 'grid-cols-2 sm:grid-cols-4'
+            }`}
+          >
+            {swatches.map((sw, idx) => {
+              const active = idx === selectedIdx;
+              return (
+                <button
+                  key={`${sw.name}-${idx}`}
+                  type="button"
+                  onClick={() => setSelectedIdx(idx)}
+                  className={`rounded-2xl p-3 sm:p-3.5 border transition-all text-center cursor-pointer ${
+                    active
+                      ? 'border-[var(--occ-accent)] bg-[var(--occ-surface)] shadow-md ring-1 ring-[var(--occ-accent)]/30 -translate-y-0.5'
+                      : 'border-[var(--occ-border)] bg-[var(--occ-bg)]/50 hover:border-[var(--occ-accent)]/60'
+                  }`}
+                >
+                  <div
+                    className="w-11 h-11 rounded-full mx-auto mb-2.5 shadow-inner border border-white/25 ring-2 ring-black/10"
+                    style={{ backgroundColor: sw.hex }}
+                  />
+                  <span className="text-xs font-bold text-[var(--occ-ink)] block truncate">
+                    {sw.name}
+                  </span>
+                  {sw.tagline && (
+                    <span className="text-[11px] text-[var(--occ-muted)] block truncate mt-0.5">
+                      {sw.tagline}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {activeSwatch && activeSwatch.note && (
+            <div className="mt-3.5 rounded-2xl bg-[var(--occ-surface)] border border-[var(--occ-border)] px-4 py-3 text-xs sm:text-sm text-[var(--occ-ink)]">
+              <span className="font-semibold text-[var(--occ-accent)]">{activeSwatch.name}:</span>{' '}
+              <span className="text-[var(--occ-muted)]">{activeSwatch.note}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {styleTip && (
+        <div className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--occ-surface)] border border-[var(--occ-border)] text-xs text-[var(--occ-muted)]">
+          <span className="text-[var(--occ-accent)] font-bold">Tip:</span>
+          <span>{styleTip}</span>
+        </div>
+      )}
+    </motion.section>
+  );
+}
+
+/* ============================================================================
+   3B. SHARED BIRTHDAY SLOT COMPOSER (CAKE + DRESS CODE)
+   ============================================================================ */
+export function BirthdayCakeAndDressCode({
+  s,
+  variant,
+  honoreeName,
+  ageLabel,
+  layoutVariant,
+  isThumbnail = false,
+}: {
+  s: any;
+  variant: BirthdayThemeVariant;
+  honoreeName: string;
+  ageLabel?: string | null;
+  layoutVariant?: 'default' | 'comic' | 'couture' | 'storybook' | 'festival';
+  isThumbnail?: boolean;
+}) {
+  if (isThumbnail) return null;
+  if (!s.hasCake && !s.hasDressCode) return null;
+
+  return (
+    <>
+      {s.hasCake && (
+        <InteractiveBirthdayCake
+          honoreeName={honoreeName}
+          ageLabel={ageLabel}
+          candleCount={s.candleCount}
+          variant={variant}
+          soundEnabled={s.soundEffectsEnabled}
+          isThumbnail={isThumbnail}
+          customHeading={s.cakeCfg?.cake_heading}
+          customSubheading={s.cakeCfg?.cake_subheading}
+        />
+      )}
+      {s.hasDressCode && (
+        <BirthdayDressCodeSection
+          dressCodeCfg={s.dressCodeCfg}
+          isComic={layoutVariant === 'comic'}
+          isThumbnail={isThumbnail}
+        />
+      )}
+    </>
+  );
+}
+
+/* ============================================================================
+   4. LEGACY POPPABLE BALLOONS STAGE (RETAINED ONLY FOR BACKWARD IMPORT SAFETY)
    ============================================================================ */
 export function PoppableBalloonsStage({
   notes,

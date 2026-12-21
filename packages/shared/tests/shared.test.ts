@@ -287,9 +287,24 @@ test('@invitehub/shared all non-wedding category & theme sample datasets validat
     if (cat === 'birthday') {
       assert.deepEqual(
         sections.map((s: any) => s.key),
-        ['settings', 'hero', 'countdown', 'story', 'events', 'video', 'rsvp', 'contact', 'guestbook', 'footer'],
+        [
+          'settings',
+          'hero',
+          'countdown',
+          'cake',
+          'dress_code',
+          'story',
+          'events',
+          'video',
+          'rsvp',
+          'contact',
+          'guestbook',
+          'footer',
+        ],
         `${slug} birthday sections must match streamlined list`
       );
+      assert.ok(parsedContent.cake, `${slug} birthday sample requires cake config`);
+      assert.ok(parsedContent.dress_code?.attire_summary, `${slug} birthday sample requires dress_code`);
       assert.ok((dataset.events?.length || 0) <= 2, `${slug} birthday sample events must be <= 2`);
       assert.equal(getEffectiveQuotasForOccasion(DEFAULT_INVITATION_QUOTAS, cat).maxEvents, 2);
     } else {

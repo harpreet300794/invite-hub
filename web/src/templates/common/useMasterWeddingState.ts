@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BIRTHDAY_MAX_EVENTS, INVITATION_SECTION_CONFIG } from '@invitehub/shared';
+import {
+  BIRTHDAY_INTERACTIVE_SECTIONS,
+  BIRTHDAY_MAX_EVENTS,
+  INVITATION_SECTION_CONFIG,
+} from '@invitehub/shared';
 import api from '../../lib/api';
 import type { TemplateData } from '../adapter';
 import {
@@ -241,9 +245,10 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   const celebrationAge: string = isNonEmpty(custom.settings?.celebration_age)
     ? String(custom.settings.celebration_age).trim()
     : '';
+  const cakeCfg = (custom.cake || {}) as Record<string, any>;
   const candleCount: number = Math.max(
     1,
-    Math.min(12, Math.round(Number(custom.settings?.candle_count) || 5))
+    Math.min(12, Math.round(Number(cakeCfg.candle_count ?? custom.settings?.candle_count) || 5))
   );
   const soundEffectsEnabled: boolean = custom.settings?.sound_effects !== false;
   const sectionOrder: string[] = Array.isArray(custom.settings?.section_order)
@@ -253,7 +258,7 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   const visibleFlags = (custom.visible_sections || {}) as Record<string, boolean>;
   const dbKeyBySection = useMemo(() => {
     const map: Record<string, string | null> = {};
-    for (const sec of INVITATION_SECTION_CONFIG) {
+    for (const sec of [...INVITATION_SECTION_CONFIG, ...BIRTHDAY_INTERACTIVE_SECTIONS]) {
       map[sec.key] = sec.dbSectionKey;
     }
     return map;
@@ -440,6 +445,15 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
     isPast: Number.isNaN(countdownTargetMs) || countdownTargetMs <= nowMs,
   };
 
+  const hasCake = isBirthday && isSectionToggleEnabled('cake');
+  const dressCodeCfg = (custom.dress_code || {}) as Record<string, any>;
+  const hasDressCode =
+    isBirthday &&
+    isSectionToggleEnabled('dress_code') &&
+    (isNonEmpty(dressCodeCfg.dress_code_label) ||
+      isNonEmpty(dressCodeCfg.attire_summary) ||
+      (Array.isArray(dressCodeCfg.swatches) && dressCodeCfg.swatches.length > 0));
+
   // Welcome
   const welcomeCfg = (custom.welcome || {}) as Record<string, any>;
   const welcomeMsgFallback = !custom.welcome && isNonEmpty(data.message) ? data.message : welcomeCfg.welcome_message;
@@ -496,15 +510,32 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   )
     .map((p: any, _origIndex: number) => (p ? { ...p, _origIndex } : p))
     .filter((p: any) => p && isNonEmpty(p.image));
+  const milestoneFallbackPhotos: NormalizedPhoto[] = isBirthday
+    ? milestones
+        .filter((m) => isNonEmpty(m.photo))
+        .map((m, _origIndex) => ({
+          id: m.id,
+          _origIndex,
+          image: String(m.photo),
+          caption: [m.label, m.description].filter(isNonEmpty).join(' — '),
+          album: m.date || 'Highlights',
+        }))
+    : [];
   const rawGalleryPhotos: NormalizedPhoto[] = (
-    albumNestedPhotos.length > 0 ? albumNestedPhotos : legacyOrFlatPhotos
+    albumNestedPhotos.length > 0
+      ? albumNestedPhotos
+      : legacyOrFlatPhotos.length > 0
+      ? legacyOrFlatPhotos
+      : milestoneFallbackPhotos
   ).map((p: NormalizedPhoto, idx: number) => ({
     ...p,
     _origIndex: typeof p._origIndex === 'number' ? p._origIndex : idx,
   }));
   const hasStory =
     isSectionToggleEnabled('story') &&
-    (storyParas.length > 0 || milestones.length > 0 || (isBirthday && rawGalleryPhotos.length > 0));
+    (storyParas.length > 0 ||
+      rawGalleryPhotos.length > 0 ||
+      (!isBirthday && milestones.length > 0));
   const hasGallery = !isBirthday && isSectionToggleEnabled('gallery') && rawGalleryPhotos.length > 0;
   const filteredPhotos = useMemo(() => {
     if (activeAlbum === 'All') return rawGalleryPhotos;
@@ -950,6 +981,10 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
     isPairOccasion,
     celebrationAge,
     candleCount,
+    cakeCfg,
+    hasCake,
+    dressCodeCfg,
+    hasDressCode,
     soundEffectsEnabled,
     sectionOrder,
     isScrollableThumbnail: Boolean((data as any)?._thumbnailScrollable),

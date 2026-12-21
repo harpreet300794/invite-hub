@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../lib/api';
 import {
+  BIRTHDAY_INTERACTIVE_SECTIONS,
   FIELD_REGISTRY,
   INVITATION_SECTION_CONFIG,
   DEFAULT_INVITATION_QUOTAS,
@@ -390,6 +391,20 @@ export default function InvitationEditorV2() {
           ...(sampleCfLoad.countdown || {}),
           ...(rawCustom.countdown || {}),
         },
+        cake: {
+          ...(sampleCfLoad.cake || {}),
+          ...(rawCustom.cake || {}),
+          candle_count:
+            rawCustom.cake?.candle_count ??
+            rawCustom.settings?.candle_count ??
+            sampleCfLoad.cake?.candle_count ??
+            5,
+        },
+        dress_code: {
+          ...(sampleCfLoad.dress_code || {}),
+          ...(rawCustom.dress_code || {}),
+          swatches: resolveArr(rawCustom.dress_code?.swatches, sampleCfLoad.dress_code?.swatches),
+        },
         welcome: {
           ...(sampleCfLoad.welcome || {}),
           ...(rawCustom.welcome || {}),
@@ -668,7 +683,9 @@ export default function InvitationEditorV2() {
 
   // Mirror section visibility flags across both dbSectionKey (e.g. COUNTDOWN) and camel/snake key (e.g. countdown)
   // so every template obeys section toggles immediately in Live Preview.
-  const mirroredVisibleSections = INVITATION_SECTION_CONFIG.reduce<Record<string, boolean>>((acc, sec) => {
+  const mirroredVisibleSections = [...INVITATION_SECTION_CONFIG, ...BIRTHDAY_INTERACTIVE_SECTIONS].reduce<
+    Record<string, boolean>
+  >((acc, sec) => {
     if (isBirthday && (sec.key === 'welcome' || sec.key === 'family' || sec.key === 'guest_info')) {
       acc[sec.key] = false;
       if (sec.dbSectionKey) acc[sec.dbSectionKey] = false;
@@ -809,6 +826,15 @@ export default function InvitationEditorV2() {
       ...(sampleCf.rsvp || {}),
       ...previewRsvp,
       meal_options: keepExplicitArray(previewRsvp.meal_options, sampleCf.rsvp?.meal_options),
+    },
+    cake: {
+      ...(sampleCf.cake || {}),
+      ...(customFieldsJson.cake || {}),
+    },
+    dress_code: {
+      ...(sampleCf.dress_code || {}),
+      ...(customFieldsJson.dress_code || {}),
+      swatches: keepExplicitArray(customFieldsJson.dress_code?.swatches, sampleCf.dress_code?.swatches),
     },
     settings: {
       ...previewSettings,
@@ -1392,9 +1418,17 @@ export default function InvitationEditorV2() {
                   'rsvp.ask_message_to_couple',
                   'rsvp.custom_question',
                 ]);
+                const BIRTHDAY_HIDDEN_STORY_KEYS = new Set([
+                  'story.milestones_heading',
+                  'story.milestones',
+                  'gallery.gallery_title',
+                  'gallery.gallery_subtitle',
+                ]);
                 const drawerFields =
                   isBirthday && activeSection === 'story'
-                    ? [...(fieldsBySection.story || []), ...(fieldsBySection.gallery || [])]
+                    ? [...(fieldsBySection.story || []), ...(fieldsBySection.gallery || [])].filter(
+                        (f) => !BIRTHDAY_HIDDEN_STORY_KEYS.has(f.key)
+                      )
                     : isBirthday && activeSection === 'rsvp'
                     ? (fieldsBySection.rsvp || []).filter(
                         (f) => !BIRTHDAY_MINIMAL_HIDDEN_RSVP_KEYS.has(f.key)
@@ -1405,6 +1439,50 @@ export default function InvitationEditorV2() {
                   const isMealList = field.key === 'rsvp.meal_options';
                   const mealPrefDisabled =
                     isMealList && customFieldsJson.rsvp?.ask_meal_preference === false;
+                  if (field.key === 'cake.candle_count') {
+                    const countVal = Number(getFieldValue('cake.candle_count')) || 5;
+                    return (
+                      <div key={field.key} className="p-3.5 rounded-xl border border-gray-200 bg-gray-50 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="text-sm font-medium text-gray-800">{field.label}</label>
+                          <span className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                            {countVal} {countVal === 1 ? 'Candle' : 'Candles'}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <input
+                            type="range"
+                            min={1}
+                            max={12}
+                            value={countVal}
+                            disabled={!isSectionVisible && !activeConfig.locked}
+                            onChange={(e) =>
+                              setFieldValue(
+                                'cake.candle_count',
+                                Math.max(1, Math.min(12, Math.round(Number(e.target.value) || 1)))
+                              )
+                            }
+                            className="flex-1 accent-rose-600 cursor-pointer"
+                          />
+                          <input
+                            type="number"
+                            min={1}
+                            max={12}
+                            value={countVal}
+                            disabled={!isSectionVisible && !activeConfig.locked}
+                            onChange={(e) =>
+                              setFieldValue(
+                                'cake.candle_count',
+                                Math.max(1, Math.min(12, Math.round(Number(e.target.value) || 1)))
+                              )
+                            }
+                            className="w-16 px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm bg-white text-center"
+                          />
+                        </div>
+                        {field.helpText && <p className="text-xs text-gray-500">{field.helpText}</p>}
+                      </div>
+                    );
+                  }
                   return (
                     <div
                       key={field.key}
@@ -1421,6 +1499,119 @@ export default function InvitationEditorV2() {
                 });
               })()}
             </div>
+
+            {activeSection === 'dress_code' && isBirthday && (
+              <div className="mt-4 p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs font-semibold text-gray-800">Dress Color Swatches</h4>
+                    <p className="text-[11px] text-gray-500">
+                      Let guests tap up to 6 outfit colors for inspiration.
+                    </p>
+                  </div>
+                  {(Array.isArray(customFieldsJson.dress_code?.swatches)
+                    ? customFieldsJson.dress_code.swatches
+                    : []
+                  ).length < 6 && (
+                    <button
+                      type="button"
+                      disabled={!isSectionVisible}
+                      onClick={() => {
+                        const prev = Array.isArray(customFieldsJson.dress_code?.swatches)
+                          ? customFieldsJson.dress_code.swatches
+                          : [];
+                        setFieldValue('dress_code.swatches', [
+                          ...prev,
+                          { name: 'Accent Shade', hex: '#D4AF37', tagline: 'Optional', note: '' },
+                        ]);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                    >
+                      + Add Color
+                    </button>
+                  )}
+                </div>
+
+                <div className="space-y-2.5">
+                  {(Array.isArray(customFieldsJson.dress_code?.swatches)
+                    ? customFieldsJson.dress_code.swatches
+                    : []
+                  ).map((sw: any, idx: number) => {
+                    const updateSwatch = (patch: Record<string, string>) => {
+                      const prev = Array.isArray(customFieldsJson.dress_code?.swatches)
+                        ? customFieldsJson.dress_code.swatches
+                        : [];
+                      setFieldValue(
+                        'dress_code.swatches',
+                        prev.map((item: any, i: number) => (i === idx ? { ...item, ...patch } : item))
+                      );
+                    };
+                    const removeSwatch = () => {
+                      const prev = Array.isArray(customFieldsJson.dress_code?.swatches)
+                        ? customFieldsJson.dress_code.swatches
+                        : [];
+                      setFieldValue(
+                        'dress_code.swatches',
+                        prev.filter((_: any, i: number) => i !== idx)
+                      );
+                    };
+                    return (
+                      <div
+                        key={idx}
+                        className="p-3 rounded-lg bg-white border border-gray-200 space-y-2"
+                      >
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="color"
+                            value={/^#[0-9a-fA-F]{6}$/.test(String(sw?.hex || '')) ? sw.hex : '#D4AF37'}
+                            disabled={!isSectionVisible}
+                            onChange={(e) => updateSwatch({ hex: e.target.value })}
+                            className="w-8 h-8 rounded cursor-pointer border border-gray-200 shrink-0"
+                            aria-label={`Color ${idx + 1}`}
+                          />
+                          <input
+                            type="text"
+                            maxLength={48}
+                            value={sw?.name || ''}
+                            disabled={!isSectionVisible}
+                            onChange={(e) => updateSwatch({ name: e.target.value })}
+                            placeholder="Color name (e.g., Champagne Gold)"
+                            className="flex-1 min-w-0 px-2.5 py-1.5 border border-gray-300 rounded-md text-xs"
+                          />
+                          <input
+                            type="text"
+                            maxLength={60}
+                            value={sw?.tagline || ''}
+                            disabled={!isSectionVisible}
+                            onChange={(e) => updateSwatch({ tagline: e.target.value })}
+                            placeholder="Tagline"
+                            className="w-24 sm:w-28 px-2.5 py-1.5 border border-gray-300 rounded-md text-xs"
+                          />
+                          <button
+                            type="button"
+                            disabled={!isSectionVisible}
+                            onClick={removeSwatch}
+                            className="text-xs text-gray-400 hover:text-rose-600 px-1.5 cursor-pointer"
+                            title="Remove color swatch"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                        <input
+                          type="text"
+                          maxLength={240}
+                          value={sw?.note || ''}
+                          disabled={!isSectionVisible}
+                          onChange={(e) => updateSwatch({ note: e.target.value })}
+                          placeholder="Styling note for guests (e.g., Silk kurta, satin dress, or gold accents)"
+                          className="w-full px-2.5 py-1.5 border border-gray-200 rounded-md text-xs"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {activeSection === 'rsvp' && isBirthday && (
               <div className="mt-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50 text-xs text-gray-600">
@@ -1558,7 +1749,12 @@ export default function InvitationEditorV2() {
 
                 {(() => {
                   const defaultOrder: string[] = occasionSections
-                    .filter((sec) => !['settings', 'hero', 'countdown', 'footer'].includes(sec.key))
+                    .filter(
+                      (sec) =>
+                        !['settings', 'hero', 'countdown', 'cake', 'dress_code', 'footer'].includes(
+                          sec.key
+                        )
+                    )
                     .map((sec) => sec.key);
                   const savedOrder: string[] = Array.isArray(customFieldsJson.settings?.section_order)
                     ? customFieldsJson.settings.section_order
@@ -1620,21 +1816,15 @@ export default function InvitationEditorV2() {
                 })()}
 
                 {(occasionType || '').toLowerCase() === 'birthday' && (
-                  <div className="pt-2 border-t border-gray-200">
-                    <label className="block text-xs font-semibold text-gray-800 mb-1">
-                      Interactive Cake Candles (1–12)
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={12}
-                      value={Number(customFieldsJson.settings?.candle_count) || 5}
-                      onChange={(e) => {
-                        const n = Math.max(1, Math.min(12, Number(e.target.value) || 1));
-                        setFieldValue('settings.candle_count', n);
-                      }}
-                      className="w-28 px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white"
-                    />
+                  <div className="pt-2 border-t border-gray-200 flex items-center justify-between gap-2 text-xs text-gray-600">
+                    <span>Customize the interactive 3D Cake &amp; Dress Code in their section tabs.</span>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectSection('cake', true)}
+                      className="shrink-0 font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+                    >
+                      Edit Cake →
+                    </button>
                   </div>
                 )}
               </div>

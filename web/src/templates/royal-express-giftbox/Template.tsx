@@ -11,10 +11,7 @@ import '@fontsource/plus-jakarta-sans/700.css';
 import type { TemplateData } from '../adapter';
 import { useCelebrationState } from '../common/useMasterWeddingState';
 import { OccasionBodySections } from '../common/OccasionCommonSections';
-import {
-  InteractiveBirthdayCake,
-  PoppableBalloonsStage,
-} from '../common/BirthdayInteractiveWidgets';
+import { BirthdayCakeAndDressCode } from '../common/BirthdayInteractiveWidgets';
 import {
   AmbientCelebrationParticles,
   CelebrationTiltCard3D,
@@ -109,13 +106,6 @@ const ROYAL_EXPRESS_PRESETS: Record<string, Record<string, string>> = {
     '--occ-font-body': "'Plus Jakarta Sans', system-ui, sans-serif",
   },
 };
-
-const BALLOON_NOTES = [
-  { label: 'ROYAL EXPRESS', text: 'Board the mini peacock-teal toy train circling the courtyard garden!' },
-  { label: 'MARIGOLD BOOTH', text: 'Golden-hour family portrait corner beneath carved sandstone arches & garlands.' },
-  { label: 'CROWN CAKE', text: 'Three-tier ivory & teal celebration cake with Candle #1 lighting at 7:30 PM.' },
-  { label: 'BLESSINGS', text: 'Release a glowing sky lantern & leave a keepsake blessing on the wishing wall.' },
-];
 
 interface LanternItem {
   id: number;
@@ -445,22 +435,14 @@ export default function RoyalExpressGiftboxTemplate({ data }: { data: TemplateDa
         layoutVariant="storybook"
         interactiveSlot={
           !isThumbnail ? (
-            <>
-              <InteractiveBirthdayCake
-                honoreeName={honoreeName}
-                ageLabel={milestoneBadge}
-                candleCount={s.candleCount}
-                variant="golden"
-                soundEnabled={s.soundEffectsEnabled}
-                isThumbnail={isThumbnail}
-              />
-              <PoppableBalloonsStage
-                notes={BALLOON_NOTES}
-                variant="balloons"
-                soundEnabled={s.soundEffectsEnabled}
-                isThumbnail={isThumbnail}
-              />
-            </>
+            <BirthdayCakeAndDressCode
+              s={s}
+              variant="royal_peacock"
+              honoreeName={honoreeName}
+              ageLabel={milestoneBadge}
+              layoutVariant="storybook"
+              isThumbnail={isThumbnail}
+            />
           ) : undefined
         }
         labels={{

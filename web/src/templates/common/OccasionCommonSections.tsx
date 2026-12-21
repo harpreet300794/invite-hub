@@ -105,7 +105,7 @@ export function OccasionBodySections({
 
   const renderPhotoGalleryBlock = (embeddedInHighlights: boolean) => {
     if (s.rawGalleryPhotos.length === 0) return null;
-    const hasHighlightsAbove = s.storyParas.length > 0 || s.milestones.length > 0;
+    const hasHighlightsAbove = s.storyParas.length > 0 || (!isBirthday && s.milestones.length > 0);
     return (
       <div
         className={
@@ -405,7 +405,7 @@ export function OccasionBodySections({
             </div>
           )}
 
-          {s.milestones.length > 0 && (
+          {!isBirthday && s.milestones.length > 0 && (
             <>
               {isNonEmpty(s.storyCfg.milestones_heading) && (
                 <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--occ-accent)] text-center mb-5">
@@ -476,7 +476,7 @@ export function OccasionBodySections({
             >
           <div className="text-center mb-10">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--occ-accent)]">
-              {labels.eventsEyebrow || t('events.eyebrow')}
+              {labels.eventsEyebrow || (isBirthday ? 'Celebration Timeline' : t('events.eyebrow'))}
             </p>
             <h2 className="ih-stage-display text-3xl sm:text-4xl font-semibold text-[var(--occ-ink)] mt-1">
               {s.custom.events_section?.events_title || labels.eventsTitle || t('events.title')}

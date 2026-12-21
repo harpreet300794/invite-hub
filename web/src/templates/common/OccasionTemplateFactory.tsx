@@ -7,10 +7,8 @@ import {
   type OccasionLayoutVariant,
 } from './OccasionCommonSections';
 import {
+  BirthdayCakeAndDressCode,
   BirthdaySceneBackdrop,
-  InteractiveBeatPadStage,
-  InteractiveBirthdayCake,
-  PoppableBalloonsStage,
   type BirthdayThemeVariant,
 } from './BirthdayInteractiveWidgets';
 import { GateTheme } from './ThemedGateScreen';
@@ -1198,30 +1196,14 @@ export function createThemedTemplate(config: ThemedTemplateConfig) {
           defaultSectionOrder={config.defaultSectionOrder}
           interactiveSlot={
             occKey === 'birthday' && !isThumbnail ? (
-              <>
-                <InteractiveBirthdayCake
-                  honoreeName={displayPrimaryName}
-                  ageLabel={s.celebrationAge || displaySecondary}
-                  candleCount={s.candleCount}
-                  variant={config.birthdayVariant || 'golden'}
-                  soundEnabled={s.soundEffectsEnabled}
-                  isThumbnail={isThumbnail}
-                />
-                {(config.birthdayVariant === 'arcade' || config.birthdayVariant === 'festival') && (
-                  <InteractiveBeatPadStage
-                    soundEnabled={s.soundEffectsEnabled}
-                    isThumbnail={isThumbnail}
-                  />
-                )}
-                {config.balloonNotes && config.balloonNotes.length > 0 && (
-                  <PoppableBalloonsStage
-                    notes={config.balloonNotes}
-                    variant={config.balloonVariant || 'balloons'}
-                    soundEnabled={s.soundEffectsEnabled}
-                    isThumbnail={isThumbnail}
-                  />
-                )}
-              </>
+              <BirthdayCakeAndDressCode
+                s={s}
+                variant={config.birthdayVariant || 'golden'}
+                honoreeName={displayPrimaryName}
+                ageLabel={s.celebrationAge || displaySecondary}
+                layoutVariant={config.layoutVariant || 'default'}
+                isThumbnail={isThumbnail}
+              />
             ) : undefined
           }
           labels={{

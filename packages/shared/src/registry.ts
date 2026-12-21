@@ -91,6 +91,8 @@ export type InvitationSectionKey =
   | 'settings'
   | 'hero'
   | 'countdown'
+  | 'cake'
+  | 'dress_code'
   | 'welcome'
   | 'family'
   | 'story'
@@ -129,6 +131,27 @@ export const INVITATION_SECTION_CONFIG: readonly SectionRegistryConfig[] = [
   { key: 'contact', dbSectionKey: 'HOSPITALITY_CONTACT', label: 'Hospitality & Contacts', navLabelKey: 'Contact', locked: false, defaultEnabled: true, emptyBehavior: 'Auto-collapses when 0 contacts' },
   { key: 'guestbook', dbSectionKey: 'GUESTBOOK_WISHES', label: 'Guestbook', navLabelKey: 'Wishes', locked: false, defaultEnabled: true, emptyBehavior: 'Auto-collapses when allow_guest_wishes is false and 0 approved wishes exist' },
   { key: 'footer', dbSectionKey: null, label: 'Footer', navLabelKey: null, locked: true, defaultEnabled: true, emptyBehavior: 'Always rendered with partner names fallback' },
+];
+
+export const BIRTHDAY_INTERACTIVE_SECTIONS: readonly SectionRegistryConfig[] = [
+  {
+    key: 'cake',
+    dbSectionKey: 'BIRTHDAY_CAKE',
+    label: 'Birthday Cake',
+    navLabelKey: null,
+    locked: false,
+    defaultEnabled: true,
+    emptyBehavior: 'Turn off to hide the interactive 3D birthday cake wish ritual',
+  },
+  {
+    key: 'dress_code',
+    dbSectionKey: 'DRESS_CODE',
+    label: 'Dress Code',
+    navLabelKey: null,
+    locked: false,
+    defaultEnabled: true,
+    emptyBehavior: 'Auto-collapses when toggled off or when dress code details are cleared',
+  },
 ];
 
 export type RegistryFieldType =
@@ -210,6 +233,15 @@ export const FIELD_REGISTRY: readonly RegistryFieldSpec[] = [
   { key: 'countdown.countdown_target', section: 'countdown', label: 'Countdown Target Date & Time', type: 'datetime', required: false, defaultValue: '', uiGroup: 'countdown', orderIndex: 40, visibilityOnPublicApi: 'public' },
   { key: 'countdown.countdown_label', section: 'countdown', label: 'Countdown Heading', type: 'short_text', required: false, defaultValue: 'Countdown to Celebrations', uiGroup: 'countdown', orderIndex: 41, limits: { maxLength: 80 }, visibilityOnPublicApi: 'public' },
   { key: 'countdown.after_event_message', section: 'countdown', label: 'Post-Wedding Message', type: 'short_text', required: false, defaultValue: '', uiGroup: 'countdown', orderIndex: 42, limits: { maxLength: 240 }, visibilityOnPublicApi: 'public' },
+
+  { key: 'cake.cake_heading', section: 'cake', label: 'Cake Ritual Eyebrow', type: 'short_text', required: false, defaultValue: 'Make a Wish', uiGroup: 'cake', orderIndex: 45, limits: { maxLength: 60 }, visibilityOnPublicApi: 'public' },
+  { key: 'cake.cake_subheading', section: 'cake', label: 'Cake Ritual Title', type: 'short_text', required: false, defaultValue: 'Tap a flame or blow out the candles', uiGroup: 'cake', orderIndex: 46, limits: { maxLength: 100 }, visibilityOnPublicApi: 'public' },
+  { key: 'cake.candle_count', section: 'cake', label: 'Interactive Candles (1–12)', helpText: 'Number of interactive lit candles placed on top of the 3D cake (1 to 12).', type: 'number', required: false, defaultValue: 5, uiGroup: 'cake', orderIndex: 47, limits: { minLength: 1, maxLength: 12 }, visibilityOnPublicApi: 'public' },
+
+  { key: 'dress_code.section_title', section: 'dress_code', label: 'Dress Code Heading', type: 'short_text', required: false, defaultValue: 'Dress Code & Color Palette', uiGroup: 'dress_code', orderIndex: 48, limits: { maxLength: 80 }, visibilityOnPublicApi: 'public' },
+  { key: 'dress_code.dress_code_label', section: 'dress_code', label: 'Attire Theme', type: 'short_text', required: false, defaultValue: 'Festive Cocktail & Celebration Colors', uiGroup: 'dress_code', orderIndex: 48.2, limits: { maxLength: 100 }, visibilityOnPublicApi: 'public' },
+  { key: 'dress_code.attire_summary', section: 'dress_code', label: 'Outfit & Styling Guide', type: 'long_text', required: false, defaultValue: '', uiGroup: 'dress_code', orderIndex: 48.4, limits: { maxLength: 360 }, visibilityOnPublicApi: 'public' },
+  { key: 'dress_code.style_tip', section: 'dress_code', label: 'Footwear / Accessory Tip (Optional)', type: 'short_text', required: false, defaultValue: '', uiGroup: 'dress_code', orderIndex: 48.6, limits: { maxLength: 160 }, visibilityOnPublicApi: 'public' },
 
   { key: 'welcome.welcome_title', section: 'welcome', label: 'Welcome Section Title', type: 'short_text', required: false, defaultValue: '', uiGroup: 'welcome', orderIndex: 50, limits: { maxLength: 100 }, visibilityOnPublicApi: 'public' },
   { key: 'welcome.welcome_message', section: 'welcome', label: 'Welcome Note', type: 'long_text', required: false, defaultValue: '', uiGroup: 'welcome', orderIndex: 51, limits: { maxLength: 1500 }, visibilityOnPublicApi: 'public' },
@@ -357,6 +389,23 @@ export function buildInvitationContentSchema(quotas: InvitationQuotas = DEFAULT_
       countdown_target: z.string().trim().max(64).optional().nullable(),
       countdown_label: z.string().trim().max(80).optional().nullable(),
       after_event_message: z.string().trim().max(240).optional().nullable(),
+    }).optional(),
+    cake: z.object({
+      cake_heading: z.string().trim().max(60).optional().nullable(),
+      cake_subheading: z.string().trim().max(100).optional().nullable(),
+      candle_count: z.coerce.number().int().min(1).max(12).optional().nullable(),
+    }).optional(),
+    dress_code: z.object({
+      section_title: z.string().trim().max(80).optional().nullable(),
+      dress_code_label: z.string().trim().max(100).optional().nullable(),
+      attire_summary: z.string().trim().max(360).optional().nullable(),
+      style_tip: z.string().trim().max(160).optional().nullable(),
+      swatches: z.array(z.object({
+        name: z.string().trim().min(1).max(48),
+        hex: z.string().trim().min(4).max(16),
+        tagline: z.string().trim().max(60).optional().nullable(),
+        note: z.string().trim().max(240).optional().nullable(),
+      })).max(6).optional(),
     }).optional(),
     welcome: z.object({
       welcome_title: z.string().trim().max(100).optional().nullable(),

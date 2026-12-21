@@ -8,6 +8,7 @@ import {
   MASTER_WEDDING_WISHES,
 } from './masterWeddingSample.js';
 import {
+  BIRTHDAY_INTERACTIVE_SECTIONS,
   INVITATION_SECTION_CONFIG,
   ROYAL_WEDDING_DEFAULT_PRESETS,
   type InvitationSectionKey,
@@ -290,6 +291,8 @@ const BASE_VISIBLE_SECTIONS = {
 
 const BIRTHDAY_VISIBLE_SECTIONS = {
   ...BASE_VISIBLE_SECTIONS,
+  BIRTHDAY_CAKE: true,
+  DRESS_CODE: true,
   COUPLE_INTRO: false,
   FAMILY_BLESSINGS: false,
   GUEST_INFO: false,
@@ -327,6 +330,23 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
         countdown_target: '2027-04-18T19:30',
         countdown_label: 'Countdown to Cake & Champagne Toast',
         after_event_message: 'Thank you for making this milestone birthday utterly unforgettable!',
+      },
+      cake: {
+        cake_heading: 'Make a Wish',
+        cake_subheading: 'Tap a flame or blow out the candles',
+        candle_count: 5,
+      },
+      dress_code: {
+        section_title: 'Dress Code & Color Palette',
+        dress_code_label: 'Cocktail Chic with a Touch of Gold',
+        attire_summary:
+          'Arrive in obsidian black, champagne silk, espresso tailoring, or metallic gold accents ready for rooftop toasts.',
+        style_tip: 'Smart cocktail shoes recommended for terrace lounge & late dancing.',
+        swatches: [
+          { name: 'Midnight Noir', hex: '#14111D', tagline: 'Evening Base', note: 'Black velvet, silk separates, or dark tailored jackets.' },
+          { name: 'Champagne Gold', hex: '#E8C56E', tagline: 'Hero Accent', note: 'Gold jewelry, shimmer ties, or satin clutch.' },
+          { name: 'Warm Espresso', hex: '#5E3A2E', tagline: 'Rich Neutral', note: 'Bronze & deep mocha cocktail silhouettes.' },
+        ],
       },
       welcome: {
         welcome_title: 'An Evening Worth Raising a Glass To',
@@ -2503,6 +2523,8 @@ const THEME_SAMPLE_PATCHES: Record<
     hero?: Record<string, any>;
     settings?: Record<string, any>;
     countdown?: Record<string, any>;
+    cake?: Record<string, any>;
+    dress_code?: Record<string, any>;
     welcome?: Record<string, any>;
     family?: Record<string, any>;
     story?: Record<string, any>;
@@ -2544,6 +2566,17 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_label: 'Game Lobby & Doors Open In',
       after_event_message: 'GG! Thanks for playing at the ultimate Sweet 16 arcade bash!',
     },
+    dress_code: {
+      section_title: 'Player One Dress Code',
+      dress_code_label: 'Neon Streetwear & Retro Arcade Glow',
+      attire_summary: 'Graphic tees, bomber jackets, vibrant sneakers, and electric neons that pop under blacklights.',
+      style_tip: 'Comfortable sneakers ready for DDR & arcade high-score battles.',
+      swatches: [
+        { name: 'Arcade Magenta', hex: '#F72585', tagline: 'Neon Pop', note: 'LED accessories or bold pink graphic prints.' },
+        { name: 'Electric Cyan', hex: '#4CC9F0', tagline: 'Synth Glow', note: 'Ice-blue denim or retro windbreakers.' },
+        { name: 'Midnight Black', hex: '#0D0824', tagline: 'Base Tee', note: 'Black hoodies or clean streetwear silhouettes.' },
+      ],
+    },
     welcome: {
       welcome_title: 'Squad Up & Hit Press Start',
       welcome_message: 'No boring formalities — just unlimited arcade tokens, glowing sneakers, custom mocktail towers, and our favorite playlist dropping till late.',
@@ -2580,6 +2613,17 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_target: '2027-05-12T16:00',
       countdown_label: 'Fairy Garden Portal Opens In',
       after_event_message: 'Thank you for sharing in Ananya’s magical 5th birthday afternoon!',
+    },
+    dress_code: {
+      section_title: 'Storybook Garden Dress Code',
+      dress_code_label: 'Pastel Wings, Capes & Garden Chiffon',
+      attire_summary: 'Dreamy lavender, blush rose, soft sage, and playful fairy wings or knight capes for little explorers.',
+      style_tip: 'Flat lawn-friendly shoes or comfy sandals for garden treasure hunts.',
+      swatches: [
+        { name: 'Twilight Lavender', hex: '#C084FC', tagline: 'Fairy Spark', note: 'Flowy tulle dresses or pastel shirts.' },
+        { name: 'Petal Rose', hex: '#F472B6', tagline: 'Garden Bloom', note: 'Floral headbands and soft pink ribbons.' },
+        { name: 'Meadow Sage', hex: '#86EFAC', tagline: 'Forest Touch', note: 'Light linen vests or breezy cotton sets.' },
+      ],
     },
     welcome: {
       welcome_title: 'Magic Waits in the Conservatory Garden',
@@ -2627,6 +2671,17 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_target: '2027-06-05T10:30',
       countdown_label: 'First Smash Cake Moment In',
       after_event_message: 'Thank you for loving & cheering on our Wild One’s very first year!',
+    },
+    dress_code: {
+      section_title: 'Safari Lawn Dress Code',
+      dress_code_label: 'Earthy Linen, Sage & Sunlit Ivory',
+      attire_summary: 'Breathable khaki, olive sage, cream cotton, and warm ochre tones suited for a sunlit garden brunch.',
+      style_tip: 'Sun hats encouraged for strollers and outdoor lawn portraits.',
+      swatches: [
+        { name: 'Warm Khaki', hex: '#D4A373', tagline: 'Safari Core', note: 'Breezy linen sundresses or chinos.' },
+        { name: 'Conservatory Sage', hex: '#52796F', tagline: 'Leafy Tone', note: 'Muted botanical greens and light prints.' },
+        { name: 'Sunlit Cream', hex: '#FAF3E0', tagline: 'Classic Light', note: 'Soft ivory cotton sets for parents and kids.' },
+      ],
     },
     welcome: {
       welcome_title: 'One Whole Year Around The Sun',
@@ -2690,6 +2745,17 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_label: 'Carousel & Bubble Show Begins In',
       after_event_message: 'Thanks for bouncing, giggling, and celebrating Age 3 with us!',
     },
+    dress_code: {
+      section_title: 'Cloud Carousel Dress Code',
+      dress_code_label: 'Soft Pastels & Comfy Socks',
+      attire_summary: 'Powder blue, buttercream yellow, mint, and cozy knits for toddlers ready to play on the soft mats.',
+      style_tip: 'Grip socks ready for indoor carousel soft-play zones.',
+      swatches: [
+        { name: 'Sky Cloud', hex: '#93C5FD', tagline: 'Soft Blue', note: 'Pastel denim, knits, or cottonrompers.' },
+        { name: 'Buttercream', hex: '#FDE68A', tagline: 'Sunny Pastel', note: 'Cheerful warm yellow accents.' },
+        { name: 'Peach Sorbet', hex: '#FDA4AF', tagline: 'Sweet Pop', note: 'Lightweight playful pastel layers.' },
+      ],
+    },
     welcome: {
       welcome_title: 'Balloons, Bubbles & Toddler Giggles',
       welcome_message: 'Ages 2 and 3 mean boundless curiosity, wooden carousel horses, and sticky frosting smiles! Parents can sip iced lattes while toddlers safely explore our soft-play cloud castle and acoustic sing-along.',
@@ -2740,6 +2806,17 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_target: '2027-07-17T16:30',
       countdown_label: 'Starship Ignition Countdown',
       after_event_message: 'Mission Accomplished! Thank you to every astronaut in Squad 10!',
+    },
+    dress_code: {
+      section_title: 'Mission Crew Dress Code',
+      dress_code_label: 'Cosmic Galaxy Blues, Metallic Silver & Space Tees',
+      attire_summary: 'Deep space navy, star-print hoodies, silver sneakers, or neon slime-lab-friendly casual wear.',
+      style_tip: 'Lava-proof washable playwear recommended for the glow slime station!',
+      swatches: [
+        { name: 'Orbital Cobalt', hex: '#1D4ED8', tagline: 'Flight Suit', note: 'Deep cosmic blues & galaxy tees.' },
+        { name: 'Solar Gold', hex: '#FACC15', tagline: 'Star Badge', note: 'Gold patches & glowing accents.' },
+        { name: 'Comet Silver', hex: '#CBD5E1', tagline: 'Metallic', note: 'Silver sneakers & holographic trim.' },
+      ],
     },
     welcome: {
       welcome_title: 'Calling All Young Explorers (Ages 8–11)',
@@ -2792,6 +2869,17 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_label: 'Supper Lounge Opens In',
       after_event_message: 'Thank you for every story, laugh, and toast shared around our table.',
     },
+    dress_code: {
+      section_title: 'Supper Club Attire',
+      dress_code_label: 'Smart Evening Linen & Tailored Earth Tones',
+      attire_summary: 'Walnut brown, charcoal tailoring, silk slip dresses, or crisp open-collar linen blazers.',
+      style_tip: 'Relaxed smart-casual elegance — no ties required.',
+      swatches: [
+        { name: 'Oak Reserve', hex: '#7C4A2D', tagline: 'Signature Warmth', note: 'Cognac leather loafers, amber & chocolate hues.' },
+        { name: 'Smoked Charcoal', hex: '#27272A', tagline: 'Evening Edge', note: 'Unstructured wool or linen blazers.' },
+        { name: 'Aged Brass', hex: '#D97706', tagline: 'Warm Accent', note: 'Subtle ochre scarves or pocket squares.' },
+      ],
+    },
     welcome: {
       welcome_title: 'Good Years Taste Even Richer Together',
       welcome_message: 'In your thirties, forties, and fifties, the greatest luxury isn’t noise — it’s three unhurried hours around one warm table with the people who know your whole journey.\n\nExpect aged single malts & zero-proof botanical infusions, live vinyl records, and heartfelt toasts.',
@@ -2831,6 +2919,17 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_target: '2027-11-14T15:30',
       countdown_label: 'Courtyard Blessing Ceremony In',
       after_event_message: 'Your warmth and presence blessed our family milestone beyond words.',
+    },
+    dress_code: {
+      section_title: 'Heritage Courtyard Dress Code',
+      dress_code_label: 'Traditional Silk, Crisp Linen Kurtas & Soft Sarees',
+      attire_summary: 'Warm emerald, antique ivory, muted gold chanderi sarees, or comfortable breathable silk kurtas.',
+      style_tip: 'Bring a light pashmina shawl for pleasant late-afternoon courtyard breezes.',
+      swatches: [
+        { name: 'Heirloom Emerald', hex: '#166534', tagline: 'Blessing Hue', note: 'Rich silk kurtas or woven zari borders.' },
+        { name: 'Raw Silk Ivory', hex: '#FAF5EB', tagline: 'Graceful Light', note: 'Linen bandis & pearl-embroidered shawls.' },
+        { name: 'Marigold Gold', hex: '#D97706', tagline: 'Festive Glint', note: 'Warm festive gold highlights.' },
+      ],
     },
     welcome: {
       welcome_title: 'Celebrating Seventy Years of Grace & Strength',
@@ -2914,6 +3013,17 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_label: 'Starship Nursery Doors Open In',
       after_event_message: 'Thank you for orbiting Baby Reyansh’s magical first birthday!',
     },
+    dress_code: {
+      section_title: 'Starlight Nursery Dress Code',
+      dress_code_label: 'Midnight Navy, Starlight Gold & Soft Ivory',
+      attire_summary: 'Cozy navy knits, cream linen separates, and subtle gold stars — comfort first for carrying little ones.',
+      style_tip: 'Slip-on flats or soft soles welcome on the carpeted play deck.',
+      swatches: [
+        { name: 'Starry Navy', hex: '#1E3A8A', tagline: 'Night Sky', note: 'Classic deep blue shirts and dresses.' },
+        { name: 'Starlight Gold', hex: '#FDE68A', tagline: 'Moon Glow', note: 'Warm buttery gold accents.' },
+        { name: 'Cloud Cream', hex: '#F8FAFC', tagline: 'Nursery Soft', note: 'Breathable organic cotton and linen.' },
+      ],
+    },
     welcome: {
       welcome_title: 'One Little Boy, One Big Universe',
       welcome_message: 'From midnight bottle feeds under glowing star projectors to waving at the evening moon, Reyansh has made our whole world brighter.\n\nWe planned a peaceful afternoon terrace gathering with soft cushions, baby music corner, and warm hospitality.',
@@ -2973,6 +3083,17 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_target: '2027-09-12T10:30',
       countdown_label: 'Butterfly Conservatory Opens In',
       after_event_message: 'Thank you for showering Baby Aria’s first year with so much tenderness!',
+    },
+    dress_code: {
+      section_title: 'Conservatory Tea Dress Code',
+      dress_code_label: 'Cream Linen, Blush Petal & Soft Sage',
+      attire_summary: 'Sunlit floral tea dresses, pearl ivory shirts, pastel cardigans, and breathable summer linens.',
+      style_tip: 'Block heels or flats ideal for garden stone paths.',
+      swatches: [
+        { name: 'Petal Blush', hex: '#F9A8D4', tagline: 'Rose Tint', note: 'Muted dusty blush and petal pinks.' },
+        { name: 'Porcelain Ivory', hex: '#FFFBF5', tagline: 'Tea Base', note: 'Crisp cotton broderie or ivory linen.' },
+        { name: 'Botanical Sage', hex: '#86EFAC', tagline: 'Leaf Accent', note: 'Soft herb greens & florals.' },
+      ],
     },
     welcome: {
       welcome_title: 'A Sunlit Morning for Our Little Flower',
@@ -3035,6 +3156,22 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_label: 'Mission Briefing Launches In',
       after_event_message: 'MISSION COMPLETE! Thanks to every Super-Agent who saved the cake!',
     },
+    cake: {
+      cake_heading: 'Power Surge Cake',
+      cake_subheading: 'Tap to blow out all 7 hero candles',
+      candle_count: 7,
+    },
+    dress_code: {
+      section_title: 'Hero HQ Dress Code',
+      dress_code_label: 'Comic Colors, Capes & Action Sneakers',
+      attire_summary: 'Cobalt blue, crimson red, canary gold comic graphic tees — or show off your favorite hero cape!',
+      style_tip: 'Sneakers mandatory for rooftop obstacle relays!',
+      swatches: [
+        { name: 'Hero Cobalt', hex: '#2563EB', tagline: 'Shield Blue', note: 'Bold primary blue tees and denim.' },
+        { name: 'Power Crimson', hex: '#DC2626', tagline: 'Cape Red', note: 'Scarlet caps, socks, or capes.' },
+        { name: 'Lightning Gold', hex: '#FACC15', tagline: 'Energy Pop', note: 'Gold superhero emblems & wristbands.' },
+      ],
+    },
     welcome: {
       welcome_title: 'Attention Junior Heroes: Report for Cake!',
       welcome_message: 'Commander Veer is turning SEVEN and HQ needs backup!\n\nExpect laser-maze agility runs, build-your-own lightning gauntlet station, pizza refueling pods, and a rooftop lightning-bolt cake Finale!',
@@ -3084,6 +3221,22 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_target: '2027-10-03T16:00',
       countdown_label: 'Lagoon Clamshell Opens In',
       after_event_message: 'Sending mermaid waves of thanks for celebrating with Tara!',
+    },
+    cake: {
+      cake_heading: 'Lagoon Wish Ritual',
+      cake_subheading: 'Tap a flame or blow out all 8 pearl candles',
+      candle_count: 8,
+    },
+    dress_code: {
+      section_title: 'Pearl Lagoon Dress Code',
+      dress_code_label: 'Seafoam Aqua, Lavender & Shimmering Pearl',
+      attire_summary: 'Coastal pastels in sea-glass turquoise, iridescent lilac, shell pink, or breezy resort linen.',
+      style_tip: 'Sandals or comfortable garden sneakers for the pearl hunt.',
+      swatches: [
+        { name: 'Lagoon Aqua', hex: '#2DD4BF', tagline: 'Ocean Mist', note: 'Dreamy teal & seafoam shimmer.' },
+        { name: 'Pearl Lavender', hex: '#C084FC', tagline: 'Shell Tint', note: 'Iridescent lilac ribbons & organza.' },
+        { name: 'Coral Glow', hex: '#FB7185', tagline: 'Reef Accent', note: 'Playful shell-pink hair clips & bangles.' },
+      ],
     },
     welcome: {
       welcome_title: 'Welcome to the Pearl Lagoon Kingdom',
@@ -3136,6 +3289,22 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_label: 'Doors & Soundcheck Begin In',
       after_event_message: 'Encore complete! Thanks for making 18 iconic from open to last track.',
     },
+    cake: {
+      cake_heading: 'After-Hours Birthday Drop',
+      cake_subheading: 'Tap to blow out all 8 chrome candles',
+      candle_count: 8,
+    },
+    dress_code: {
+      section_title: 'Backstage VIP Dress Code',
+      dress_code_label: 'Monochrome Streetwear, Leather & Chrome',
+      attire_summary: 'All-black denim, oversized leather jackets, silver chains, or Y2K metallics built for the vinyl loft.',
+      style_tip: 'Statement boots or crisp sneakers — dancing starts early.',
+      swatches: [
+        { name: 'Backstage Black', hex: '#09090B', tagline: 'Stage Core', note: 'Sleek monochrome streetwear fits.' },
+        { name: 'Chrome Silver', hex: '#E4E4E7', tagline: 'Hardware', note: 'Metallic belts, rings, and frames.' },
+        { name: 'Laser Violet', hex: '#A855F7', tagline: 'VIP Flash', note: 'Subtle violet-toned sunglasses or glow.' },
+      ],
+    },
     welcome: {
       welcome_title: 'Waitlist Cleared: Welcome Backstage',
       welcome_message: 'Eighteen calls for something genuinely memorable — less banquet hall, more intimate late-evening vinyl studio.\n\nDrop your must-play song request when you RSVP, grab a custom laminated lanyard at the door, and let’s spin till midnight.',
@@ -3186,6 +3355,17 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_label: 'Orangerie Doors Open In',
       after_event_message: 'Thank you for bringing such warmth, beauty, and laughter to our garden table.',
     },
+    dress_code: {
+      section_title: 'Orangerie Couture Dress Code',
+      dress_code_label: 'Silk Slip Dresses, Natural Ecru Linen & Rose',
+      attire_summary: 'Parisian garden elegance in champagne silk, olive sage tailoring, dusty rose, or crisp ivory linen.',
+      style_tip: 'Wedges or classic flats encouraged for the stone terrace lawn.',
+      swatches: [
+        { name: 'Dusty Camellia', hex: '#D95884', tagline: 'Floral Muse', note: 'Romantic muted rose silk or chiffon.' },
+        { name: 'Natural Ecru', hex: '#F5EFE6', tagline: 'French Linen', note: 'Relaxed ivory blazers & pleated trousers.' },
+        { name: 'Olive Terrarium', hex: '#6B9B76', tagline: 'Garden Hue', note: 'Botanical green accents & tortoiseshell sunnies.' },
+      ],
+    },
     welcome: {
       welcome_title: 'Golden Light, Old Friends & Fresh Peonies',
       welcome_message: 'Turning another luminous decade deserves slow sunlight, linen tablecloths, handmade place notes, and the women and family who have carried every season beside me.\n\nNo rushed schedule — linger over chilled white peach spritzes, bespoke bouquets to carry home, and heartfelt stories.',
@@ -3235,6 +3415,27 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_target: '2027-01-16T17:30',
       countdown_label: 'Royal Gift Unboxing Begins In',
       after_event_message: 'Thank you for showering our little prince with love and blessings on his 1st Birthday!',
+    },
+    cake: {
+      cake_heading: 'Crown Cake Wish',
+      cake_subheading: 'Tap to blow out the candle & make a blessing',
+      candle_count: 1,
+    },
+    events_section: {
+      events_title: 'Royal Celebration Program',
+      events_subtitle: 'All aboard the Royal Express — toy-train rides, crown cake cutting & family feast',
+    },
+    dress_code: {
+      section_title: 'Royal Celebration Dress Code',
+      dress_code_label: 'Peacock Teal, Marigold Gold & Pearl Ivory',
+      attire_summary: 'Festive Indo-western silhouettes, chikankari kurtas, silk dupattas, and joyful marigold or teal tones.',
+      style_tip: 'Juttis or cushioned flats ideal for the marigold courtyard lawn.',
+      swatches: [
+        { name: 'Peacock Teal', hex: '#0E4D5C', tagline: 'Royal Signature', note: 'Embroidered kurtas, Nehru jackets, or sarees.' },
+        { name: 'Marigold Gold', hex: '#E89624', tagline: 'Courtyard Glow', note: 'Warm saffron dupattas & festive accents.' },
+        { name: 'Pearl Ivory', hex: '#F3E9D7', tagline: 'Timeless Grace', note: 'Chikankari ivory & raw silk ensembles.' },
+        { name: 'Rose Terracotta', hex: '#C95D63', tagline: 'Warm Heritage', note: 'Dusty terracotta tones for little guests & elders.' },
+      ],
     },
     welcome: {
       welcome_title: 'Ek Saal Ka Jashn — Welcome Aboard!',
@@ -3401,6 +3602,27 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_label: 'Birthday Mela Gates Open In',
       after_event_message: 'Thank you for filling Aarav’s Birthday Mela with giggles, balloons, and warm hugs!',
     },
+    cake: {
+      cake_heading: 'Mela Cake Wish',
+      cake_subheading: 'Tap to blow out Aarav’s first candle',
+      candle_count: 1,
+    },
+    events_section: {
+      events_title: 'Birthday Mela Program',
+      events_subtitle: 'Sunlit ring-toss games, bubble magic & sweet first birthday feast',
+    },
+    dress_code: {
+      section_title: 'Birthday Mela Dress Code',
+      dress_code_label: 'Sunny Cream, Terracotta & Comfortable Playwear',
+      attire_summary: 'Breezy sunlit creams, warm terracotta, sunny mustard, and sage cottons made for lawn games and bubbles.',
+      style_tip: 'Comfortable play clothes & sneakers for kids jumping into ring-toss booths!',
+      swatches: [
+        { name: 'Mela Terracotta', hex: '#C25949', tagline: 'Festive Red', note: 'Warm earthen linen or cotton prints.' },
+        { name: 'Sunny Bunting', hex: '#EAB308', tagline: 'Carnival Joy', note: 'Cheerful mustard yellow & gingham touches.' },
+        { name: 'Garden Sage', hex: '#65A30D', tagline: 'Outdoor Hue', note: 'Botanical greens for parents & kids.' },
+        { name: 'Vanilla Cream', hex: '#FEF7EA', tagline: 'Sunlit Base', note: 'Light airy organic cottons.' },
+      ],
+    },
     welcome: {
       welcome_title: 'Let’s Make Some Mela Memories!',
       welcome_message: 'Our tiny bundle of joy is turning ONE! We would love to celebrate this bright, joyful milestone with the people who make our world brighter.\n\nExpect sunshine, ring-toss stalls, floating soap bubbles, warm masala chai, and lots of birthday cake!',
@@ -3561,10 +3783,30 @@ const THEME_SAMPLE_PATCHES: Record<
       countdown_label: 'Keepsake Celebration Opens In',
       after_event_message: 'Thank you for adding your handwritten blessing to our timeless family keepsake capsule.',
     },
+    cake: {
+      cake_heading: 'Keepsake Candle Ritual',
+      cake_subheading: 'Tap a flame or blow out the candles together',
+      candle_count: 5,
+    },
+    dress_code: {
+      section_title: 'Heirloom Table Dress Code',
+      dress_code_label: 'Ivory Linen, Rosewood Crimson & Champagne',
+      attire_summary: 'Timeless tea-time tailoring, cashmere cardigans, dusty rose silk, and warm champagne gold details.',
+      style_tip: 'Garden heels or loafers suited for conservatory limestone.',
+      swatches: [
+        { name: 'Rosewood Seal', hex: '#882B3A', tagline: 'Wax Accent', note: 'Deep wine velvet, silk sarees, or ties.' },
+        { name: 'Deckle Ivory', hex: '#FAF5EB', tagline: 'Cotton Base', note: 'Crisp heirloom linen & organza.' },
+        { name: 'Antique Gold', hex: '#C8A15A', tagline: 'Keepsake Trim', note: 'Warm champagne shawls & heirloom brooches.' },
+      ],
+    },
     welcome: {
       welcome_title: 'A Note Sealed With Love',
       welcome_message: 'Some birthdays pass in a flash, while others deserve heavy cotton paper, fresh garden roses, and unhurried time together around one warm table.\n\nCome add your heartfelt wish to our keepsake capsule and celebrate with floral tea, heirloom desserts, and music.',
       closing_note: 'With warmth & gratitude — The Kapoor Family',
+    },
+    events_section: {
+      events_title: 'Keepsake Celebration Program',
+      events_subtitle: 'Afternoon botanical tea, time-capsule notes & candlelit cake supper',
     },
     story: {
       story_title: 'Treasures & Keepsake Chapters',
@@ -4161,6 +4403,8 @@ export function getOccasionSampleData(
     if (patch.settings) cloned.customFields.settings = { ...cloned.customFields.settings, ...patch.settings };
     if (patch.hero) cloned.customFields.hero = { ...cloned.customFields.hero, ...patch.hero };
     if (patch.countdown) cloned.customFields.countdown = { ...cloned.customFields.countdown, ...patch.countdown };
+    if (patch.cake) cloned.customFields.cake = { ...cloned.customFields.cake, ...patch.cake };
+    if (patch.dress_code) cloned.customFields.dress_code = { ...cloned.customFields.dress_code, ...patch.dress_code };
     if (patch.welcome) cloned.customFields.welcome = { ...cloned.customFields.welcome, ...patch.welcome };
     if (patch.family) cloned.customFields.family = { ...cloned.customFields.family, ...patch.family };
     if (patch.story) cloned.customFields.story = { ...cloned.customFields.story, ...patch.story };
@@ -4279,10 +4523,18 @@ const BIRTHDAY_EXCLUDED_SECTION_KEYS = new Set(['welcome', 'family', 'gallery', 
 
 export function getOccasionSectionConfig(occasionType?: string | null): SectionRegistryConfig[] {
   const key = normalizeOccasionKey(occasionType);
-  const baseList =
-    key === 'birthday'
-      ? INVITATION_SECTION_CONFIG.filter((sec) => !BIRTHDAY_EXCLUDED_SECTION_KEYS.has(sec.key))
-      : [...INVITATION_SECTION_CONFIG];
+  let baseList: SectionRegistryConfig[];
+  if (key === 'birthday') {
+    const filtered = INVITATION_SECTION_CONFIG.filter((sec) => !BIRTHDAY_EXCLUDED_SECTION_KEYS.has(sec.key));
+    const countdownIdx = filtered.findIndex((s) => s.key === 'countdown');
+    baseList = [
+      ...filtered.slice(0, countdownIdx + 1),
+      ...BIRTHDAY_INTERACTIVE_SECTIONS,
+      ...filtered.slice(countdownIdx + 1),
+    ];
+  } else {
+    baseList = [...INVITATION_SECTION_CONFIG];
+  }
   const overrides = SECTION_LABEL_OVERRIDES[key];
   if (!overrides) return baseList;
   return baseList.map((sec) => {

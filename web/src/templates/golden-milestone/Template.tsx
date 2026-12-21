@@ -2,10 +2,7 @@ import { motion } from 'framer-motion';
 import type { TemplateData } from '../adapter';
 import { useCelebrationState } from '../common/useMasterWeddingState';
 import { OccasionBodySections } from '../common/OccasionCommonSections';
-import {
-  InteractiveBirthdayCake,
-  PoppableBalloonsStage,
-} from '../common/BirthdayInteractiveWidgets';
+import { BirthdayCakeAndDressCode } from '../common/BirthdayInteractiveWidgets';
 import {
   AmbientCelebrationParticles,
   CelebrationTiltCard3D,
@@ -375,30 +372,6 @@ export default function GoldenMilestoneTemplate({ data }: { data: TemplateData }
               ))}
             </div>
           )}
-
-          {/* Interactive Multi-Candle Cake & Celebration Notes */}
-          <div className="space-y-6 text-left">
-            <InteractiveBirthdayCake
-              honoreeName={honoreeName}
-              ageLabel={milestoneBadge}
-              candleCount={s.candleCount}
-              variant="golden"
-              soundEnabled={s.soundEffectsEnabled}
-              isThumbnail={isThumbnail}
-            />
-            <PoppableBalloonsStage
-              heading="Rooftop Soirée Notes — Tap to Pop"
-              variant="balloons"
-              soundEnabled={s.soundEffectsEnabled}
-              isThumbnail={isThumbnail}
-              notes={[
-                { label: 'Dress Code', text: 'Obsidian black, silk shirts & a touch of champagne gold.' },
-                { label: 'Signature Pour', text: 'Yuzu smoked old fashioned & zero-proof elderflower spritz.' },
-                { label: 'Midnight Toast', text: 'Rooftop sparklers light up at 11:45 PM sharp.' },
-                { label: 'House Rule', text: 'Zero work shop-talk after sunset — only good music & stories.' },
-              ]}
-            />
-          </div>
         </motion.section>
       )}
 
@@ -408,6 +381,17 @@ export default function GoldenMilestoneTemplate({ data }: { data: TemplateData }
         heroFallbackPhoto={HERO_DEFAULT}
         isThumbnail={isThumbnail}
         audioLabel="Celebration Beats"
+        interactiveSlot={
+          !isThumbnail ? (
+            <BirthdayCakeAndDressCode
+              s={s}
+              variant="golden"
+              honoreeName={honoreeName}
+              ageLabel={milestoneBadge}
+              isThumbnail={isThumbnail}
+            />
+          ) : undefined
+        }
         labels={{
           storyTitle: 'Highlights & Photo Gallery',
           eventsTitle: 'Party Program',
