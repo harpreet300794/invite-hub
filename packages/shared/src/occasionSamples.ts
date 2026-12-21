@@ -343,9 +343,8 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
           'Arrive in obsidian black, champagne silk, espresso tailoring, or metallic gold accents ready for rooftop toasts.',
         style_tip: 'Smart cocktail shoes recommended for terrace lounge & late dancing.',
         swatches: [
-          { name: 'Midnight Noir', hex: '#14111D', tagline: 'Evening Base', note: 'Black velvet, silk separates, or dark tailored jackets.' },
-          { name: 'Champagne Gold', hex: '#E8C56E', tagline: 'Hero Accent', note: 'Gold jewelry, shimmer ties, or satin clutch.' },
-          { name: 'Warm Espresso', hex: '#5E3A2E', tagline: 'Rich Neutral', note: 'Bronze & deep mocha cocktail silhouettes.' },
+          { name: 'Midnight Jacket & Silk Shirt', hex: '#14111D', tagline: 'Boys & Men', note: 'Tailored black or espresso blazer, crisp open-collar shirt & loafers.' },
+          { name: 'Champagne Satin & Gold Glow', hex: '#E8C56E', tagline: 'Girls & Women', note: 'Champagne satin dress or cocktail suit with metallic gold accents.' },
         ],
       },
       welcome: {
@@ -2572,9 +2571,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Graphic tees, bomber jackets, vibrant sneakers, and electric neons that pop under blacklights.',
       style_tip: 'Comfortable sneakers ready for DDR & arcade high-score battles.',
       swatches: [
-        { name: 'Arcade Magenta', hex: '#F72585', tagline: 'Neon Pop', note: 'LED accessories or bold pink graphic prints.' },
-        { name: 'Electric Cyan', hex: '#4CC9F0', tagline: 'Synth Glow', note: 'Ice-blue denim or retro windbreakers.' },
-        { name: 'Midnight Black', hex: '#0D0824', tagline: 'Base Tee', note: 'Black hoodies or clean streetwear silhouettes.' },
+        { name: 'Cyber Hoodie & Denim', hex: '#4CC9F0', tagline: 'Boys & Men', note: 'Retro arcade graphic tee, cyan/black windbreaker & high-top sneakers.' },
+        { name: 'Neon Bomber & Glow Streetwear', hex: '#F72585', tagline: 'Girls & Women', note: 'Electric magenta jacket, cargo trousers or sequined top ready to glow.' },
       ],
     },
     welcome: {
@@ -2620,9 +2618,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Dreamy lavender, blush rose, soft sage, and playful fairy wings or knight capes for little explorers.',
       style_tip: 'Flat lawn-friendly shoes or comfy sandals for garden treasure hunts.',
       swatches: [
-        { name: 'Twilight Lavender', hex: '#C084FC', tagline: 'Fairy Spark', note: 'Flowy tulle dresses or pastel shirts.' },
-        { name: 'Petal Rose', hex: '#F472B6', tagline: 'Garden Bloom', note: 'Floral headbands and soft pink ribbons.' },
-        { name: 'Meadow Sage', hex: '#86EFAC', tagline: 'Forest Touch', note: 'Light linen vests or breezy cotton sets.' },
+        { name: 'Sage Linen & Explorer Vest', hex: '#86EFAC', tagline: 'Boys & Men', note: 'Soft sage cotton shirt, cream chinos, or storybook explorer cape.' },
+        { name: 'Twilight Lavender & Rose Tulle', hex: '#F472B6', tagline: 'Girls & Women', note: 'Pastel tulle or chiffon dress with butterfly clips and garden flats.' },
       ],
     },
     welcome: {
@@ -2678,9 +2675,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Breathable khaki, olive sage, cream cotton, and warm ochre tones suited for a sunlit garden brunch.',
       style_tip: 'Sun hats encouraged for strollers and outdoor lawn portraits.',
       swatches: [
-        { name: 'Warm Khaki', hex: '#D4A373', tagline: 'Safari Core', note: 'Breezy linen sundresses or chinos.' },
-        { name: 'Conservatory Sage', hex: '#52796F', tagline: 'Leafy Tone', note: 'Muted botanical greens and light prints.' },
-        { name: 'Sunlit Cream', hex: '#FAF3E0', tagline: 'Classic Light', note: 'Soft ivory cotton sets for parents and kids.' },
+        { name: 'Khaki & Sage Cotton', hex: '#52796F', tagline: 'Boys & Men', note: 'Breathable linen bush shirt, cream trousers, or tan loafers.' },
+        { name: 'Sunlit Ivory & Earthy Linen', hex: '#D4A373', tagline: 'Girls & Women', note: 'Breezy ivory or warm sand sundresses paired with garden sun hats.' },
       ],
     },
     welcome: {
@@ -2751,9 +2747,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Powder blue, buttercream yellow, mint, and cozy knits for toddlers ready to play on the soft mats.',
       style_tip: 'Grip socks ready for indoor carousel soft-play zones.',
       swatches: [
-        { name: 'Sky Cloud', hex: '#93C5FD', tagline: 'Soft Blue', note: 'Pastel denim, knits, or cottonrompers.' },
-        { name: 'Buttercream', hex: '#FDE68A', tagline: 'Sunny Pastel', note: 'Cheerful warm yellow accents.' },
-        { name: 'Peach Sorbet', hex: '#FDA4AF', tagline: 'Sweet Pop', note: 'Lightweight playful pastel layers.' },
+        { name: 'Cloud Blue & Cream Knit', hex: '#93C5FD', tagline: 'Boys & Men', note: 'Powder-blue tee, beige linen pants, or cozy knit romper with grip socks.' },
+        { name: 'Peach & Buttercream Pastel', hex: '#FDA4AF', tagline: 'Girls & Women', note: 'Playful peach gingham or soft buttercream dress for carousel mats.' },
       ],
     },
     welcome: {
@@ -2813,9 +2808,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Deep space navy, star-print hoodies, silver sneakers, or neon slime-lab-friendly casual wear.',
       style_tip: 'Lava-proof washable playwear recommended for the glow slime station!',
       swatches: [
-        { name: 'Orbital Cobalt', hex: '#1D4ED8', tagline: 'Flight Suit', note: 'Deep cosmic blues & galaxy tees.' },
-        { name: 'Solar Gold', hex: '#FACC15', tagline: 'Star Badge', note: 'Gold patches & glowing accents.' },
-        { name: 'Comet Silver', hex: '#CBD5E1', tagline: 'Metallic', note: 'Silver sneakers & holographic trim.' },
+        { name: 'Galaxy Blue & Space Tee', hex: '#1D4ED8', tagline: 'Boys & Men', note: 'Cobalt space hoodie or star-print tee with silver/white sneakers.' },
+        { name: 'Starlight Denim & Solar Gold', hex: '#FACC15', tagline: 'Girls & Women', note: 'Holographic silver jacket, dark denim, or bright gold accents.' },
       ],
     },
     welcome: {
@@ -2875,9 +2869,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Walnut brown, charcoal tailoring, silk slip dresses, or crisp open-collar linen blazers.',
       style_tip: 'Relaxed smart-casual elegance — no ties required.',
       swatches: [
-        { name: 'Oak Reserve', hex: '#7C4A2D', tagline: 'Signature Warmth', note: 'Cognac leather loafers, amber & chocolate hues.' },
-        { name: 'Smoked Charcoal', hex: '#27272A', tagline: 'Evening Edge', note: 'Unstructured wool or linen blazers.' },
-        { name: 'Aged Brass', hex: '#D97706', tagline: 'Warm Accent', note: 'Subtle ochre scarves or pocket squares.' },
+        { name: 'Oak Reserve & Charcoal Blazer', hex: '#7C4A2D', tagline: 'Boys & Men', note: 'Unstructured wool blazer, linen open-collar shirt & espresso loafers.' },
+        { name: 'Amber Silk & Earth Tones', hex: '#D97706', tagline: 'Girls & Women', note: 'Warm bronze, olive silk separates, or evening cocktail attire.' },
       ],
     },
     welcome: {
@@ -2926,9 +2919,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Warm emerald, antique ivory, muted gold chanderi sarees, or comfortable breathable silk kurtas.',
       style_tip: 'Bring a light pashmina shawl for pleasant late-afternoon courtyard breezes.',
       swatches: [
-        { name: 'Heirloom Emerald', hex: '#166534', tagline: 'Blessing Hue', note: 'Rich silk kurtas or woven zari borders.' },
-        { name: 'Raw Silk Ivory', hex: '#FAF5EB', tagline: 'Graceful Light', note: 'Linen bandis & pearl-embroidered shawls.' },
-        { name: 'Marigold Gold', hex: '#D97706', tagline: 'Festive Glint', note: 'Warm festive gold highlights.' },
+        { name: 'Emerald Silk Kurta & Bandi', hex: '#166534', tagline: 'Boys & Men', note: 'Breathable linen kurta-pajama or embroidered emerald Nehru jacket.' },
+        { name: 'Raw Silk Saree & Marigold Gold', hex: '#D97706', tagline: 'Girls & Women', note: 'Chanderi silk saree or ivory suit with antique gold borders & pashmina.' },
       ],
     },
     welcome: {
@@ -3019,9 +3011,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Cozy navy knits, cream linen separates, and subtle gold stars — comfort first for carrying little ones.',
       style_tip: 'Slip-on flats or soft soles welcome on the carpeted play deck.',
       swatches: [
-        { name: 'Starry Navy', hex: '#1E3A8A', tagline: 'Night Sky', note: 'Classic deep blue shirts and dresses.' },
-        { name: 'Starlight Gold', hex: '#FDE68A', tagline: 'Moon Glow', note: 'Warm buttery gold accents.' },
-        { name: 'Cloud Cream', hex: '#F8FAFC', tagline: 'Nursery Soft', note: 'Breathable organic cotton and linen.' },
+        { name: 'Midnight Navy Knit & Chinos', hex: '#1E3A8A', tagline: 'Boys & Men', note: 'Cozy starry navy sweater, cream cotton shirt, and relaxed trousers.' },
+        { name: 'Starlight Ivory & Soft Gold', hex: '#FDE68A', tagline: 'Girls & Women', note: 'Flowy cream linen dress or cashmere wrap with gentle gold jewelry.' },
       ],
     },
     welcome: {
@@ -3090,9 +3081,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Sunlit floral tea dresses, pearl ivory shirts, pastel cardigans, and breathable summer linens.',
       style_tip: 'Block heels or flats ideal for garden stone paths.',
       swatches: [
-        { name: 'Petal Blush', hex: '#F9A8D4', tagline: 'Rose Tint', note: 'Muted dusty blush and petal pinks.' },
-        { name: 'Porcelain Ivory', hex: '#FFFBF5', tagline: 'Tea Base', note: 'Crisp cotton broderie or ivory linen.' },
-        { name: 'Botanical Sage', hex: '#86EFAC', tagline: 'Leaf Accent', note: 'Soft herb greens & florals.' },
+        { name: 'Porcelain Ivory Linen Shirt', hex: '#FFFBF5', tagline: 'Boys & Men', note: 'Crisp ivory cotton shirt, soft sage chinos, and garden loafers.' },
+        { name: 'Petal Blush & Tea Floral', hex: '#F9A8D4', tagline: 'Girls & Women', note: 'Sunlit floral tea dress in blush rose, peach, or soft sage green.' },
       ],
     },
     welcome: {
@@ -3167,9 +3157,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Cobalt blue, crimson red, canary gold comic graphic tees — or show off your favorite hero cape!',
       style_tip: 'Sneakers mandatory for rooftop obstacle relays!',
       swatches: [
-        { name: 'Hero Cobalt', hex: '#2563EB', tagline: 'Shield Blue', note: 'Bold primary blue tees and denim.' },
-        { name: 'Power Crimson', hex: '#DC2626', tagline: 'Cape Red', note: 'Scarlet caps, socks, or capes.' },
-        { name: 'Lightning Gold', hex: '#FACC15', tagline: 'Energy Pop', note: 'Gold superhero emblems & wristbands.' },
+        { name: 'Hero Cobalt & Comic Cape', hex: '#2563EB', tagline: 'Boys & Men', note: 'Royal blue superhero tee, dark denim & fast rooftop sneakers.' },
+        { name: 'Power Crimson & Gold Badge', hex: '#DC2626', tagline: 'Girls & Women', note: 'Bright red jacket, golden lightning pins & athletic comfort wear.' },
       ],
     },
     welcome: {
@@ -3233,9 +3222,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Coastal pastels in sea-glass turquoise, iridescent lilac, shell pink, or breezy resort linen.',
       style_tip: 'Sandals or comfortable garden sneakers for the pearl hunt.',
       swatches: [
-        { name: 'Lagoon Aqua', hex: '#2DD4BF', tagline: 'Ocean Mist', note: 'Dreamy teal & seafoam shimmer.' },
-        { name: 'Pearl Lavender', hex: '#C084FC', tagline: 'Shell Tint', note: 'Iridescent lilac ribbons & organza.' },
-        { name: 'Coral Glow', hex: '#FB7185', tagline: 'Reef Accent', note: 'Playful shell-pink hair clips & bangles.' },
+        { name: 'Lagoon Teal Linen & Cream', hex: '#2DD4BF', tagline: 'Boys & Men', note: 'Breezy aqua resort shirt, cream cotton shorts or trousers, and sandals.' },
+        { name: 'Pearl Lavender & Coral Glow', hex: '#C084FC', tagline: 'Girls & Women', note: 'Iridescent lilac tulle or coral shimmer sundress with pearl clips.' },
       ],
     },
     welcome: {
@@ -3300,9 +3288,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'All-black denim, oversized leather jackets, silver chains, or Y2K metallics built for the vinyl loft.',
       style_tip: 'Statement boots or crisp sneakers — dancing starts early.',
       swatches: [
-        { name: 'Backstage Black', hex: '#09090B', tagline: 'Stage Core', note: 'Sleek monochrome streetwear fits.' },
-        { name: 'Chrome Silver', hex: '#E4E4E7', tagline: 'Hardware', note: 'Metallic belts, rings, and frames.' },
-        { name: 'Laser Violet', hex: '#A855F7', tagline: 'VIP Flash', note: 'Subtle violet-toned sunglasses or glow.' },
+        { name: 'All-Black Leather & Chrome', hex: '#09090B', tagline: 'Boys & Men', note: 'Oversized monochrome hoodie or leather jacket paired with silver rings.' },
+        { name: 'Laser Violet & Metallic Glam', hex: '#A855F7', tagline: 'Girls & Women', note: 'Silver satin, dark streetwear denim & statement backstage boots.' },
       ],
     },
     welcome: {
@@ -3361,9 +3348,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Parisian garden elegance in champagne silk, olive sage tailoring, dusty rose, or crisp ivory linen.',
       style_tip: 'Wedges or classic flats encouraged for the stone terrace lawn.',
       swatches: [
-        { name: 'Dusty Camellia', hex: '#D95884', tagline: 'Floral Muse', note: 'Romantic muted rose silk or chiffon.' },
-        { name: 'Natural Ecru', hex: '#F5EFE6', tagline: 'French Linen', note: 'Relaxed ivory blazers & pleated trousers.' },
-        { name: 'Olive Terrarium', hex: '#6B9B76', tagline: 'Garden Hue', note: 'Botanical green accents & tortoiseshell sunnies.' },
+        { name: 'Ecru Linen & Olive Blazer', hex: '#6B9B76', tagline: 'Boys & Men', note: 'Relaxed ivory or olive-sage linen blazer with tailored cream trousers.' },
+        { name: 'Camellia Rose Silk Slip', hex: '#D95884', tagline: 'Girls & Women', note: 'Dusty rose or champagne summer silk dress with garden-ready flats.' },
       ],
     },
     welcome: {
@@ -3431,10 +3417,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Festive Indo-western silhouettes, chikankari kurtas, silk dupattas, and joyful marigold or teal tones.',
       style_tip: 'Juttis or cushioned flats ideal for the marigold courtyard lawn.',
       swatches: [
-        { name: 'Peacock Teal', hex: '#0E4D5C', tagline: 'Royal Signature', note: 'Embroidered kurtas, Nehru jackets, or sarees.' },
-        { name: 'Marigold Gold', hex: '#E89624', tagline: 'Courtyard Glow', note: 'Warm saffron dupattas & festive accents.' },
-        { name: 'Pearl Ivory', hex: '#F3E9D7', tagline: 'Timeless Grace', note: 'Chikankari ivory & raw silk ensembles.' },
-        { name: 'Rose Terracotta', hex: '#C95D63', tagline: 'Warm Heritage', note: 'Dusty terracotta tones for little guests & elders.' },
+        { name: 'Peacock Teal Kurta & Jacket', hex: '#0E4D5C', tagline: 'Boys & Men', note: 'Teal embroidered Nehru jacket or pearl-ivory silk kurta with juttis.' },
+        { name: 'Marigold & Rose Terracotta', hex: '#E89624', tagline: 'Girls & Women', note: 'Warm marigold, dusty rose, or ivory chikankari lehenga & sarees.' },
       ],
     },
     welcome: {
@@ -3617,10 +3601,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Breezy sunlit creams, warm terracotta, sunny mustard, and sage cottons made for lawn games and bubbles.',
       style_tip: 'Comfortable play clothes & sneakers for kids jumping into ring-toss booths!',
       swatches: [
-        { name: 'Mela Terracotta', hex: '#C25949', tagline: 'Festive Red', note: 'Warm earthen linen or cotton prints.' },
-        { name: 'Sunny Bunting', hex: '#EAB308', tagline: 'Carnival Joy', note: 'Cheerful mustard yellow & gingham touches.' },
-        { name: 'Garden Sage', hex: '#65A30D', tagline: 'Outdoor Hue', note: 'Botanical greens for parents & kids.' },
-        { name: 'Vanilla Cream', hex: '#FEF7EA', tagline: 'Sunlit Base', note: 'Light airy organic cottons.' },
+        { name: 'Sage Linen & Sunny Shirt', hex: '#65A30D', tagline: 'Boys & Men', note: 'Airy cream cotton shirt or sage casuals with grass-friendly sneakers.' },
+        { name: 'Terracotta & Sunshine Floral', hex: '#C25949', tagline: 'Girls & Women', note: 'Breezy warm terracotta, mustard, or vanilla gingham garden outfits.' },
       ],
     },
     welcome: {
@@ -3794,9 +3776,8 @@ const THEME_SAMPLE_PATCHES: Record<
       attire_summary: 'Timeless tea-time tailoring, cashmere cardigans, dusty rose silk, and warm champagne gold details.',
       style_tip: 'Garden heels or loafers suited for conservatory limestone.',
       swatches: [
-        { name: 'Rosewood Seal', hex: '#882B3A', tagline: 'Wax Accent', note: 'Deep wine velvet, silk sarees, or ties.' },
-        { name: 'Deckle Ivory', hex: '#FAF5EB', tagline: 'Cotton Base', note: 'Crisp heirloom linen & organza.' },
-        { name: 'Antique Gold', hex: '#C8A15A', tagline: 'Keepsake Trim', note: 'Warm champagne shawls & heirloom brooches.' },
+        { name: 'Deckle Ivory & Charcoal Tailoring', hex: '#FAF5EB', tagline: 'Boys & Men', note: 'Crisp cream linen shirt, navy/charcoal blazer & rosewood pocket square.' },
+        { name: 'Rosewood Crimson & Antique Gold', hex: '#882B3A', tagline: 'Girls & Women', note: 'Wine velvet, dusty rose silk, or champagne heirloom shawl.' },
       ],
     },
     welcome: {

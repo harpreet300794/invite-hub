@@ -39,6 +39,7 @@ export const DEFAULT_INVITATION_QUOTAS: InvitationQuotas = {
 };
 
 export const BIRTHDAY_MAX_EVENTS = 2;
+export const BIRTHDAY_MAX_DRESS_CODES = 2;
 
 /**
  * Derive effective invitation quotas after applying occasion-specific limits
@@ -405,7 +406,7 @@ export function buildInvitationContentSchema(quotas: InvitationQuotas = DEFAULT_
         hex: z.string().trim().min(4).max(16),
         tagline: z.string().trim().max(60).optional().nullable(),
         note: z.string().trim().max(240).optional().nullable(),
-      })).max(6).optional(),
+      })).max(BIRTHDAY_MAX_DRESS_CODES).optional(),
     }).optional(),
     welcome: z.object({
       welcome_title: z.string().trim().max(100).optional().nullable(),

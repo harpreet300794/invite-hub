@@ -12,6 +12,7 @@ import {
   normalizeArchetypeTokens,
   normalizeSectionConfig,
   FIELD_REGISTRY,
+  BIRTHDAY_MAX_DRESS_CODES,
   DEFAULT_INVITATION_QUOTAS,
   getEffectiveQuotasForOccasion,
   UI_STRING_REVIEW_CATALOG,
@@ -305,6 +306,10 @@ test('@invitehub/shared all non-wedding category & theme sample datasets validat
       );
       assert.ok(parsedContent.cake, `${slug} birthday sample requires cake config`);
       assert.ok(parsedContent.dress_code?.attire_summary, `${slug} birthday sample requires dress_code`);
+      assert.ok(
+        (parsedContent.dress_code?.swatches?.length || 0) <= BIRTHDAY_MAX_DRESS_CODES,
+        `${slug} dress_code swatches must be <= ${BIRTHDAY_MAX_DRESS_CODES}`
+      );
       assert.ok((dataset.events?.length || 0) <= 2, `${slug} birthday sample events must be <= 2`);
       assert.equal(getEffectiveQuotasForOccasion(DEFAULT_INVITATION_QUOTAS, cat).maxEvents, 2);
     } else {

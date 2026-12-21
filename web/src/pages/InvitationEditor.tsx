@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import api from '../lib/api';
 import {
   BIRTHDAY_INTERACTIVE_SECTIONS,
+  BIRTHDAY_MAX_DRESS_CODES,
   FIELD_REGISTRY,
   INVITATION_SECTION_CONFIG,
   DEFAULT_INVITATION_QUOTAS,
@@ -600,6 +601,9 @@ export default function InvitationEditorV2() {
       const syncedPhotos = Array.isArray(restCustomFields.gallery?.albums)
         ? deriveFlattenedAlbumPhotos(syncedAlbums)
         : restCustomFields.gallery?.photos || [];
+      const syncedDressCodes = Array.isArray(restCustomFields.dress_code?.swatches)
+        ? restCustomFields.dress_code.swatches.slice(0, BIRTHDAY_MAX_DRESS_CODES)
+        : undefined;
 
       const updatedCustomFields: Record<string, any> = {
         ...restCustomFields,
@@ -609,6 +613,14 @@ export default function InvitationEditorV2() {
                 ...restCustomFields.gallery,
                 albums: syncedAlbums,
                 photos: syncedPhotos,
+              },
+            }
+          : {}),
+        ...(restCustomFields.dress_code && syncedDressCodes !== undefined
+          ? {
+              dress_code: {
+                ...restCustomFields.dress_code,
+                swatches: syncedDressCodes,
               },
             }
           : {}),
@@ -1500,118 +1512,146 @@ export default function InvitationEditorV2() {
               })()}
             </div>
 
-            {activeSection === 'dress_code' && isBirthday && (
-              <div className="mt-4 p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h4 className="text-xs font-semibold text-gray-800">Dress Color Swatches</h4>
-                    <p className="text-[11px] text-gray-500">
-                      Let guests tap up to 6 outfit colors for inspiration.
-                    </p>
-                  </div>
-                  {(Array.isArray(customFieldsJson.dress_code?.swatches)
-                    ? customFieldsJson.dress_code.swatches
-                    : []
-                  ).length < 6 && (
-                    <button
-                      type="button"
-                      disabled={!isSectionVisible}
-                      onClick={() => {
-                        const prev = Array.isArray(customFieldsJson.dress_code?.swatches)
-                          ? customFieldsJson.dress_code.swatches
-                          : [];
-                        setFieldValue('dress_code.swatches', [
-                          ...prev,
-                          { name: 'Accent Shade', hex: '#D4AF37', tagline: 'Optional', note: '' },
-                        ]);
-                      }}
-                      className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
-                    >
-                      + Add Color
-                    </button>
-                  )}
-                </div>
-
-                <div className="space-y-2.5">
-                  {(Array.isArray(customFieldsJson.dress_code?.swatches)
-                    ? customFieldsJson.dress_code.swatches
-                    : []
-                  ).map((sw: any, idx: number) => {
-                    const updateSwatch = (patch: Record<string, string>) => {
-                      const prev = Array.isArray(customFieldsJson.dress_code?.swatches)
-                        ? customFieldsJson.dress_code.swatches
-                        : [];
-                      setFieldValue(
-                        'dress_code.swatches',
-                        prev.map((item: any, i: number) => (i === idx ? { ...item, ...patch } : item))
-                      );
-                    };
-                    const removeSwatch = () => {
-                      const prev = Array.isArray(customFieldsJson.dress_code?.swatches)
-                        ? customFieldsJson.dress_code.swatches
-                        : [];
-                      setFieldValue(
-                        'dress_code.swatches',
-                        prev.filter((_: any, i: number) => i !== idx)
-                      );
-                    };
-                    return (
-                      <div
-                        key={idx}
-                        className="p-3 rounded-lg bg-white border border-gray-200 space-y-2"
-                      >
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="color"
-                            value={/^#[0-9a-fA-F]{6}$/.test(String(sw?.hex || '')) ? sw.hex : '#D4AF37'}
-                            disabled={!isSectionVisible}
-                            onChange={(e) => updateSwatch({ hex: e.target.value })}
-                            className="w-8 h-8 rounded cursor-pointer border border-gray-200 shrink-0"
-                            aria-label={`Color ${idx + 1}`}
-                          />
-                          <input
-                            type="text"
-                            maxLength={48}
-                            value={sw?.name || ''}
-                            disabled={!isSectionVisible}
-                            onChange={(e) => updateSwatch({ name: e.target.value })}
-                            placeholder="Color name (e.g., Champagne Gold)"
-                            className="flex-1 min-w-0 px-2.5 py-1.5 border border-gray-300 rounded-md text-xs"
-                          />
-                          <input
-                            type="text"
-                            maxLength={60}
-                            value={sw?.tagline || ''}
-                            disabled={!isSectionVisible}
-                            onChange={(e) => updateSwatch({ tagline: e.target.value })}
-                            placeholder="Tagline"
-                            className="w-24 sm:w-28 px-2.5 py-1.5 border border-gray-300 rounded-md text-xs"
-                          />
-                          <button
-                            type="button"
-                            disabled={!isSectionVisible}
-                            onClick={removeSwatch}
-                            className="text-xs text-gray-400 hover:text-rose-600 px-1.5 cursor-pointer"
-                            title="Remove color swatch"
-                          >
-                            ✕
-                          </button>
-                        </div>
-                        <input
-                          type="text"
-                          maxLength={240}
-                          value={sw?.note || ''}
+            {activeSection === 'dress_code' && isBirthday && (() => {
+              const rawSwatches = Array.isArray(customFieldsJson.dress_code?.swatches)
+                ? customFieldsJson.dress_code.swatches
+                : [];
+              const hasTooMany = rawSwatches.length > BIRTHDAY_MAX_DRESS_CODES;
+              const addPresetDressCode = (audience: 'Boys & Men' | 'Girls & Women') => {
+                if (rawSwatches.length >= BIRTHDAY_MAX_DRESS_CODES) return;
+                const isBoy = audience === 'Boys & Men';
+                setFieldValue('dress_code.swatches', [
+                  ...rawSwatches,
+                  {
+                    name: isBoy ? 'Tailored Shirt & Jacket' : 'Festive Cocktail Dress',
+                    hex: isBoy ? '#0E4D5C' : '#E89624',
+                    tagline: audience,
+                    note: isBoy
+                      ? 'Crisp cotton shirt, kurta, or smart jacket in coordinated tones.'
+                      : 'Flowy festive dress, saree, or silk separates with accessories.',
+                  },
+                ]);
+              };
+              return (
+                <div className="mt-4 p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-xs font-semibold text-gray-800">
+                        Dress Codes (Max {BIRTHDAY_MAX_DRESS_CODES}: Boys / Men &amp; Girls / Women)
+                      </h4>
+                      <p className="text-[11px] text-gray-500">
+                        Keep both side-by-side or remove one for a centered single dress code.
+                      </p>
+                    </div>
+                    {rawSwatches.length < BIRTHDAY_MAX_DRESS_CODES && (
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
                           disabled={!isSectionVisible}
-                          onChange={(e) => updateSwatch({ note: e.target.value })}
-                          placeholder="Styling note for guests (e.g., Silk kurta, satin dress, or gold accents)"
-                          className="w-full px-2.5 py-1.5 border border-gray-200 rounded-md text-xs"
-                        />
+                          onClick={() => addPresetDressCode('Boys & Men')}
+                          className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                        >
+                          + Boys / Men
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!isSectionVisible}
+                          onClick={() => addPresetDressCode('Girls & Women')}
+                          className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                        >
+                          + Girls / Women
+                        </button>
                       </div>
-                    );
-                  })}
+                    )}
+                  </div>
+
+                  {hasTooMany && (
+                    <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-center justify-between gap-2">
+                      <span>Max {BIRTHDAY_MAX_DRESS_CODES} dress codes shown (Boy/Men &amp; Girl/Women).</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFieldValue('dress_code.swatches', rawSwatches.slice(0, BIRTHDAY_MAX_DRESS_CODES))
+                        }
+                        className="font-semibold underline cursor-pointer shrink-0"
+                      >
+                        Trim to {BIRTHDAY_MAX_DRESS_CODES}
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="space-y-2.5">
+                    {rawSwatches.map((sw: any, idx: number) => {
+                      const updateSwatch = (patch: Record<string, string>) => {
+                        setFieldValue(
+                          'dress_code.swatches',
+                          rawSwatches.map((item: any, i: number) => (i === idx ? { ...item, ...patch } : item))
+                        );
+                      };
+                      const removeSwatch = () => {
+                        setFieldValue(
+                          'dress_code.swatches',
+                          rawSwatches.filter((_: any, i: number) => i !== idx)
+                        );
+                      };
+                      return (
+                        <div
+                          key={idx}
+                          className="p-3 rounded-lg bg-white border border-gray-200 space-y-2"
+                        >
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="color"
+                              value={/^#[0-9a-fA-F]{6}$/.test(String(sw?.hex || '')) ? sw.hex : '#D4AF37'}
+                              disabled={!isSectionVisible}
+                              onChange={(e) => updateSwatch({ hex: e.target.value })}
+                              className="w-8 h-8 rounded cursor-pointer border border-gray-200 shrink-0"
+                              aria-label={`Color ${idx + 1}`}
+                            />
+                            <input
+                              type="text"
+                              maxLength={60}
+                              value={sw?.tagline || ''}
+                              disabled={!isSectionVisible}
+                              onChange={(e) => updateSwatch({ tagline: e.target.value })}
+                              placeholder="Audience (e.g., Boys & Men)"
+                              className="w-28 sm:w-32 px-2.5 py-1.5 border border-gray-300 rounded-md text-xs font-semibold"
+                            />
+                            <input
+                              type="text"
+                              maxLength={48}
+                              value={sw?.name || ''}
+                              disabled={!isSectionVisible}
+                              onChange={(e) => updateSwatch({ name: e.target.value })}
+                              placeholder="Outfit Title (e.g., Peacock Teal Kurta)"
+                              className="flex-1 min-w-0 px-2.5 py-1.5 border border-gray-300 rounded-md text-xs"
+                            />
+                            <button
+                              type="button"
+                              disabled={!isSectionVisible}
+                              onClick={removeSwatch}
+                              className="text-xs text-gray-400 hover:text-rose-600 px-1.5 cursor-pointer"
+                              title="Remove dress code"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                          <input
+                            type="text"
+                            maxLength={240}
+                            value={sw?.note || ''}
+                            disabled={!isSectionVisible}
+                            onChange={(e) => updateSwatch({ note: e.target.value })}
+                            placeholder="Outfit guidance (e.g., Linen shirt, embroidered jacket & comfortable shoes)"
+                            className="w-full px-2.5 py-1.5 border border-gray-200 rounded-md text-xs"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {activeSection === 'rsvp' && isBirthday && (
               <div className="mt-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50 text-xs text-gray-600">

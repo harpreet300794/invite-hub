@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { BIRTHDAY_MAX_DRESS_CODES } from '@invitehub/shared';
 import { playCelebrationSfx, type CelebrationSfxKind } from './audio';
 
 export type BirthdayThemeVariant =
@@ -23,25 +24,31 @@ export type BirthdayThemeVariant =
 
 const CAKE_IMAGE_BY_VARIANT: Record<
   BirthdayThemeVariant,
-  { src: string; plateauTopPct: number; plateauWidthPct: number }
+  {
+    src: string;
+    plateauTopPct: number;
+    plateauWidthPct: number;
+    isDarkStudio: boolean;
+    candleStyle: 'gold' | 'ivory' | 'neon' | 'pastel';
+  }
 > = {
-  golden: { src: '/images/birthday-cakes/gold-noir-luxury.jpg', plateauTopPct: 27, plateauWidthPct: 30 },
-  vintage: { src: '/images/birthday-cakes/gold-noir-luxury.jpg', plateauTopPct: 27, plateauWidthPct: 30 },
-  heritage: { src: '/images/birthday-cakes/gold-noir-luxury.jpg', plateauTopPct: 27, plateauWidthPct: 30 },
-  fairy: { src: '/images/birthday-cakes/royal-ivory-floral.jpg', plateauTopPct: 28.5, plateauWidthPct: 28 },
-  couture: { src: '/images/birthday-cakes/royal-ivory-floral.jpg', plateauTopPct: 28.5, plateauWidthPct: 28 },
-  storybook: { src: '/images/birthday-cakes/royal-ivory-floral.jpg', plateauTopPct: 28.5, plateauWidthPct: 28 },
-  wax_seal: { src: '/images/birthday-cakes/royal-ivory-floral.jpg', plateauTopPct: 28.5, plateauWidthPct: 28 },
-  royal_peacock: { src: '/images/birthday-cakes/royal-peacock-cake.jpg', plateauTopPct: 29, plateauWidthPct: 27 },
-  safari: { src: '/images/birthday-cakes/safari-carnival-cake.jpg', plateauTopPct: 30.5, plateauWidthPct: 26 },
-  cloud: { src: '/images/birthday-cakes/safari-carnival-cake.jpg', plateauTopPct: 30.5, plateauWidthPct: 26 },
-  mela: { src: '/images/birthday-cakes/safari-carnival-cake.jpg', plateauTopPct: 30.5, plateauWidthPct: 26 },
-  arcade: { src: '/images/birthday-cakes/neon-cyber-cake.jpg', plateauTopPct: 31, plateauWidthPct: 30 },
-  festival: { src: '/images/birthday-cakes/neon-cyber-cake.jpg', plateauTopPct: 31, plateauWidthPct: 30 },
-  astronaut: { src: '/images/birthday-cakes/cosmic-galaxy-cake.jpg', plateauTopPct: 28, plateauWidthPct: 34 },
-  cosmic: { src: '/images/birthday-cakes/cosmic-galaxy-cake.jpg', plateauTopPct: 28, plateauWidthPct: 34 },
-  mermaid: { src: '/images/birthday-cakes/mermaid-lagoon-cake.jpg', plateauTopPct: 27.5, plateauWidthPct: 29 },
-  comic: { src: '/images/birthday-cakes/comic-hero-cake.jpg', plateauTopPct: 32, plateauWidthPct: 29 },
+  golden: { src: '/images/birthday-cakes/gold-noir-luxury.jpg', plateauTopPct: 30.2, plateauWidthPct: 26, isDarkStudio: true, candleStyle: 'gold' },
+  vintage: { src: '/images/birthday-cakes/gold-noir-luxury.jpg', plateauTopPct: 30.2, plateauWidthPct: 26, isDarkStudio: true, candleStyle: 'gold' },
+  heritage: { src: '/images/birthday-cakes/gold-noir-luxury.jpg', plateauTopPct: 30.2, plateauWidthPct: 26, isDarkStudio: true, candleStyle: 'gold' },
+  fairy: { src: '/images/birthday-cakes/royal-ivory-floral.jpg', plateauTopPct: 31.2, plateauWidthPct: 24, isDarkStudio: false, candleStyle: 'pastel' },
+  couture: { src: '/images/birthday-cakes/royal-ivory-floral.jpg', plateauTopPct: 31.2, plateauWidthPct: 24, isDarkStudio: false, candleStyle: 'gold' },
+  storybook: { src: '/images/birthday-cakes/royal-ivory-floral.jpg', plateauTopPct: 31.2, plateauWidthPct: 24, isDarkStudio: false, candleStyle: 'pastel' },
+  wax_seal: { src: '/images/birthday-cakes/royal-ivory-floral.jpg', plateauTopPct: 31.2, plateauWidthPct: 24, isDarkStudio: false, candleStyle: 'gold' },
+  royal_peacock: { src: '/images/birthday-cakes/royal-peacock-cake.jpg', plateauTopPct: 32.0, plateauWidthPct: 24, isDarkStudio: false, candleStyle: 'gold' },
+  safari: { src: '/images/birthday-cakes/safari-carnival-cake.jpg', plateauTopPct: 33.0, plateauWidthPct: 23, isDarkStudio: false, candleStyle: 'ivory' },
+  cloud: { src: '/images/birthday-cakes/safari-carnival-cake.jpg', plateauTopPct: 33.0, plateauWidthPct: 23, isDarkStudio: false, candleStyle: 'pastel' },
+  mela: { src: '/images/birthday-cakes/safari-carnival-cake.jpg', plateauTopPct: 33.0, plateauWidthPct: 23, isDarkStudio: false, candleStyle: 'ivory' },
+  arcade: { src: '/images/birthday-cakes/neon-cyber-cake.jpg', plateauTopPct: 33.4, plateauWidthPct: 27, isDarkStudio: true, candleStyle: 'neon' },
+  festival: { src: '/images/birthday-cakes/neon-cyber-cake.jpg', plateauTopPct: 33.4, plateauWidthPct: 27, isDarkStudio: true, candleStyle: 'neon' },
+  astronaut: { src: '/images/birthday-cakes/cosmic-galaxy-cake.jpg', plateauTopPct: 32.2, plateauWidthPct: 29, isDarkStudio: true, candleStyle: 'gold' },
+  cosmic: { src: '/images/birthday-cakes/cosmic-galaxy-cake.jpg', plateauTopPct: 32.2, plateauWidthPct: 29, isDarkStudio: true, candleStyle: 'gold' },
+  mermaid: { src: '/images/birthday-cakes/mermaid-lagoon-cake.jpg', plateauTopPct: 30.2, plateauWidthPct: 25, isDarkStudio: false, candleStyle: 'pastel' },
+  comic: { src: '/images/birthday-cakes/comic-hero-cake.jpg', plateauTopPct: 34.0, plateauWidthPct: 25, isDarkStudio: false, candleStyle: 'ivory' },
 };
 
 function prefersReducedMotion(): boolean {
@@ -243,22 +250,39 @@ export function InteractiveBirthdayCake({
     onMakeWish?.();
   }, [onMakeWish, sfxForWish, soundEnabled]);
 
-  const blowCandle = (idx: number) => {
-    setLitMask((prev) => {
-      if (!prev[idx]) return prev;
-      const next = [...prev];
-      next[idx] = false;
-      setRecentlyExtinguished((r) => ({ ...r, [idx]: true }));
-      playCelebrationSfx('candle_blow', soundEnabled);
-      if (next.every((v) => !v)) {
-        window.setTimeout(triggerWishCelebration, 180);
-      }
-      return next;
-    });
-  };
+  const blowCandle = useCallback(
+    (idx: number) => {
+      setLitMask((prev) => {
+        if (!prev[idx]) return prev;
+        const next = [...prev];
+        next[idx] = false;
+        setRecentlyExtinguished((r) => ({ ...r, [idx]: true }));
+        playCelebrationSfx('candle_blow', soundEnabled);
+        if (next.every((v) => !v)) {
+          window.setTimeout(triggerWishCelebration, 200);
+        }
+        return next;
+      });
+    },
+    [soundEnabled, triggerWishCelebration]
+  );
+
+  const [isBlowingSweep, setIsBlowingSweep] = useState(false);
+  const sweepTimersRef = useRef<number[]>([]);
+  const uidPrefix = useId().replace(/:/g, '');
+
+  useEffect(() => {
+    return () => {
+      sweepTimersRef.current.forEach((id) => window.clearTimeout(id));
+      sweepTimersRef.current = [];
+    };
+  }, []);
 
   const blowAll = () => {
+    sweepTimersRef.current.forEach((id) => window.clearTimeout(id));
+    sweepTimersRef.current = [];
     if (allOut) {
+      setIsBlowingSweep(false);
       setLitMask(Array(safeCount).fill(true));
       setRecentlyExtinguished({});
       setWishBanner(false);
@@ -266,22 +290,66 @@ export function InteractiveBirthdayCake({
       playCelebrationSfx('chime', soundEnabled);
       return;
     }
-    const puffed: Record<number, boolean> = {};
-    litMask.forEach((isLit, i) => {
-      if (isLit) puffed[i] = true;
+    setIsBlowingSweep(true);
+    const activeIndices = litMask
+      .map((isLit, i) => (isLit ? i : -1))
+      .filter((i) => i >= 0);
+    if (activeIndices.length <= 1) {
+      const idx = activeIndices[0] ?? 0;
+      blowCandle(idx);
+      const tEnd = window.setTimeout(() => setIsBlowingSweep(false), 300);
+      sweepTimersRef.current.push(tEnd);
+      return;
+    }
+    activeIndices.forEach((candleIdx, step) => {
+      const id = window.setTimeout(() => {
+        setLitMask((prev) => {
+          if (!prev[candleIdx]) return prev;
+          const next = [...prev];
+          next[candleIdx] = false;
+          setRecentlyExtinguished((r) => ({ ...r, [candleIdx]: true }));
+          if (step === 0 || step % 2 === 0) {
+            playCelebrationSfx('candle_blow', soundEnabled);
+          }
+          if (next.every((v) => !v)) {
+            setIsBlowingSweep(false);
+            window.setTimeout(triggerWishCelebration, 220);
+          }
+          return next;
+        });
+      }, step * 65);
+      sweepTimersRef.current.push(id);
     });
-    setRecentlyExtinguished(puffed);
-    setLitMask(Array(safeCount).fill(false));
-    playCelebrationSfx('candle_blow', soundEnabled);
-    window.setTimeout(triggerWishCelebration, 240);
+  };
+
+  const extinguishAtPoint = (clientX: number, clientY: number) => {
+    if (typeof document === 'undefined') return;
+    const hit = document.elementFromPoint(clientX, clientY)?.closest('[data-candle-idx]');
+    const rawIdx = hit?.getAttribute('data-candle-idx');
+    if (rawIdx !== null && rawIdx !== undefined) {
+      const idx = Number(rawIdx);
+      if (Number.isInteger(idx) && litMask[idx]) {
+        blowCandle(idx);
+      }
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.buttons === 1) {
+      extinguishAtPoint(e.clientX, e.clientY);
+    }
     if (prefersReducedMotion() || !stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -(py * 7), ry: px * 9 });
+    setTilt({ rx: -(py * 6), ry: px * 8 });
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (touch) {
+      extinguishAtPoint(touch.clientX, touch.clientY);
+    }
   };
 
   const handlePointerLeave = () => setTilt({ rx: 0, ry: 0 });
@@ -335,15 +403,16 @@ export function InteractiveBirthdayCake({
       <p className="text-xs sm:text-sm text-[var(--occ-muted)] mb-6 max-w-md mx-auto">
         {allOut
           ? 'All candles are extinguished — may every wish from tonight come true.'
-          : 'Tap individual flickering flames directly on the cake or blow them all out together.'}
+          : 'Tap or swipe across the flickering flames on the cake, or blow them all out together.'}
       </p>
 
-      {/* Realistic 3D Cake Photography Stage with Perspective Candle Arc & Atmospheric Light */}
+      {/* Realistic 3D Cake Photography Stage with Sculpted Beeswax Candles & Atmospheric Radiance */}
       <div
         ref={stageRef}
         onPointerMove={handlePointerMove}
+        onTouchMove={handleTouchMove}
         onPointerLeave={handlePointerLeave}
-        className="relative mx-auto max-w-[540px] select-none"
+        className="relative mx-auto max-w-[540px] select-none touch-pan-y"
         style={{ perspective: '1100px' }}
       >
         <div
@@ -360,22 +429,28 @@ export function InteractiveBirthdayCake({
             alt={`3D celebration birthday cake for ${honoreeName}`}
             className="w-full h-full object-cover transition-all duration-700"
             style={{
-              filter: allOut ? 'brightness(0.88) contrast(1.04)' : 'brightness(1.02) saturate(1.05)',
+              filter: allOut
+                ? cakeVisual.isDarkStudio
+                  ? 'brightness(0.84) contrast(1.06)'
+                  : 'brightness(0.95) contrast(1.02)'
+                : 'brightness(1.01) saturate(1.04)',
             }}
           />
 
-          {/* Dynamic Warm Candlelight Pool Projected Across Cake Top */}
+          {/* Warm Frosting Illumination Cast Directly onto Top Plateau */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 transition-opacity duration-700"
             style={{
-              opacity: litCount > 0 ? 0.3 + litRatio * 0.55 : 0.08,
-              mixBlendMode: 'screen',
-              background: `radial-gradient(ellipse 46% 32% at 50% ${cakeVisual.plateauTopPct}%, rgba(255, 214, 120, 0.85) 0%, rgba(251, 146, 60, 0.36) 42%, transparent 72%)`,
+              opacity: litCount > 0 ? (cakeVisual.isDarkStudio ? 0.28 + litRatio * 0.42 : 0.12 + litRatio * 0.18) : 0,
+              mixBlendMode: cakeVisual.isDarkStudio ? 'screen' : 'soft-light',
+              background: cakeVisual.isDarkStudio
+                ? `radial-gradient(ellipse 62% 46% at 50% ${cakeVisual.plateauTopPct - 4}%, rgba(255, 224, 145, 0.46) 0%, rgba(245, 158, 11, 0.16) 40%, rgba(245, 158, 11, 0.03) 70%, transparent 100%)`
+                : `radial-gradient(ellipse 46% 24% at 50% ${cakeVisual.plateauTopPct + 2}%, rgba(255, 232, 175, 0.78) 0%, rgba(251, 191, 36, 0.22) 52%, transparent 88%)`,
             }}
           />
 
-          {/* Celebratory Shimmer Veil When Candles Blow Out */}
+          {/* Celebratory Starlight Shimmer When Candles Extinguish */}
           <AnimatePresence>
             {allOut && (
               <motion.div
@@ -383,12 +458,17 @@ export function InteractiveBirthdayCake({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-amber-200/15"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background: cakeVisual.isDarkStudio
+                    ? 'radial-gradient(circle at 50% 35%, rgba(253, 224, 71, 0.16), transparent 65%)'
+                    : 'radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.22), transparent 60%)',
+                }}
               />
             )}
           </AnimatePresence>
 
-          {/* Anchored Elliptical 3D Candle Row Right Atop the Real Cake Plateau */}
+          {/* Anchored Elliptical 3D Sculpted Taper Candle Row */}
           <div
             className="absolute inset-x-0 top-0 bottom-0 z-10 pointer-events-none"
             role="group"
@@ -397,16 +477,35 @@ export function InteractiveBirthdayCake({
             {litMask.map((isLit, idx) => {
               const norm = safeCount === 1 ? 0 : (idx / (safeCount - 1)) * 2 - 1;
               const leftPct = 50 + norm * (spreadSpan / 2);
-              // Elliptical 3D perspective curve: center candle sits slightly closer/lower on the round rim
-              const curveOffsetPct = (1 - norm * norm) * 2.4;
-              const anchorTopPct = cakeVisual.plateauTopPct + curveOffsetPct + 1.2;
-              const candleHeightClass =
-                safeCount > 8 ? 'h-[22px] sm:h-[34px]' : 'h-[26px] sm:h-[40px]';
+              const curveOffsetPct = (1 - norm * norm) * 2.1;
+              const anchorTopPct = cakeVisual.plateauTopPct + curveOffsetPct;
+              const heightFactors = [0.95, 1.04, 0.91, 1.0, 0.93, 1.03, 0.89, 0.98];
+              const scaleFactor = safeCount === 1 ? 1.16 : heightFactors[idx % heightFactors.length];
+              const leanDeg = safeCount === 1 ? 0 : ((idx % 3) - 1) * 1.1;
+              const gradKey = `${uidPrefix}-${idx}`;
+
+              const waxColors =
+                cakeVisual.candleStyle === 'neon'
+                  ? idx % 2 === 0
+                    ? { left: '#f472b6', mid: '#fdf2f8', right: '#be185d', stripe: '#38bdf8' }
+                    : { left: '#38bdf8', mid: '#f0f9ff', right: '#0284c7', stripe: '#f472b6' }
+                  : cakeVisual.candleStyle === 'pastel'
+                  ? idx % 2 === 0
+                    ? { left: '#fbcfe8', mid: '#fff5f8', right: '#e2a3bd', stripe: '#eab308' }
+                    : { left: '#f5ead6', mid: '#fffdf9', right: '#d8c5a0', stripe: '#f472b6' }
+                  : cakeVisual.candleStyle === 'gold'
+                  ? idx % 2 === 0
+                    ? { left: '#fef3c7', mid: '#fffdf5', right: '#b45309', stripe: '#f59e0b' }
+                    : { left: '#fde68a', mid: '#fffbeb', right: '#92400e', stripe: '#ffffff' }
+                  : idx % 2 === 0
+                  ? { left: '#fef3c7', mid: '#ffffff', right: '#d6c3a5', stripe: '#e11d48' }
+                  : { left: '#e0f2fe', mid: '#ffffff', right: '#94a3b8', stripe: '#eab308' };
 
               return (
                 <button
                   key={idx}
                   type="button"
+                  data-candle-idx={idx}
                   onClick={() => blowCandle(idx)}
                   aria-label={isLit ? `Blow out candle ${idx + 1}` : `Candle ${idx + 1} blown out`}
                   aria-pressed={!isLit}
@@ -417,107 +516,208 @@ export function InteractiveBirthdayCake({
                     zIndex: 10 + Math.round((1 - Math.abs(norm)) * 10),
                   }}
                 >
-                  <div className="relative flex flex-col items-center">
-                    {/* Multi-Layer Realistic Flickering Flame OR Rising Smoke Wisp */}
-                    <div className="relative h-6 sm:h-8 flex items-end justify-center mb-0.5">
+                  <div
+                    className="relative flex flex-col items-center origin-bottom transition-transform group-hover:scale-105"
+                    style={{
+                      transform: `rotate(${leanDeg}deg) scale(${scaleFactor})`,
+                    }}
+                  >
+                    {/* Pure SVG Translucent Flame (OR Curly Smoke + Ember) */}
+                    <div className="relative h-6 sm:h-8 flex items-end justify-center -mb-0.5">
                       {isLit ? (
                         <motion.div
                           animate={
                             prefersReducedMotion()
                               ? undefined
+                              : isBlowingSweep
+                              ? { scaleX: [1, 1.3], rotate: [8, 22], opacity: [1, 0.7] }
                               : {
-                                  scaleY: [1, 1.14, 0.92, 1.07, 1],
-                                  scaleX: [1, 0.94, 1.05, 0.97, 1],
-                                  rotate: [-2, 3.5, -1.5, 2, 0],
+                                  scaleY: [1, 1.12, 0.94, 1.06, 1],
+                                  scaleX: [1, 0.95, 1.04, 0.98, 1],
+                                  rotate: [-2.5, 3, -1.5, 2, -2.5],
                                 }
                           }
-                          transition={{ duration: 0.9 + (idx % 4) * 0.16, repeat: Infinity, ease: 'easeInOut' }}
-                          className="relative flex items-end justify-center origin-bottom"
+                          transition={{
+                            duration: isBlowingSweep ? 0.22 : 0.95 + (idx % 4) * 0.16,
+                            repeat: isBlowingSweep ? 0 : Infinity,
+                            ease: 'easeInOut',
+                          }}
+                          className="relative origin-bottom"
                         >
-                          {/* Soft atmospheric flame aura */}
-                          <span
-                            className="absolute -inset-3 rounded-full blur-md pointer-events-none"
-                            style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.75) 0%, rgba(234,88,12,0) 70%)' }}
-                          />
-                          {/* Outer golden teardrop */}
-                          <span
-                            className="block w-3.5 h-6 rounded-t-full rounded-b-[45%] relative shadow-lg"
-                            style={{
-                              background:
-                                'radial-gradient(ellipse at 50% 70%, #fffbeb 0%, #fde047 28%, #f59e0b 65%, rgba(234,88,12,0.85) 100%)',
-                              boxShadow: '0 0 18px 3px rgba(251, 191, 36, 0.92)',
-                            }}
-                          />
-                          {/* Inner hot core */}
-                          <span
-                            className="absolute bottom-0.5 w-1.5 h-3 rounded-full"
-                            style={{
-                              background: 'linear-gradient(180deg, #ffffff 0%, #93c5fd 100%)',
-                            }}
-                          />
+                          <svg
+                            viewBox="0 0 40 48"
+                            className="w-5 h-7 sm:w-6 sm:h-8 overflow-visible"
+                            aria-hidden="true"
+                          >
+                            <defs>
+                              <radialGradient id={`halo-${gradKey}`} cx="50%" cy="60%" r="50%">
+                                <stop offset="0%" stopColor="#fffbeb" stopOpacity={cakeVisual.isDarkStudio ? '0.9' : '0.45'} />
+                                <stop offset="45%" stopColor="#fbbf24" stopOpacity={cakeVisual.isDarkStudio ? '0.35' : '0.16'} />
+                                <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+                              </radialGradient>
+                              <linearGradient id={`flame-${gradKey}`} x1="50%" y1="4%" x2="50%" y2="96%">
+                                <stop offset="0%" stopColor="#fffef5" />
+                                <stop offset="42%" stopColor="#fde047" />
+                                <stop offset="82%" stopColor="#f97316" stopOpacity="0.95" />
+                                <stop offset="100%" stopColor="#ea580c" stopOpacity="0.85" />
+                              </linearGradient>
+                            </defs>
+                            {/* Soft Translucent Glow Halo (screen blend on dark, delicate shimmer on light) */}
+                            <circle
+                              cx="20"
+                              cy="26"
+                              r="21"
+                              fill={`url(#halo-${gradKey})`}
+                              style={{ mixBlendMode: cakeVisual.isDarkStudio ? 'screen' : 'normal' }}
+                            />
+                            {/* Sculpted Teardrop Outer Flame */}
+                            <path
+                              d="M20 7 C25.5 17 28.5 24 28.5 31.5 C28.5 37.5 24.7 42 20 42 C15.3 42 11.5 37.5 11.5 31.5 C11.5 24 14.5 17 20 7 Z"
+                              fill={`url(#flame-${gradKey})`}
+                            />
+                            {/* Bright Incandescent Inner Core */}
+                            <path
+                              d="M20 18 C22.8 24 24 28.5 24 32.8 C24 36.4 22.2 39 20 39 C17.8 39 16 36.4 16 32.8 C16 28.5 17.2 24 20 18 Z"
+                              fill="#fffef5"
+                              fillOpacity="0.92"
+                            />
+                            {/* Paraffin Blue Base Cone right around the wick */}
+                            <ellipse cx="20" cy="39.5" rx="3.2" ry="2.2" fill="#60a5fa" fillOpacity="0.65" />
+                          </svg>
                         </motion.div>
                       ) : (
                         <div className="relative flex flex-col items-center">
-                          {/* Curly smoke trail rising on extinguish */}
                           {recentlyExtinguished[idx] && (
                             <motion.svg
-                              viewBox="0 0 24 48"
+                              viewBox="0 0 28 52"
                               initial={{ opacity: 0.9, y: 4, scale: 0.65 }}
-                              animate={{ opacity: [0.85, 0.55, 0], y: -28, scale: 1.45, x: [0, 3, -3, 2] }}
-                              transition={{ duration: 1.6, ease: 'easeOut' }}
+                              animate={{
+                                opacity: [0.85, 0.5, 0],
+                                y: -32,
+                                scale: 1.5,
+                                x: [0, 4, -3, 5],
+                              }}
+                              transition={{ duration: 1.7, ease: 'easeOut' }}
                               className="w-5 h-10 -mb-2 pointer-events-none"
                               aria-hidden="true"
                             >
                               <path
-                                d="M12 46 Q6 34 13 24 T11 4"
+                                d="M14 48 Q7 35 15 24 T13 3"
                                 fill="none"
-                                stroke="rgba(255,255,255,0.82)"
-                                strokeWidth="2.4"
+                                stroke={cakeVisual.isDarkStudio ? 'rgba(255,255,255,0.78)' : 'rgba(120,120,130,0.62)'}
+                                strokeWidth="2.2"
                                 strokeLinecap="round"
                               />
                             </motion.svg>
                           )}
-                          {/* Glowing cooling ember tip */}
                           <motion.span
                             initial={{ opacity: 1, scale: 1 }}
-                            animate={{ opacity: 0.15, scale: 0.7 }}
-                            transition={{ duration: 1.2 }}
+                            animate={{ opacity: 0, scale: 0.5 }}
+                            transition={{ duration: 1.4 }}
                             className="w-1.5 h-1.5 rounded-full bg-orange-400 shadow-[0_0_8px_#fb923c]"
                           />
                         </div>
                       )}
                     </div>
 
-                    {/* Charred wick */}
-                    <span className="w-[1.5px] h-1.5 bg-zinc-900 block -mb-[1px]" />
-
-                    {/* Tapered 3D Metallic/Ivory Wax Cylinder Candle */}
-                    <div
-                      className={`w-1.5 sm:w-2.5 ${candleHeightClass} rounded-t-[2px] rounded-b-[3px] relative transition-transform group-hover:scale-110`}
-                      style={{
-                        background:
-                          idx % 2 === 0
-                            ? 'linear-gradient(90deg, #fde68a 0%, #fffbeb 38%, #d97706 100%)'
-                            : 'linear-gradient(90deg, #fdf4ff 0%, #ffffff 40%, #cbd5e1 100%)',
-                        boxShadow: isLit
-                          ? 'inset 0 2px 5px rgba(255,243,196,0.95), 0 4px 8px rgba(0,0,0,0.42)'
-                          : '0 3px 6px rgba(0,0,0,0.38)',
-                      }}
+                    {/* Sculpted Spiral Wax Taper + Miniature Brass Cup + Icing Depression */}
+                    <svg
+                      viewBox="0 0 36 80"
+                      className="w-[18px] h-[40px] sm:w-[23px] sm:h-[52px] overflow-visible"
+                      aria-hidden="true"
                     >
-                      {/* Warm top wax collar glow when lit */}
-                      {isLit && (
-                        <span
-                          className="absolute inset-x-0 top-0 h-2 rounded-t-[2px]"
-                          style={{ background: 'rgba(251, 191, 36, 0.55)' }}
-                        />
-                      )}
-                    </div>
+                      <defs>
+                        <linearGradient id={`wax-${gradKey}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor={waxColors.left} />
+                          <stop offset="38%" stopColor={waxColors.mid} />
+                          <stop offset="100%" stopColor={waxColors.right} />
+                        </linearGradient>
+                        <linearGradient id={`waxWarm-${gradKey}`} x1="50%" y1="0%" x2="50%" y2="100%">
+                          <stop offset="0%" stopColor="#fbbf24" stopOpacity={isLit ? '0.62' : '0'} />
+                          <stop offset="45%" stopColor="#f59e0b" stopOpacity={isLit ? '0.18' : '0'} />
+                          <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+                        </linearGradient>
+                        <linearGradient id={`cup-${gradKey}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#b45309" />
+                          <stop offset="40%" stopColor="#fde68a" />
+                          <stop offset="100%" stopColor="#78350f" />
+                        </linearGradient>
+                        <radialGradient id={`shadow-${gradKey}`} cx="50%" cy="50%" r="50%">
+                          <stop
+                            offset="0%"
+                            stopColor={cakeVisual.isDarkStudio ? '#000000' : '#4a2e16'}
+                            stopOpacity={cakeVisual.isDarkStudio ? '0.62' : '0.38'}
+                          />
+                          <stop
+                            offset="60%"
+                            stopColor={cakeVisual.isDarkStudio ? '#000000' : '#4a2e16'}
+                            stopOpacity={cakeVisual.isDarkStudio ? '0.25' : '0.14'}
+                          />
+                          <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+                        </radialGradient>
+                        <clipPath id={`clip-${gradKey}`}>
+                          <path d="M13 10 Q18 8.5 23 10 L23.8 70 Q18 72 12.2 70 Z" />
+                        </clipPath>
+                      </defs>
 
-                    {/* Contact shadow anchoring candle onto real cake top plateau */}
-                    <span
-                      className="w-3.5 h-1 rounded-full -mt-0.5 blur-[1px]"
-                      style={{ background: 'rgba(0,0,0,0.52)' }}
-                    />
+                      {/* Feathered Contact Shadow Nesting the Bobeche Cup into Buttercream */}
+                      <ellipse
+                        cx="18"
+                        cy="74.6"
+                        rx="14"
+                        ry="4.8"
+                        fill={`url(#shadow-${gradKey})`}
+                      />
+
+                      {/* Miniature Brushed Brass Candle Holder Bobeche seated onto frosting */}
+                      <path
+                        d="M9 71.5 Q18 76.5 27 71.5 L25 68.5 Q18 72 11 68.5 Z"
+                        fill={`url(#cup-${gradKey})`}
+                      />
+                      <ellipse cx="18" cy="69" rx="7.2" ry="1.8" fill="#fef3c7" fillOpacity="0.5" />
+
+                      {/* Slightly Tapered 3D Beeswax Body */}
+                      <path
+                        d="M13 10 Q18 8.5 23 10 L23.8 70 Q18 72 12.2 70 Z"
+                        fill={`url(#wax-${gradKey})`}
+                      />
+
+                      {/* Diagonal Satin Spiral Ribbon */}
+                      <g clipPath={`url(#clip-${gradKey})`} opacity="0.55">
+                        {[14, 28, 42, 56].map((yPos) => (
+                          <path
+                            key={yPos}
+                            d={`M10 ${yPos + 6} L26 ${yPos - 4}`}
+                            stroke={waxColors.stripe}
+                            strokeWidth="2.3"
+                            strokeLinecap="round"
+                          />
+                        ))}
+                      </g>
+
+                      {/* Subsurface Candlelight Scattering Inside Upper Wax While Lit */}
+                      <path
+                        d="M13 10 Q18 8.5 23 10 L23.8 70 Q18 72 12.2 70 Z"
+                        fill={`url(#waxWarm-${gradKey})`}
+                      />
+
+                      {/* Sculpted Melted Wax Rim + Tiny Teardrop Drip */}
+                      <ellipse cx="18" cy="10" rx="5" ry="1.6" fill={waxColors.mid} />
+                      <path
+                        d="M14.5 11.2 Q13.8 17 15.2 18.2 Q16.3 18.2 16 11.5 Z"
+                        fill={waxColors.mid}
+                        opacity="0.92"
+                      />
+
+                      {/* Curved Blackened Wick */}
+                      <path
+                        d="M18 10 Q18.4 6 17.7 3.5"
+                        fill="none"
+                        stroke="#1c1917"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
                   </div>
                 </button>
               );
@@ -578,41 +778,35 @@ export function BirthdayDressCodeSection({
   isComic?: boolean;
   isThumbnail?: boolean;
 }) {
-  const swatches: DressCodeSwatchItem[] = useMemo(() => {
+  const dressCodes: DressCodeSwatchItem[] = useMemo(() => {
     if (!Array.isArray(dressCodeCfg?.swatches)) return [];
-    return dressCodeCfg.swatches.filter(
-      (sw: any) => sw && typeof sw.name === 'string' && sw.name.trim() && typeof sw.hex === 'string'
-    );
+    return dressCodeCfg.swatches
+      .filter(
+        (sw: any) => sw && typeof sw.name === 'string' && sw.name.trim() && typeof sw.hex === 'string'
+      )
+      .slice(0, BIRTHDAY_MAX_DRESS_CODES);
   }, [dressCodeCfg?.swatches]);
-
-  const [selectedIdx, setSelectedIdx] = useState(0);
-
-  useEffect(() => {
-    if (selectedIdx >= swatches.length) {
-      setSelectedIdx(0);
-    }
-  }, [swatches.length, selectedIdx]);
 
   if (isThumbnail) return null;
 
-  const sectionTitle = String(dressCodeCfg?.section_title || 'Dress Code & Color Palette').trim();
+  const sectionTitle = String(dressCodeCfg?.section_title || 'Dress Code').trim();
   const dressLabel = String(dressCodeCfg?.dress_code_label || '').trim();
   const attireSummary = String(dressCodeCfg?.attire_summary || '').trim();
   const styleTip = String(dressCodeCfg?.style_tip || '').trim();
 
-  if (!dressLabel && !attireSummary && swatches.length === 0) {
+  if (!dressLabel && !attireSummary && dressCodes.length === 0) {
     return null;
   }
 
-  const activeSwatch = swatches[selectedIdx] || swatches[0] || null;
+  const isSingleCard = dressCodes.length === 1;
 
   return (
     <motion.section
       id="section-dress_code"
-      initial={prefersReducedMotion() ? undefined : { opacity: 0, y: 20 }}
+      initial={prefersReducedMotion() ? undefined : { opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.45 }}
       aria-label="Celebration dress code"
       className={`rounded-[2rem] border bg-[var(--occ-card)] p-6 sm:p-9 text-center ${
         isComic ? 'border-[3px] border-black shadow-[6px_6px_0_#000]' : 'border-[var(--occ-border)] shadow-xl'
@@ -638,58 +832,53 @@ export function BirthdayDressCodeSection({
         </p>
       )}
 
-      {swatches.length > 0 && (
-        <div className="mt-6 max-w-2xl mx-auto">
-          <div
-            className={`grid gap-3 ${
-              swatches.length <= 2
-                ? 'grid-cols-2 max-w-md mx-auto'
-                : swatches.length === 3
-                ? 'grid-cols-3'
-                : 'grid-cols-2 sm:grid-cols-4'
-            }`}
-          >
-            {swatches.map((sw, idx) => {
-              const active = idx === selectedIdx;
-              return (
-                <button
-                  key={`${sw.name}-${idx}`}
-                  type="button"
-                  onClick={() => setSelectedIdx(idx)}
-                  className={`rounded-2xl p-3 sm:p-3.5 border transition-all text-center cursor-pointer ${
-                    active
-                      ? 'border-[var(--occ-accent)] bg-[var(--occ-surface)] shadow-md ring-1 ring-[var(--occ-accent)]/30 -translate-y-0.5'
-                      : 'border-[var(--occ-border)] bg-[var(--occ-bg)]/50 hover:border-[var(--occ-accent)]/60'
-                  }`}
-                >
-                  <div
-                    className="w-11 h-11 rounded-full mx-auto mb-2.5 shadow-inner border border-white/25 ring-2 ring-black/10"
-                    style={{ backgroundColor: sw.hex }}
-                  />
-                  <span className="text-xs font-bold text-[var(--occ-ink)] block truncate">
-                    {sw.name}
+      {dressCodes.length > 0 && (
+        <div
+          className={`mt-6 mx-auto ${
+            isSingleCard
+              ? 'max-w-lg'
+              : 'grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl text-left'
+          }`}
+        >
+          {dressCodes.map((dc, idx) => (
+            <div
+              key={`${dc.name}-${idx}`}
+              data-dress-card="true"
+              className={`rounded-2xl border border-[var(--occ-border)] bg-[var(--occ-surface)]/85 shadow-sm transition-transform hover:-translate-y-0.5 ${
+                isSingleCard
+                  ? 'p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5'
+                  : 'p-5 flex items-start gap-4 h-full'
+              }`}
+            >
+              <div
+                className={`rounded-full shrink-0 shadow-inner border-2 border-white/40 ring-2 ring-black/10 flex items-center justify-center ${
+                  isSingleCard ? 'w-14 h-14' : 'w-12 h-12 mt-0.5'
+                }`}
+                style={{ backgroundColor: dc.hex }}
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                {dc.tagline && (
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] px-2.5 py-0.5 rounded-full bg-[var(--occ-bg)] border border-[var(--occ-border)] text-[var(--occ-accent)] mb-1.5">
+                    {dc.tagline}
                   </span>
-                  {sw.tagline && (
-                    <span className="text-[11px] text-[var(--occ-muted)] block truncate mt-0.5">
-                      {sw.tagline}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {activeSwatch && activeSwatch.note && (
-            <div className="mt-3.5 rounded-2xl bg-[var(--occ-surface)] border border-[var(--occ-border)] px-4 py-3 text-xs sm:text-sm text-[var(--occ-ink)]">
-              <span className="font-semibold text-[var(--occ-accent)]">{activeSwatch.name}:</span>{' '}
-              <span className="text-[var(--occ-muted)]">{activeSwatch.note}</span>
+                )}
+                <h4 className="ih-stage-display text-base sm:text-lg font-bold text-[var(--occ-ink)] leading-snug">
+                  {dc.name}
+                </h4>
+                {dc.note && (
+                  <p className="mt-1 text-xs sm:text-sm text-[var(--occ-muted)] leading-relaxed">
+                    {dc.note}
+                  </p>
+                )}
+              </div>
             </div>
-          )}
+          ))}
         </div>
       )}
 
       {styleTip && (
-        <div className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--occ-surface)] border border-[var(--occ-border)] text-xs text-[var(--occ-muted)]">
+        <div className="mt-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--occ-surface)] border border-[var(--occ-border)] text-xs text-[var(--occ-muted)]">
           <span className="text-[var(--occ-accent)] font-bold">Tip:</span>
           <span>{styleTip}</span>
         </div>
