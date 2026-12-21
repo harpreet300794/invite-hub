@@ -288,10 +288,17 @@ const BASE_VISIBLE_SECTIONS = {
   GUESTBOOK_WISHES: true,
 };
 
+const BIRTHDAY_VISIBLE_SECTIONS = {
+  ...BASE_VISIBLE_SECTIONS,
+  COUPLE_INTRO: false,
+  FAMILY_BLESSINGS: false,
+  GUEST_INFO: false,
+};
+
 const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, OccasionSampleDataset> = {
   birthday: {
     customFields: {
-      visible_sections: BASE_VISIBLE_SECTIONS,
+      visible_sections: BIRTHDAY_VISIBLE_SECTIONS,
       settings: {
         language: 'en' as const,
         timezone: 'Asia/Kolkata',
@@ -445,14 +452,14 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
       },
       rsvp: {
         rsvp_title: 'Confirm Your Party Spot',
-        rsvp_intro: 'Please RSVP so we can personalize your welcome drink and dessert bar treat.',
+        rsvp_intro: 'Please let us know if you will be able to celebrate with us.',
         rsvp_deadline: '2027-04-05',
-        ask_guest_count: true,
-        ask_meal_preference: true,
-        meal_options: ['Vegetarian', 'Non-Vegetarian', 'Vegan', 'Gluten-Free'],
+        ask_guest_count: false,
+        ask_meal_preference: false,
+        meal_options: [],
         ask_accommodation: false,
-        ask_message_to_couple: true,
-        custom_question: 'Which throwback song must play when you hit the dance floor?',
+        ask_message_to_couple: false,
+        custom_question: '',
         confirmation_message: 'See you on the dance floor! Your digital party pass is locked in.',
       },
       guest_info: {
@@ -544,29 +551,6 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
         rsvpRequiredForEvent: true,
         showEvent: true,
         orderIndex: 1,
-      },
-      {
-        name: 'Midnight Vinyl & After-Party',
-        subtitle: 'DJ Set & Late-Night Comfort Slider Bar',
-        quote: 'High-energy classics from the 90s, 2000s & Bollywood remixes',
-        description: 'Kick off your heels and hit the glowing dance floor until the stars fade.',
-        eventDate: '2027-04-18',
-        startTime: '22:30',
-        endTime: '01:30',
-        timeNote: 'Espresso martini & churro bar opens at 11:30 PM',
-        timezone: 'Asia/Kolkata',
-        venueName: 'Horizon Underground Velvet Room',
-        venueAddress: 'Level 41, Horizon Tower, Marine Drive, Mumbai 400020',
-        venueCity: 'Mumbai',
-        venueAreaPublic: 'Marine Drive, South Mumbai',
-        hideFullAddressUntilRsvp: false,
-        mapLink: 'https://maps.google.com/?q=Marine+Drive+Mumbai',
-        dressCode: 'Smart After-Party',
-        eventArtwork: 'party',
-        posterImageUrl: OCCASION_HERO_IMAGES.other,
-        rsvpRequiredForEvent: true,
-        showEvent: true,
-        orderIndex: 2,
       },
     ],
     wishes: [
@@ -2568,7 +2552,6 @@ const THEME_SAMPLE_PATCHES: Record<
     events: [
       { name: 'Retro Arcade Co-Op & Boba Hangout', subtitle: 'Free-Play Cabinets & High-Score Leaderboard', eventArtwork: 'party', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_13_17 },
       { name: 'Neon Synthwave Cake Drop & Glow DJ', subtitle: 'Midnight High-Score Ceremony', eventArtwork: 'cake', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_13_17 },
-      { name: 'Polaroid Selfie Lounge & Pizza Late Bite', subtitle: 'Unlimited Brick-Oven Slices & Mocktails', eventArtwork: 'toast', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_13_17 },
     ],
     footer: { footer_names: 'Rohan • Sweet 16', footer_message: 'Game On • Teens 13–17 Edition' },
   },
@@ -2616,7 +2599,6 @@ const THEME_SAMPLE_PATCHES: Record<
     events: [
       { name: 'Treasure Hunt & Enchanted Puppet Show', subtitle: 'Wisteria Garden Lawn (Ages 3–6 Play Zone)', eventArtwork: 'celebration', dressCode: 'Wings, Capes & Pastel Playwear', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_3_6 },
       { name: 'Butterfly Sparkler Cake & Bubble Parade', subtitle: 'Low Picnic Table & Kids Treat Bar', eventArtwork: 'cake', dressCode: 'Storybook Chic', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_3_6 },
-      { name: 'Parent Coffee & Garden Evening Bites', subtitle: 'Warm Tea Conservatory & Kids Return Gifts', eventArtwork: 'dinner', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_3_6 },
     ],
     footer: { footer_names: 'Ananya • Turning 5', footer_message: 'And they celebrated happily ever after • Kids 3–6 Yrs' },
   },
@@ -2679,7 +2661,6 @@ const THEME_SAMPLE_PATCHES: Record<
     events: [
       { name: 'Jungle Sensory Play & Balloon Arch Photos', subtitle: 'Morning Nursery Welcome & Polaroid Wall', eventArtwork: 'celebration', startTime: '10:30', endTime: '11:30', dressCode: 'Soft Sage, Cream & Comfort Cotton', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_1 },
       { name: 'Wild One Cake Smash & Blessing Song', subtitle: 'Dairy-Free Organic Smash Cake & Wishes', eventArtwork: 'cake', startTime: '11:45', endTime: '12:30', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_1 },
-      { name: 'Sunlit Conservatory Brunch Feast', subtitle: 'Family Table & Kids Bento Boxes', eventArtwork: 'dinner', startTime: '12:45', endTime: '14:30', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_1 },
     ],
     footer: { footer_names: 'Kabir • Wild One (1st Birthday)', footer_message: 'Tiny footprints, boundless joy • 1st Birthday Keepsake' },
   },
@@ -2731,7 +2712,6 @@ const THEME_SAMPLE_PATCHES: Record<
     events: [
       { name: 'Pastel Soft-Play & Bubble Wizard Show', subtitle: 'Toddler-Safe Carousel & Sensory Corner', eventArtwork: 'celebration', startTime: '11:00', endTime: '12:15', dressCode: 'Playful Pastels & Comfy Socks', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_2_3 },
       { name: 'Rainbow Sprinkle Cake & Sing-Along', subtitle: 'Two/Three Candle Wish Circle', eventArtwork: 'cake', startTime: '12:15', endTime: '13:00', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_2_3 },
-      { name: 'Nut-Free Kid Lunch & Goodie Bags', subtitle: 'Wrapped Before Afternoon Nap Time', eventArtwork: 'dinner', startTime: '13:00', endTime: '14:00', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_2_3 },
     ],
     footer: { footer_names: 'Little Meera • Turning 3', footer_message: 'Made with pastel rainbows & happy giggles • Toddlers 2–3 Yrs' },
   },
@@ -2783,7 +2763,6 @@ const THEME_SAMPLE_PATCHES: Record<
     events: [
       { name: 'Glow Slime Lab & Co-Op Console Tournament', subtitle: 'DIY Galaxy Slime Jars & Mario Kart Heats', eventArtwork: 'party', dressCode: 'Space Tees, Hoodies & Glowing Sneakers', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_8_11 },
       { name: 'Cosmic Saturn Cake & Pinata Drop', subtitle: 'Glow-Stick Countdown Wish & Prizes', eventArtwork: 'cake', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_8_11 },
-      { name: 'Astronaut Pizza Hangout & Loot Crates', subtitle: 'Sliders, Shakes & Space Goodie Boxes', eventArtwork: 'dinner', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_8_11 },
     ],
     footer: { footer_names: 'Aarush • Cosmic Quest (Ages 8–11)', footer_message: 'Next Stop: Orbit 11 • Kids 8–11 Yrs Edition' },
   },
@@ -2821,7 +2800,6 @@ const THEME_SAMPLE_PATCHES: Record<
     events: [
       { name: 'Aperitif Tasting & Vinyl Record Hour', subtitle: 'Walnut Library Bar & Acoustic Quartet', eventArtwork: 'toast', dressCode: 'Smart Evening Linen, Earth Tones & Loafers', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_30_55 },
       { name: 'Candlelit Supper & Artisanal Fig Cake', subtitle: 'Heartfelt Family & Friends Speeches', eventArtwork: 'dinner', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_30_55 },
-      { name: 'Fireside Digestif & Espresso Tributes', subtitle: 'Late Evening Acoustic Classics', eventArtwork: 'cake', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_30_55 },
     ],
     footer: { footer_names: 'Vikramaditya • Chapter 45', footer_message: 'Crafted for 30th–55th Adult Milestones' },
   },
@@ -2887,7 +2865,6 @@ const THEME_SAMPLE_PATCHES: Record<
     events: [
       { name: 'Morning Shanti Blessing & Diya Lighting', subtitle: 'Courtyard Prayer & Jasmine Welcome', eventArtwork: 'pooja', startTime: '15:30', endTime: '16:45', dressCode: 'Traditional Silk, Linen Kurta & Saree', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_60_plus },
       { name: 'Family Photo Reel & Grandchildren Tribute', subtitle: 'Porcelain Masala Chai & Almond Cake Cutting', eventArtwork: 'cake', startTime: '17:00', endTime: '18:15', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_60_plus },
-      { name: 'Early Sit-Down Courtyard Heritage Dinner', subtitle: 'Traditional Satvik & Classic Courses', eventArtwork: 'dinner', startTime: '18:30', endTime: '20:30', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.age_60_plus },
     ],
     guest_info: {
       info_title: 'Accessibility & Comfort Guide',
@@ -2965,7 +2942,6 @@ const THEME_SAMPLE_PATCHES: Record<
     events: [
       { name: 'Starlight Nursery Meet & Teddy Corner', subtitle: 'Soft Play Moon Mat & Polaroid Keepsakes', eventArtwork: 'celebration', startTime: '16:30', endTime: '17:30', dressCode: 'Navy, Star Gold & Cozy Linen', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.boy_astronaut },
       { name: 'First Orbit Smash Cake & Candle Wish', subtitle: 'Single Candle Blessing Ceremony', eventArtwork: 'cake', startTime: '17:45', endTime: '18:30', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.boy_astronaut },
-      { name: 'Moonbeam Family High Tea', subtitle: 'Artisan Sliders, Mocktails & Dessert Table', eventArtwork: 'dinner', startTime: '18:45', endTime: '20:15', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.boy_astronaut },
     ],
     footer: { footer_names: 'Baby Reyansh • 1st Orbit', footer_message: 'Loved to the moon & back • Baby Boy 0–2 Yrs' },
   },
@@ -3026,7 +3002,6 @@ const THEME_SAMPLE_PATCHES: Record<
     events: [
       { name: 'Orangerie Flower Crown Bar & Stroll', subtitle: 'Petite Floral Hoops & Stroller Lawn', eventArtwork: 'celebration', startTime: '10:30', endTime: '11:30', dressCode: 'Cream Linen, Ivory, Blush & Sage', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.girl_fairy },
       { name: 'Rose-Gold Candle Wish & Peony Cake', subtitle: 'Baby Aria’s First Cake Cutting', eventArtwork: 'cake', startTime: '11:45', endTime: '12:30', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.girl_fairy },
-      { name: 'Sunlit Conservatory Patisserie Brunch', subtitle: 'Botanical Iced Teas & Family Pictures', eventArtwork: 'dinner', startTime: '12:30', endTime: '14:15', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.girl_fairy },
     ],
     footer: { footer_names: 'Baby Aria • 1st Birthday', footer_message: 'Sunlit petals & sweet beginnings • Baby Girl 0–2 Yrs' },
   },
@@ -3039,7 +3014,7 @@ const THEME_SAMPLE_PATCHES: Record<
       sound_effects: true,
       celebration_age: 'Turning 7',
       candle_count: 7,
-      section_order: ['welcome', 'events', 'story', 'family', 'gallery', 'video', 'rsvp', 'guest_info', 'contact', 'guestbook'],
+      section_order: ['events', 'story', 'video', 'rsvp', 'contact', 'guestbook'],
     },
     hero: {
       blessing_line: 'ISSUE #07 • BOYS COMIC HEROES (3–12 YRS)',
@@ -3077,7 +3052,6 @@ const THEME_SAMPLE_PATCHES: Record<
     },
     events: [
       { name: 'Agent Check-In & Cape Armory Station', subtitle: 'Custom Lightning Badges & Hero Mask Craft', eventArtwork: 'celebration', startTime: '16:30', endTime: '17:30', dressCode: 'Capes, Comic Tees & Fast Sneakers', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.boy_superhero },
-      { name: 'Laser Agility Obstacle & Hero Challenge', subtitle: 'Team Coop Rescue Relay Games', eventArtwork: 'party', startTime: '17:30', endTime: '18:30', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.boy_superhero },
       { name: 'Skyline Sparkler Cake & Refuel Pizzeria', subtitle: 'Seven Candles & Hero Loot Packs', eventArtwork: 'cake', startTime: '18:45', endTime: '20:00', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.boy_superhero },
     ],
     footer: { footer_names: 'Captain Veer • Issue #7', footer_message: 'To Be Continued... Boys 3–12 Comic Action Edition' },
@@ -3128,7 +3102,6 @@ const THEME_SAMPLE_PATCHES: Record<
     },
     events: [
       { name: 'Iridescent Shell Jewelry & Glitter Bar', subtitle: 'Create Your Own Pearl Necklace', eventArtwork: 'celebration', startTime: '16:00', endTime: '17:15', dressCode: 'Aqua, Lavender, Coral & Shimmer Sequins', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.girl_mermaid },
-      { name: 'Bubble Mermaid Magic & Pearl Hunt', subtitle: 'Garden Lawn Treasure Clamshells', eventArtwork: 'party', startTime: '17:15', endTime: '18:15', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.girl_mermaid },
       { name: 'Sea-Glass Cake Wish & Gelato Stand', subtitle: 'Eight Candles & Mermaid Swirl Cones', eventArtwork: 'cake', startTime: '18:30', endTime: '19:45', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.girl_mermaid },
     ],
     footer: { footer_names: 'Tara • Mermaid Lagoon (Age 8)', footer_message: 'Made of stardust & sea foam • Girls 3–12 Yrs' },
@@ -3142,7 +3115,7 @@ const THEME_SAMPLE_PATCHES: Record<
       sound_effects: true,
       celebration_age: '18th Edition',
       candle_count: 8,
-      section_order: ['events', 'welcome', 'story', 'family', 'gallery', 'video', 'rsvp', 'guest_info', 'contact', 'guestbook'],
+      section_order: ['events', 'story', 'video', 'rsvp', 'contact', 'guestbook'],
     },
     hero: {
       blessing_line: 'VIP BACKSTAGE PASS • TEENS 13–19 YRS',
@@ -3180,7 +3153,6 @@ const THEME_SAMPLE_PATCHES: Record<
     },
     events: [
       { name: 'Check-In, Lanyards & Analog Listening Hour', subtitle: 'Loft Vinyl Bar & Yuzu Espresso Tonics', eventArtwork: 'toast', startTime: '19:00', endTime: '20:30', dressCode: 'Monochrome Streetwear, Leather Jackets & Silver', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.teen_festival },
-      { name: 'Main Stage Live Set & Vinyl Drop', subtitle: 'Guest Requests & Crowd Choir Classics', eventArtwork: 'party', startTime: '20:30', endTime: '22:15', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.teen_festival },
       { name: 'Charcoal Sparkler Cake & Midnight Noodles', subtitle: 'Late-Night Comfort Cart on the Terrace', eventArtwork: 'cake', startTime: '22:15', endTime: '23:45', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.teen_festival },
     ],
     footer: { footer_names: 'Zoya • VIP Fest Pass 18', footer_message: 'All Access • Teens & Young Creators (13–19 Yrs)' },
@@ -3231,7 +3203,6 @@ const THEME_SAMPLE_PATCHES: Record<
     },
     events: [
       { name: 'Orangerie Rosé Spritz & Bouquet Bar', subtitle: 'Craft Your Own Garden Posy Upon Arrival', eventArtwork: 'toast', startTime: '17:00', endTime: '18:30', dressCode: 'Silk Slip Dresses, Linen, Ecru, Sage & Dusty Rose', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.women_couture },
-      { name: 'Long-Table Harvest Supper & Toasts', subtitle: 'Mediterranean Small Plates & Chamber Cello', eventArtwork: 'dinner', startTime: '18:45', endTime: '20:30', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.women_couture },
       { name: 'Pressed-Petal Cake & Keepsake Polaroids', subtitle: 'Golden-Hour Candlelight Finale', eventArtwork: 'cake', startTime: '20:30', endTime: '22:00', posterImageUrl: BIRTHDAY_AGE_HERO_IMAGES.women_couture },
     ],
     footer: { footer_names: 'Nandini • Botanical Couture', footer_message: 'An Editorial Garden Birthday • Women 20+ Collection' },
@@ -3339,10 +3310,8 @@ const THEME_SAMPLE_PATCHES: Record<
     },
     rsvp: {
       rsvp_title: 'RSVP for Tashmeen',
-      rsvp_intro: 'Let us know your family count and dining preference so we can save your seats on the Royal Express!',
+      rsvp_intro: 'Please let us know whether you can join us aboard the Royal Express!',
       rsvp_deadline: '2027-01-10',
-      meal_options: ['Pure Veg Feast', 'Jain Friendly', 'Kids Special Box'],
-      custom_question: 'Do you need a baby high-chair or stroller valet spot?',
       confirmation_message: 'Hooray! Your royal seats are reserved — we cannot wait to celebrate with you!',
     },
     guest_info: {
@@ -3367,23 +3336,6 @@ const THEME_SAMPLE_PATCHES: Record<
     ],
     events: [
       {
-        name: 'Marigold Welcome & Family Blessings',
-        subtitle: 'Courtyard Photo Booth & Traditional Blessings',
-        quote: 'Stepping into a courtyard glow of marigolds, brass diyas & baby blessings',
-        description: 'Warm family welcomes under carved sandstone arches with embroidered cushions, polaroid keepsakes & fresh nimbu pani.',
-        eventArtwork: 'celebration',
-        eventDate: '2027-01-16',
-        startTime: '17:30',
-        endTime: '18:30',
-        venueName: 'The Grand Marigold Lawn',
-        venueAddress: 'Ferozepur Road, Near Sarabha Nagar, Ludhiana',
-        venueCity: 'Ludhiana',
-        venueAreaPublic: 'Sarabha Nagar, Ludhiana',
-        mapLink: 'https://maps.google.com/?q=Sarabha+Nagar+Ludhiana',
-        dressCode: 'Peacock Teal, Marigold Gold & Pearl Ivory',
-        posterImageUrl: '/images/birthday-templates/royal-express-giftbox/milestone.jpg',
-      },
-      {
         name: 'Royal Express Toy Train & Carnival Play',
         subtitle: 'Bubble Magic Show & Mini Toy Train Rides',
         quote: 'All aboard the miniature train — bubbles, wooden toys & endless little giggles',
@@ -3397,8 +3349,8 @@ const THEME_SAMPLE_PATCHES: Record<
         venueCity: 'Ludhiana',
         venueAreaPublic: 'Sarabha Nagar, Ludhiana',
         mapLink: 'https://maps.google.com/?q=Sarabha+Nagar+Ludhiana',
-        dressCode: 'Festive Smart & Comfortable',
-        posterImageUrl: '/images/birthday-templates/royal-express-giftbox/hero.jpg',
+        dressCode: 'Peacock Teal, Marigold Gold & Pearl Ivory',
+        posterImageUrl: '/images/birthday-templates/royal-express-giftbox/milestone.jpg',
       },
       {
         name: 'Royal Crown Cake Cutting & Punjabi Feast',
@@ -3522,8 +3474,6 @@ const THEME_SAMPLE_PATCHES: Record<
       rsvp_title: 'Will You Join Our Mela?',
       rsvp_intro: 'We can’t wait to celebrate Aarav’s big milestone with you and your little ones!',
       rsvp_deadline: '2027-01-12',
-      meal_options: ['Vegetarian Mela Feast', 'Kids Mini Bento', 'Jain Friendly'],
-      custom_question: 'Any favorite nursery rhyme or song for the Mela dance floor?',
       confirmation_message: 'Yay! See you under the bunting garlands at The Celebration Garden!',
     },
     guest_info: {
@@ -3571,23 +3521,6 @@ const THEME_SAMPLE_PATCHES: Record<
         eventDate: '2027-01-18',
         startTime: '18:30',
         endTime: '20:30',
-        venueName: 'The Celebration Garden',
-        venueAddress: 'Sarabha Nagar Road, Ludhiana',
-        venueCity: 'Ludhiana',
-        venueAreaPublic: 'Ludhiana, Punjab',
-        mapLink: 'https://maps.google.com/?q=Ludhiana,Punjab',
-        dressCode: 'Festive Casual',
-        posterImageUrl: '/images/birthday-templates/birthday-mela-carnival/hero.jpg',
-      },
-      {
-        name: 'Balloons & Return Gift Treasure Hunt',
-        subtitle: 'Goodie Pouches & Family Portraits',
-        quote: 'Cotton favor pouches, wooden safari toys & warm family hugs goodbye',
-        description: 'Little explorers collect handcrafted wooden animal keepsakes and personalized storybook favor bags under fairy string lights.',
-        eventArtwork: 'party',
-        eventDate: '2027-01-18',
-        startTime: '20:30',
-        endTime: '21:15',
         venueName: 'The Celebration Garden',
         venueAddress: 'Sarabha Nagar Road, Ludhiana',
         venueCity: 'Ludhiana',
@@ -3698,11 +3631,9 @@ const THEME_SAMPLE_PATCHES: Record<
       ],
     },
     rsvp: {
-      rsvp_title: 'RSVP & Keepsake Note',
-      rsvp_intro: 'Please confirm your attendance and leave a short wish for the time capsule.',
+      rsvp_title: 'RSVP',
+      rsvp_intro: 'Kindly let us know whether you will join our keepsake celebration.',
       rsvp_deadline: '2027-02-05',
-      meal_options: ['Vegetarian', 'Jain Friendly', 'Gluten-Free'],
-      custom_question: 'One word or blessing you would love tucked inside the keepsake box?',
       confirmation_message: 'Your seat at our keepsake table is warmly reserved!',
     },
     guest_info: {
@@ -3750,23 +3681,6 @@ const THEME_SAMPLE_PATCHES: Record<
         eventDate: '2027-02-14',
         startTime: '18:15',
         endTime: '20:15',
-        venueName: 'Rosewood Conservatory Lawn',
-        venueAddress: 'Sector 9 Heritage Gardens, Chandigarh',
-        venueCity: 'Chandigarh',
-        venueAreaPublic: 'Sector 9, Chandigarh',
-        mapLink: 'https://maps.google.com/?q=Sector+9+Chandigarh',
-        dressCode: 'Classic Festive',
-        posterImageUrl: '/images/birthday-templates/royal-wax-seal-keepsake/hero.jpg',
-      },
-      {
-        name: 'Golden-Hour Portraits & Farewell Mithai',
-        subtitle: 'Hand-Boxed Keepsake Favors',
-        quote: 'Pressed blossoms, brass bell chimes & sweet memories packed to take home',
-        description: 'Capture golden-hour family portraits under the conservatory glasshouse and receive wax-stamped pistachio mithai favor boxes.',
-        eventArtwork: 'celebration',
-        eventDate: '2027-02-14',
-        startTime: '20:15',
-        endTime: '21:00',
         venueName: 'Rosewood Conservatory Lawn',
         venueAddress: 'Sector 9 Heritage Gardens, Chandigarh',
         venueCity: 'Chandigarh',
@@ -4307,11 +4221,12 @@ const SECTION_LABEL_OVERRIDES: Partial<
     guestbook: { label: 'Engagement Blessings', navLabel: 'Wishes' },
   },
   birthday: {
-    family: { label: 'Hosts & Party Crew', navLabel: 'Hosts' },
-    story: { label: 'Highlights & Chapters', navLabel: 'Highlights' },
+    story: { label: 'Highlights & Photo Gallery', navLabel: 'Highlights' },
     events: { label: 'Party Program', navLabel: 'Program' },
     video: { label: 'Highlight Reels', navLabel: 'Reels' },
-    guestbook: { label: 'Birthday Wishes', navLabel: 'Wishes' },
+    rsvp: { label: 'RSVP', navLabel: 'RSVP' },
+    contact: { label: 'Hospitality & Contacts', navLabel: 'Contacts' },
+    guestbook: { label: 'Best Wishes', navLabel: 'Wishes' },
   },
   anniversary: {
     family: { label: 'Hosts & Children', navLabel: 'Family' },
@@ -4360,11 +4275,17 @@ const SECTION_LABEL_OVERRIDES: Partial<
   },
 };
 
+const BIRTHDAY_EXCLUDED_SECTION_KEYS = new Set(['welcome', 'family', 'gallery', 'guest_info']);
+
 export function getOccasionSectionConfig(occasionType?: string | null): SectionRegistryConfig[] {
   const key = normalizeOccasionKey(occasionType);
+  const baseList =
+    key === 'birthday'
+      ? INVITATION_SECTION_CONFIG.filter((sec) => !BIRTHDAY_EXCLUDED_SECTION_KEYS.has(sec.key))
+      : [...INVITATION_SECTION_CONFIG];
   const overrides = SECTION_LABEL_OVERRIDES[key];
-  if (!overrides) return [...INVITATION_SECTION_CONFIG];
-  return INVITATION_SECTION_CONFIG.map((sec) => {
+  if (!overrides) return baseList;
+  return baseList.map((sec) => {
     const patch = overrides[sec.key];
     return patch
       ? {
@@ -4401,7 +4322,7 @@ const FIELD_LABEL_OVERRIDES: Partial<
     'family.partner1_mother_name': { label: 'Co-Host 1 / Mother Name' },
     'family.partner1_father_name': { label: 'Co-Host 2 / Father Name' },
     'family.family_members': { label: 'Party Crew & Special Guests' },
-    'story.story_title': { label: 'Highlights Section Title' },
+    'story.story_title': { label: 'Highlights & Gallery Title' },
     'story.story_text': { label: 'Milestone Reflections / Bio' },
     'rsvp.ask_message_to_couple': { label: 'Ask Birthday Wish in RSVP' },
     'settings.celebration_age': { label: 'Milestone / Turning Age Badge' },

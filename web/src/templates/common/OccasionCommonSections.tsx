@@ -79,6 +79,7 @@ export function OccasionBodySections({
   const { t, isNonEmpty } = s;
   if (isThumbnail && !s.isScrollableThumbnail) return null;
 
+  const isBirthday = s.occasion === 'birthday';
   const isComic = layoutVariant === 'comic';
   const isCouture = layoutVariant === 'couture';
   const cardSurfaceClass = isComic
@@ -101,6 +102,94 @@ export function OccasionBodySections({
   for (const key of DEFAULT_OCCASION_SECTION_ORDER) {
     if (!orderedSectionKeys.includes(key)) orderedSectionKeys.push(key);
   }
+
+  const renderPhotoGalleryBlock = (embeddedInHighlights: boolean) => {
+    if (s.rawGalleryPhotos.length === 0) return null;
+    const hasHighlightsAbove = s.storyParas.length > 0 || s.milestones.length > 0;
+    return (
+      <div
+        className={
+          embeddedInHighlights && hasHighlightsAbove
+            ? 'mt-9 pt-8 border-t border-[var(--occ-border)]/50'
+            : ''
+        }
+      >
+        {s.rawAlbums.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-2 mb-6">
+            <button
+              type="button"
+              onClick={() => s.setActiveAlbum('All')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                s.activeAlbum === 'All'
+                  ? 'text-[var(--occ-btn-ink)]'
+                  : 'border border-[var(--occ-border)] text-[var(--occ-muted)]'
+              }`}
+              style={s.activeAlbum === 'All' ? { background: 'var(--occ-btn-bg)' } : undefined}
+            >
+              {t('gallery.allAlbum')} ({s.rawGalleryPhotos.length})
+            </button>
+            {s.rawAlbums.map((alb) => (
+              <button
+                key={alb.id || alb.album_name}
+                type="button"
+                onClick={() => s.setActiveAlbum(alb.album_name)}
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                  s.activeAlbum === alb.album_name
+                    ? 'text-[var(--occ-btn-ink)]'
+                    : 'border border-[var(--occ-border)] text-[var(--occ-muted)]'
+                }`}
+                style={
+                  s.activeAlbum === alb.album_name
+                    ? { background: 'var(--occ-btn-bg)' }
+                    : undefined
+                }
+              >
+                {alb.album_name}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div
+          className={`grid gap-5 ${
+            s.filteredPhotos.length === 1
+              ? 'grid-cols-1 max-w-md mx-auto'
+              : s.filteredPhotos.length === 2
+              ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto'
+              : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+          }`}
+        >
+          {s.filteredPhotos.map((ph, idx) => (
+            <CelebrationTiltCard3D
+              key={ph.id || idx}
+              className="rounded-3xl overflow-hidden border border-[var(--occ-border)] bg-[var(--occ-card)] cursor-pointer group"
+            >
+              <button
+                type="button"
+                onClick={() => s.setLightboxIdx(idx)}
+                className="w-full text-left block cursor-pointer"
+              >
+                <div className="aspect-[4/3] overflow-hidden relative">
+                  <img
+                    src={ph.image}
+                    alt={ph.caption || `Memory ${idx + 1}`}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    style={{ objectPosition: s.getGalleryImagePosition(ph, idx) }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  {ph.caption && (
+                    <p className="absolute bottom-3 left-4 right-4 text-xs text-white/95 font-medium line-clamp-2">
+                      {ph.caption}
+                    </p>
+                  )}
+                </div>
+              </button>
+            </CelebrationTiltCard3D>
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   const renderSection = (sectionKey: string): React.ReactNode => {
     switch (sectionKey) {
@@ -290,14 +379,20 @@ export function OccasionBodySections({
             >
           <div className="text-center mb-8">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--occ-accent)]">
-              {labels.storyEyebrow || t('story.eyebrow')}
+              {labels.storyEyebrow || (isBirthday ? 'Highlights & Memories' : t('story.eyebrow'))}
             </p>
             <h2 className="ih-stage-display text-3xl sm:text-4xl font-semibold text-[var(--occ-ink)] mt-1">
-              {s.storyCfg.story_title || labels.storyTitle || t('story.title')}
+              {s.storyCfg.story_title ||
+                labels.storyTitle ||
+                (isBirthday ? 'Highlights & Photo Gallery' : t('story.title'))}
             </h2>
-            {isNonEmpty(s.storyCfg.story_subtitle) && (
+            {(isNonEmpty(s.storyCfg.story_subtitle) ||
+              (isBirthday &&
+                s.storyParas.length === 0 &&
+                s.milestones.length === 0 &&
+                isNonEmpty(s.galleryCfg.gallery_subtitle))) && (
               <p className="text-sm text-[var(--occ-muted)] mt-2">
-                {s.storyCfg.story_subtitle}
+                {s.storyCfg.story_subtitle || s.galleryCfg.gallery_subtitle}
               </p>
             )}
           </div>
@@ -365,6 +460,8 @@ export function OccasionBodySections({
               </div>
             </>
           )}
+
+          {isBirthday && renderPhotoGalleryBlock(true)}
             </motion.section>
           )
         );
@@ -421,7 +518,7 @@ export function OccasionBodySections({
           )
         );
       case 'gallery':
-        return (
+        return isBirthday ? null : (
           s.hasGallery && (
             <motion.section
               key="gallery"
@@ -429,93 +526,20 @@ export function OccasionBodySections({
               id="section-gallery"
               className="relative z-10 py-12 px-4 sm:px-8 max-w-6xl mx-auto"
             >
-          <div className="text-center mb-8">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--occ-accent)]">
-              {t('gallery.eyebrow')}
-            </p>
-            <h2 className="ih-stage-display text-3xl sm:text-4xl font-semibold text-[var(--occ-ink)] mt-1">
-              {s.galleryCfg.gallery_title || t('gallery.title')}
-            </h2>
-            {isNonEmpty(s.galleryCfg.gallery_subtitle) && (
-              <p className="text-sm text-[var(--occ-muted)] mt-2">
-                {s.galleryCfg.gallery_subtitle}
-              </p>
-            )}
-
-            {s.rawAlbums.length > 0 && (
-              <div className="flex flex-wrap justify-center gap-2 mt-6">
-                <button
-                  type="button"
-                  onClick={() => s.setActiveAlbum('All')}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                    s.activeAlbum === 'All'
-                      ? 'text-[var(--occ-btn-ink)]'
-                      : 'border border-[var(--occ-border)] text-[var(--occ-muted)]'
-                  }`}
-                  style={s.activeAlbum === 'All' ? { background: 'var(--occ-btn-bg)' } : undefined}
-                >
-                  {t('gallery.allAlbum')} ({s.rawGalleryPhotos.length})
-                </button>
-                {s.rawAlbums.map((alb) => (
-                  <button
-                    key={alb.id || alb.album_name}
-                    type="button"
-                    onClick={() => s.setActiveAlbum(alb.album_name)}
-                    className={`px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                      s.activeAlbum === alb.album_name
-                        ? 'text-[var(--occ-btn-ink)]'
-                        : 'border border-[var(--occ-border)] text-[var(--occ-muted)]'
-                    }`}
-                    style={
-                      s.activeAlbum === alb.album_name
-                        ? { background: 'var(--occ-btn-bg)' }
-                        : undefined
-                    }
-                  >
-                    {alb.album_name}
-                  </button>
-                ))}
+              <div className="text-center mb-8">
+                <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--occ-accent)]">
+                  {t('gallery.eyebrow')}
+                </p>
+                <h2 className="ih-stage-display text-3xl sm:text-4xl font-semibold text-[var(--occ-ink)] mt-1">
+                  {s.galleryCfg.gallery_title || t('gallery.title')}
+                </h2>
+                {isNonEmpty(s.galleryCfg.gallery_subtitle) && (
+                  <p className="text-sm text-[var(--occ-muted)] mt-2">
+                    {s.galleryCfg.gallery_subtitle}
+                  </p>
+                )}
               </div>
-            )}
-          </div>
-
-          <div
-            className={`grid gap-5 ${
-              s.filteredPhotos.length === 1
-                ? 'grid-cols-1 max-w-md mx-auto'
-                : s.filteredPhotos.length === 2
-                ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto'
-                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-            }`}
-          >
-            {s.filteredPhotos.map((ph, idx) => (
-              <CelebrationTiltCard3D
-                key={ph.id || idx}
-                className="rounded-3xl overflow-hidden border border-[var(--occ-border)] bg-[var(--occ-card)] cursor-pointer group"
-              >
-                <button
-                  type="button"
-                  onClick={() => s.setLightboxIdx(idx)}
-                  className="w-full text-left block cursor-pointer"
-                >
-                  <div className="aspect-[4/3] overflow-hidden relative">
-                    <img
-                      src={ph.image}
-                      alt={ph.caption || `Memory ${idx + 1}`}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      style={{ objectPosition: s.getGalleryImagePosition(ph, idx) }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                    {ph.caption && (
-                      <p className="absolute bottom-3 left-4 right-4 text-xs text-white/95 font-medium line-clamp-2">
-                        {ph.caption}
-                      </p>
-                    )}
-                  </div>
-                </button>
-              </CelebrationTiltCard3D>
-            ))}
-          </div>
+              {renderPhotoGalleryBlock(false)}
             </motion.section>
           )
         );
@@ -647,6 +671,7 @@ export function OccasionBodySections({
                   rsvpError={s.rsvpError}
                   handleRsvpSubmit={s.handleRsvpSubmit}
                   t={t}
+                  minimalMode={isBirthday}
                   theme={{
                     inputClass:
                       'w-full px-4 py-2.5 rounded-xl bg-[var(--occ-bg)] border border-[var(--occ-border)] text-sm text-[var(--occ-ink)] placeholder:text-[var(--occ-muted)]/70 focus:outline-none focus:border-[var(--occ-accent)] transition',

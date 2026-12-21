@@ -115,6 +115,10 @@ test('getQuotas reads standard PlatformSetting without free-tier price checks', 
   const q = await getQuotas(stubDb, { id: 'inv-1' });
   assert.equal(q.maxEvents, 8);
   assert.equal(q.maxPhotos, 75);
+
+  const bdayQ = await getQuotas(stubDb, { id: 'inv-bday', contentType: { slug: 'birthday' } });
+  assert.equal(bdayQ.maxEvents, 2);
+  assert.equal(bdayQ.maxPhotos, 75);
 });
 
 test('verifyAndPreparePublish enforces PAID order, active entitlement, visible event, and sets expiry/retention', async () => {

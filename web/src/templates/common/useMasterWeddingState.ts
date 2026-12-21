@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { INVITATION_SECTION_CONFIG } from '@invitehub/shared';
+import { BIRTHDAY_MAX_EVENTS, INVITATION_SECTION_CONFIG } from '@invitehub/shared';
 import api from '../../lib/api';
 import type { TemplateData } from '../adapter';
 import {
@@ -106,6 +106,7 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   const defaultTimezone = (data.timezone || custom.settings?.timezone || 'Asia/Kolkata').trim() || 'Asia/Kolkata';
 
   const occasion = (opts.occasionType || data.occasionType || 'wedding').toLowerCase().trim();
+  const isBirthday = occasion === 'birthday';
   const isPairOccasion =
     occasion === 'wedding' ||
     occasion === 'engagement' ||
@@ -403,13 +404,12 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   }, [isOpeningDoor, curtainOpen, musicAutoplay, safeAudioUrl, previewMode, musicPlaying, toggleMusic, opts.revealDelayMs]);
 
   // Events
-  const visibleEvents = useMemo(
-    () =>
-      (Array.isArray(data.events) ? data.events : [])
-        .map((e, origIndex) => (e ? { ...e, _origIndex: typeof (e as any)?._origIndex === 'number' ? (e as any)._origIndex : origIndex } : e))
-        .filter((e) => e && e.showEvent !== false && isNonEmpty(e.name || e.title)),
-    [data.events]
-  );
+  const visibleEvents = useMemo(() => {
+    const filtered = (Array.isArray(data.events) ? data.events : [])
+      .map((e, origIndex) => (e ? { ...e, _origIndex: typeof (e as any)?._origIndex === 'number' ? (e as any)._origIndex : origIndex } : e))
+      .filter((e) => e && e.showEvent !== false && isNonEmpty(e.name || e.title));
+    return isBirthday ? filtered.slice(0, BIRTHDAY_MAX_EVENTS) : filtered;
+  }, [data.events, isBirthday]);
   const hasEvents = isSectionToggleEnabled('events') && visibleEvents.length > 0;
   const weddingDate = heroCfg.wedding_date || visibleEvents[0]?.eventDate || '';
   const weddingCity = heroCfg.wedding_city || visibleEvents[0]?.venueCity || '';
@@ -443,7 +443,7 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   // Welcome
   const welcomeCfg = (custom.welcome || {}) as Record<string, any>;
   const welcomeMsgFallback = !custom.welcome && isNonEmpty(data.message) ? data.message : welcomeCfg.welcome_message;
-  const hasWelcome = isSectionToggleEnabled('welcome') && (isNonEmpty(welcomeCfg.welcome_title) || isNonEmpty(welcomeMsgFallback) || isNonEmpty(welcomeCfg.closing_note));
+  const hasWelcome = !isBirthday && isSectionToggleEnabled('welcome') && (isNonEmpty(welcomeCfg.welcome_title) || isNonEmpty(welcomeMsgFallback) || isNonEmpty(welcomeCfg.closing_note));
 
   // Family
   const familyCfg = (custom.family || {}) as Record<string, any>;
@@ -455,7 +455,7 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   const p2Parents = [familyCfg.partner2_mother_name, familyCfg.partner2_father_name].filter(isNonEmpty).join(' & ');
   const hasP1 = isNonEmpty(familyCfg.partner1_family_name) || isNonEmpty(p1Parents);
   const hasP2 = isNonEmpty(familyCfg.partner2_family_name) || isNonEmpty(p2Parents);
-  const hasFamily = isSectionToggleEnabled('family') && (hasP1 || hasP2 || isNonEmpty(familyCfg.request_line) || familyMembers.length > 0 || compliments.length > 0 || isNonEmpty(data.familyInfo));
+  const hasFamily = !isBirthday && isSectionToggleEnabled('family') && (hasP1 || hasP2 || isNonEmpty(familyCfg.request_line) || familyMembers.length > 0 || compliments.length > 0 || isNonEmpty(data.familyInfo));
 
   // Story
   const storyCfg = (custom.story || {}) as Record<string, any>;
@@ -463,7 +463,6 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   const milestones: NormalizedMilestone[] = (Array.isArray(storyCfg.milestones) ? storyCfg.milestones : [])
     .map((m: any, _origIndex: number) => (m ? { ...m, _origIndex } : m))
     .filter((m: any) => m && (isNonEmpty(m.label) || isNonEmpty(m.description)));
-  const hasStory = isSectionToggleEnabled('story') && (storyParas.length > 0 || milestones.length > 0);
 
   // Gallery
   const [activeAlbum, setActiveAlbum] = useState<string>('All');
@@ -503,7 +502,10 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
     ...p,
     _origIndex: typeof p._origIndex === 'number' ? p._origIndex : idx,
   }));
-  const hasGallery = isSectionToggleEnabled('gallery') && rawGalleryPhotos.length > 0;
+  const hasStory =
+    isSectionToggleEnabled('story') &&
+    (storyParas.length > 0 || milestones.length > 0 || (isBirthday && rawGalleryPhotos.length > 0));
+  const hasGallery = !isBirthday && isSectionToggleEnabled('gallery') && rawGalleryPhotos.length > 0;
   const filteredPhotos = useMemo(() => {
     if (activeAlbum === 'All') return rawGalleryPhotos;
     const matchAlbum = rawAlbums.find((a) => a.album_name === activeAlbum || a.id === activeAlbum);
@@ -633,21 +635,25 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
       await api.post(`/api/public/invitations/${encodeURIComponent(data.slug)}/rsvp`, {
         ...(rsvpHousehold?.id ? { guestPartyId: rsvpHousehold.id } : {}),
         guestName: resolvedGuestName || 'Honored Guest',
-        email: rsvpEmail.trim() || undefined,
-        phone: rsvpPhone.trim() || undefined,
         attending: rsvpAttending,
         isAttending: rsvpAttending,
-        attendeeCount: rsvpAttending ? rsvpGuests : 0,
-        attendingCount: rsvpAttending ? rsvpGuests : 0,
-        mealPreference: rsvpMeal || undefined,
-        accommodationNeeded: rsvpAccom === 'yes',
-        customAnswer: rsvpQuestionAns || undefined,
-        message: rsvpMessage || undefined,
-        eventAttendance: rsvpEvents.map((ev) => ({
-          eventId: ev.id,
-          isAttending: Boolean(rsvpAttending && (ev.id ? rsvpAttendance[ev.id] !== false : true)),
-          attendingCount: rsvpGuests,
-        })),
+        attendeeCount: rsvpAttending ? (isBirthday ? 1 : rsvpGuests) : 0,
+        attendingCount: rsvpAttending ? (isBirthday ? 1 : rsvpGuests) : 0,
+        ...(isBirthday
+          ? {}
+          : {
+              email: rsvpEmail.trim() || undefined,
+              phone: rsvpPhone.trim() || undefined,
+              mealPreference: rsvpMeal || undefined,
+              accommodationNeeded: rsvpAccom === 'yes',
+              customAnswer: rsvpQuestionAns || undefined,
+              message: rsvpMessage || undefined,
+              eventAttendance: rsvpEvents.map((ev) => ({
+                eventId: ev.id,
+                isAttending: Boolean(rsvpAttending && (ev.id ? rsvpAttendance[ev.id] !== false : true)),
+                attendingCount: rsvpGuests,
+              })),
+            }),
         _formToken: data.formChallengeToken || undefined,
         _hp: '',
       });
@@ -664,7 +670,7 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   const [openAccIdx, setOpenAccIdx] = useState<number>(0);
   const giCfg = (custom.guest_info || {}) as Record<string, any>;
   const infoBlocks: NormalizedInfoBlock[] = (Array.isArray(giCfg.info_blocks) ? giCfg.info_blocks : []).filter((b: any) => b && isNonEmpty(b.title) && isNonEmpty(b.body));
-  const hasGuestInfo = isSectionToggleEnabled('guest_info') && infoBlocks.length > 0;
+  const hasGuestInfo = !isBirthday && isSectionToggleEnabled('guest_info') && infoBlocks.length > 0;
 
   const contactCfg = (custom.contact || {}) as Record<string, any>;
   const contacts: NormalizedContact[] = (Array.isArray(contactCfg.contacts) ? contactCfg.contacts : []).filter((c: any) => c && isNonEmpty(c.name));
@@ -752,10 +758,10 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   const baseNavItems = [
     hasWelcome ? { key: 'welcome', id: 'section-welcome', label: t('nav.welcome') } : null,
     hasFamily ? { key: 'family', id: 'section-family', label: t('nav.family') } : null,
-    hasStory ? { key: 'story', id: 'section-story', label: t('nav.story') } : null,
-    hasEvents ? { key: 'events', id: 'section-events', label: t('nav.events') } : null,
+    hasStory ? { key: 'story', id: 'section-story', label: isBirthday && lang === 'en' ? 'Highlights' : t('nav.story') } : null,
+    hasEvents ? { key: 'events', id: 'section-events', label: isBirthday && lang === 'en' ? 'Program' : t('nav.events') } : null,
     hasGallery ? { key: 'gallery', id: 'section-gallery', label: t('nav.gallery') } : null,
-    hasVideo ? { key: 'video', id: 'section-video', label: t('nav.video') } : null,
+    hasVideo ? { key: 'video', id: 'section-video', label: isBirthday && lang === 'en' ? 'Reels' : t('nav.video') } : null,
     hasRsvp ? { key: 'rsvp', id: 'section-rsvp', label: t('nav.rsvp') } : null,
     hasGuestInfo ? { key: 'guest_info', id: 'section-guest_info', label: t('nav.guest_info') } : null,
     hasContact ? { key: 'contact', id: 'section-contact', label: t('nav.contact') } : null,

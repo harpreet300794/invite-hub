@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { resolveTemplate, registerThemeInCatalog } from '../templates/registry';
 import { adaptInvitationToTemplateData } from '../templates/adapter';
 import {
+  BIRTHDAY_MAX_EVENTS,
   getOccasionSampleData,
   getOccasionThemePresets,
   MASTER_WEDDING_CUSTOM_FIELDS,
@@ -2487,10 +2488,14 @@ export default function TemplatePreview() {
             ...(savedSample?.hero ? { hero: { ...occSample.customFields.hero, ...savedSample.hero } } : {}),
             ...(savedSample?.welcome ? { welcome: { ...occSample.customFields.welcome, ...savedSample.welcome } } : {}),
           };
-          const eventsList =
+          const rawEventsList =
             Array.isArray(savedSample?.events) && savedSample.events.length > 0
               ? savedSample.events
               : occSample.events;
+          const eventsList =
+            effectiveCategory === 'birthday'
+              ? rawEventsList.slice(0, BIRTHDAY_MAX_EVENTS)
+              : rawEventsList;
           const adapted = adaptInvitationToTemplateData({
             title: dbTheme?.name || templateDef.name,
             slug,

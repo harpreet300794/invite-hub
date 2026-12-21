@@ -12,6 +12,8 @@ import {
   normalizeArchetypeTokens,
   normalizeSectionConfig,
   FIELD_REGISTRY,
+  DEFAULT_INVITATION_QUOTAS,
+  getEffectiveQuotasForOccasion,
   UI_STRING_REVIEW_CATALOG,
   buildUiStringsReviewCsv,
   MASTER_WEDDING_CUSTOM_FIELDS,
@@ -282,7 +284,18 @@ test('@invitehub/shared all non-wedding category & theme sample datasets validat
       `${slug} default theme_color ${parsedContent.settings?.theme_color} must match category presets`
     );
     const sections = getOccasionSectionConfig(cat);
-    assert.ok(sections.length >= 14);
+    if (cat === 'birthday') {
+      assert.deepEqual(
+        sections.map((s: any) => s.key),
+        ['settings', 'hero', 'countdown', 'story', 'events', 'video', 'rsvp', 'contact', 'guestbook', 'footer'],
+        `${slug} birthday sections must match streamlined list`
+      );
+      assert.ok((dataset.events?.length || 0) <= 2, `${slug} birthday sample events must be <= 2`);
+      assert.equal(getEffectiveQuotasForOccasion(DEFAULT_INVITATION_QUOTAS, cat).maxEvents, 2);
+    } else {
+      assert.ok(sections.length >= 14);
+      assert.equal(getEffectiveQuotasForOccasion(DEFAULT_INVITATION_QUOTAS, cat).maxEvents, 8);
+    }
     const fields = applyOccasionFieldOverrides(FIELD_REGISTRY, cat);
     const dateField = fields.find((f: any) => f.key === 'hero.wedding_date');
     assert.notEqual(dateField?.label, 'Primary Wedding Date', `${cat} should customize wedding date label`);

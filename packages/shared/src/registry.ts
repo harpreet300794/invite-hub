@@ -38,6 +38,26 @@ export const DEFAULT_INVITATION_QUOTAS: InvitationQuotas = {
   maxCompliments: 12,
 };
 
+export const BIRTHDAY_MAX_EVENTS = 2;
+
+/**
+ * Derive effective invitation quotas after applying occasion-specific limits
+ * (e.g., birthday templates allow at most 2 party program events).
+ */
+export function getEffectiveQuotasForOccasion(
+  baseQuotas: InvitationQuotas,
+  occasionType?: string | null,
+): InvitationQuotas {
+  const normalized = String(occasionType || '').toLowerCase().trim();
+  if (normalized === 'birthday') {
+    return {
+      ...baseQuotas,
+      maxEvents: Math.min(baseQuotas.maxEvents, BIRTHDAY_MAX_EVENTS),
+    };
+  }
+  return baseQuotas;
+}
+
 export interface ThemePresetDefinition {
   id: string;
   label: string;

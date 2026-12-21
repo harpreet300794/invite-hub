@@ -409,13 +409,11 @@ export default function GoldenMilestoneTemplate({ data }: { data: TemplateData }
         isThumbnail={isThumbnail}
         audioLabel="Celebration Beats"
         labels={{
-          welcomeHeading: 'Personal Birthday Note',
-          familyTitle: 'Hosts & Party Crew',
-          storyTitle: 'Journey in Highlights',
-          eventsTitle: 'Party Schedule & Toasts',
+          storyTitle: 'Highlights & Photo Gallery',
+          eventsTitle: 'Party Program',
           rsvpEyebrow: 'VIP Guestlist',
           rsvpTitle: 'Confirm Your Party Spot',
-          guestbookTitle: 'Birthday Wishes Wall',
+          guestbookTitle: 'Best Wishes',
           closingQuote: 'Made with sparklers & joy • See you at the toast',
         }}
       />

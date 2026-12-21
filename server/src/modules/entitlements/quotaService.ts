@@ -1,5 +1,9 @@
 import { EntitlementStatus, InvitationStatus, OrderStatus, Prisma } from '@prisma/client';
-import { DEFAULT_INVITATION_QUOTAS, type InvitationQuotas } from '@invitehub/shared';
+import {
+  DEFAULT_INVITATION_QUOTAS,
+  getEffectiveQuotasForOccasion,
+  type InvitationQuotas,
+} from '@invitehub/shared';
 import { DomainError } from '../common/errors';
 import { DbClient, getPlatformSetting } from '../common/locks';
 
@@ -20,20 +24,25 @@ export interface PublishingPolicy {
  */
 export async function getQuotas(
   db: DbClient,
-  _invitation?: { id?: string } | null
+  invitation?: {
+    id?: string;
+    occasionType?: string | null;
+    eventType?: string | null;
+    contentType?: { slug?: string | null } | null;
+  } | null
 ): Promise<InvitationQuotas> {
   const configured = await getPlatformSetting<Partial<InvitationQuotas> | null>(
     db,
     'quotas.standard',
     null
   );
-  if (!configured || typeof configured !== 'object') {
-    return { ...DEFAULT_INVITATION_QUOTAS };
-  }
-  return {
-    ...DEFAULT_INVITATION_QUOTAS,
-    ...configured,
-  };
+  const baseQuotas: InvitationQuotas =
+    !configured || typeof configured !== 'object'
+      ? { ...DEFAULT_INVITATION_QUOTAS }
+      : { ...DEFAULT_INVITATION_QUOTAS, ...configured };
+  const occasion =
+    invitation?.contentType?.slug ?? invitation?.occasionType ?? invitation?.eventType ?? null;
+  return getEffectiveQuotasForOccasion(baseQuotas, occasion);
 }
 
 /** Resolve configurable platform brand name and branding removal policy. */
@@ -112,6 +121,7 @@ export async function verifyAndPreparePublish(
   const invitation = await tx.invitation.findFirst({
     where: { id: invitationId, deletedAt: null },
     include: {
+      contentType: { select: { slug: true } },
       events: { orderBy: { orderIndex: 'asc' } },
       _count: { select: { guestParties: true } },
     },

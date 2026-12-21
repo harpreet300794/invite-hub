@@ -63,6 +63,8 @@ export interface ThemedRsvpFormProps {
   handleRsvpSubmit: (e: FormEvent) => void | Promise<void>;
   t: (key: any) => string;
   theme: RsvpFormTheme;
+  /** Streamlined RSVP showing only guest identity and Accepting / Regretting choice (used for birthdays). */
+  minimalMode?: boolean;
 }
 
 /**
@@ -100,6 +102,7 @@ export function ThemedRsvpForm({
   handleRsvpSubmit,
   t,
   theme,
+  minimalMode = false,
 }: ThemedRsvpFormProps) {
   const mealOptions: string[] = Array.isArray(rsvpCfg.meal_options)
     ? rsvpCfg.meal_options.filter((m: unknown): m is string => typeof m === 'string' && m.trim().length > 0)
@@ -107,11 +110,11 @@ export function ThemedRsvpForm({
     ? ['Veg', 'Non-Veg', 'Jain', 'Vegan']
     : [];
 
-  const showGuestCount = rsvpCfg.ask_guest_count !== false;
-  const showMealPref = rsvpCfg.ask_meal_preference !== false && mealOptions.length > 0;
-  const showAccom = Boolean(rsvpCfg.ask_accommodation);
-  const showCustomQuestion = isNonEmpty(rsvpCfg.custom_question);
-  const showMessage = rsvpCfg.ask_message_to_couple !== false;
+  const showGuestCount = !minimalMode && rsvpCfg.ask_guest_count !== false;
+  const showMealPref = !minimalMode && rsvpCfg.ask_meal_preference !== false && mealOptions.length > 0;
+  const showAccom = !minimalMode && Boolean(rsvpCfg.ask_accommodation);
+  const showCustomQuestion = !minimalMode && isNonEmpty(rsvpCfg.custom_question);
+  const showMessage = !minimalMode && rsvpCfg.ask_message_to_couple !== false;
 
   const prefItemsCount = [showGuestCount, showMealPref, showAccom].filter(Boolean).length;
   const prefGridClass =
@@ -186,24 +189,26 @@ export function ThemedRsvpForm({
               className={theme.inputClass}
             />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input
-              type="tel"
-              value={rsvpPhone}
-              onChange={(e) => setRsvpPhone(e.target.value)}
-              placeholder={t('rsvp.phonePlaceholder')}
-              aria-label={t('rsvp.phonePlaceholder')}
-              className={theme.inputClass}
-            />
-            <input
-              type="email"
-              value={rsvpEmail}
-              onChange={(e) => setRsvpEmail(e.target.value)}
-              placeholder={t('rsvp.emailPlaceholder')}
-              aria-label={t('rsvp.emailPlaceholder')}
-              className={theme.inputClass}
-            />
-          </div>
+          {!minimalMode && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                type="tel"
+                value={rsvpPhone}
+                onChange={(e) => setRsvpPhone(e.target.value)}
+                placeholder={t('rsvp.phonePlaceholder')}
+                aria-label={t('rsvp.phonePlaceholder')}
+                className={theme.inputClass}
+              />
+              <input
+                type="email"
+                value={rsvpEmail}
+                onChange={(e) => setRsvpEmail(e.target.value)}
+                placeholder={t('rsvp.emailPlaceholder')}
+                aria-label={t('rsvp.emailPlaceholder')}
+                className={theme.inputClass}
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -232,7 +237,7 @@ export function ThemedRsvpForm({
       </div>
 
       {/* Event attendance selector (dynamically shown when attending & events exist) */}
-      {rsvpAttending && rsvpEvents.length > 0 && (
+      {!minimalMode && rsvpAttending && rsvpEvents.length > 0 && (
         <div className="space-y-2">
           <div className={theme.labelClass}>{t('rsvp.selectEvents')}</div>
           {eventMode === 'checkbox' ? (

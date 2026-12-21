@@ -12,6 +12,7 @@ import {
   VISIBILITY_TO_TEMPLATE_MAP,
   VisibilityMode,
   applyOccasionFieldOverrides,
+  getEffectiveQuotasForOccasion,
   getOccasionSampleData,
   getOccasionSectionConfig,
   getOccasionThemePresets,
@@ -239,6 +240,11 @@ export default function InvitationEditorV2() {
   const occasionSample = useMemo(
     () => getOccasionSampleData(occasionType, themeSlug),
     [occasionType, themeSlug]
+  );
+  const isBirthday = occasionType === 'birthday';
+  const effectiveQuotas = useMemo(
+    () => getEffectiveQuotasForOccasion(quotas, occasionType),
+    [quotas, occasionType]
   );
 
   useEffect(() => {
@@ -542,7 +548,8 @@ export default function InvitationEditorV2() {
 
   // Select section in Visual Studio (opens drawer, reveals inner content, optionally scrolls preview)
   const handleSelectSection = (sectionKey: string, shouldScroll = true) => {
-    const validKey = INVITATION_SECTION_CONFIG.some((s) => s.key === sectionKey) ? sectionKey : 'hero';
+    const mappedKey = isBirthday && sectionKey === 'gallery' ? 'story' : sectionKey;
+    const validKey = occasionSections.some((s) => s.key === mappedKey) ? mappedKey : 'hero';
     setActiveSection(validKey);
     setDrawerOpen(true);
     setMobileTab('form');
@@ -662,12 +669,21 @@ export default function InvitationEditorV2() {
   // Mirror section visibility flags across both dbSectionKey (e.g. COUNTDOWN) and camel/snake key (e.g. countdown)
   // so every template obeys section toggles immediately in Live Preview.
   const mirroredVisibleSections = INVITATION_SECTION_CONFIG.reduce<Record<string, boolean>>((acc, sec) => {
-    const dbKey = sec.dbSectionKey;
+    if (isBirthday && (sec.key === 'welcome' || sec.key === 'family' || sec.key === 'guest_info')) {
+      acc[sec.key] = false;
+      if (sec.dbSectionKey) acc[sec.dbSectionKey] = false;
+      return acc;
+    }
+    const effectiveSec =
+      isBirthday && sec.key === 'gallery'
+        ? INVITATION_SECTION_CONFIG.find((item) => item.key === 'story') || sec
+        : sec;
+    const dbKey = effectiveSec.dbSectionKey;
     const isVisible =
-      (dbKey && visibleSections[dbKey] !== undefined ? visibleSections[dbKey] : visibleSections[sec.key]) ??
-      sec.defaultEnabled;
+      (dbKey && visibleSections[dbKey] !== undefined ? visibleSections[dbKey] : visibleSections[effectiveSec.key]) ??
+      effectiveSec.defaultEnabled;
     acc[sec.key] = isVisible;
-    if (dbKey) acc[dbKey] = isVisible;
+    if (sec.dbSectionKey) acc[sec.dbSectionKey] = isVisible;
     return acc;
   }, { ...visibleSections });
 
@@ -916,7 +932,7 @@ export default function InvitationEditorV2() {
               }
             }}
             invitationId={id || ''}
-            quotas={quotas}
+            quotas={effectiveQuotas}
             fieldSpecs={repeaterSpecs}
             disabled={isDisabled}
             imagePositions={customFieldsJson.image_positions || {}}
@@ -1361,27 +1377,60 @@ export default function InvitationEditorV2() {
                 !isSectionVisible && !activeConfig.locked ? 'opacity-50' : ''
               }`}
             >
-              {fieldsBySection[activeSection]?.map((field) => {
-                const isMealList = field.key === 'rsvp.meal_options';
-                const mealPrefDisabled =
-                  isMealList && customFieldsJson.rsvp?.ask_meal_preference === false;
-                return (
-                  <div
-                    key={field.key}
-                    className={mealPrefDisabled ? 'opacity-60 transition-opacity' : undefined}
-                  >
-                    {renderField(field, !isSectionVisible && !activeConfig.locked)}
-                    {mealPrefDisabled && (
-                      <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5">
-                        Enable &ldquo;Ask Meal Preference&rdquo; above to display these meal choices in your RSVP form.
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
+              {activeSection === 'events' && events.length > effectiveQuotas.maxEvents && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
+                  Birthday invitations support up to {effectiveQuotas.maxEvents} party program events. Remove extra events before saving.
+                </div>
+              )}
+
+              {(() => {
+                const BIRTHDAY_MINIMAL_HIDDEN_RSVP_KEYS = new Set([
+                  'rsvp.ask_guest_count',
+                  'rsvp.ask_meal_preference',
+                  'rsvp.meal_options',
+                  'rsvp.ask_accommodation',
+                  'rsvp.ask_message_to_couple',
+                  'rsvp.custom_question',
+                ]);
+                const drawerFields =
+                  isBirthday && activeSection === 'story'
+                    ? [...(fieldsBySection.story || []), ...(fieldsBySection.gallery || [])]
+                    : isBirthday && activeSection === 'rsvp'
+                    ? (fieldsBySection.rsvp || []).filter(
+                        (f) => !BIRTHDAY_MINIMAL_HIDDEN_RSVP_KEYS.has(f.key)
+                      )
+                    : fieldsBySection[activeSection] || [];
+
+                return drawerFields.map((field) => {
+                  const isMealList = field.key === 'rsvp.meal_options';
+                  const mealPrefDisabled =
+                    isMealList && customFieldsJson.rsvp?.ask_meal_preference === false;
+                  return (
+                    <div
+                      key={field.key}
+                      className={mealPrefDisabled ? 'opacity-60 transition-opacity' : undefined}
+                    >
+                      {renderField(field, !isSectionVisible && !activeConfig.locked)}
+                      {mealPrefDisabled && (
+                        <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5">
+                          Enable &ldquo;Ask Meal Preference&rdquo; above to display these meal choices in your RSVP form.
+                        </p>
+                      )}
+                    </div>
+                  );
+                });
+              })()}
             </div>
 
-            {activeSection === 'rsvp' && (
+            {activeSection === 'rsvp' && isBirthday && (
+              <div className="mt-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50 text-xs text-gray-600">
+                Birthday RSVP uses minimal mode: guests enter their name and select{' '}
+                <span className="font-semibold text-gray-800">Joyfully Accepting</span> or{' '}
+                <span className="font-semibold text-gray-800">Regretfully Declining</span>.
+              </div>
+            )}
+
+            {activeSection === 'rsvp' && !isBirthday && (
               <div className="mt-4 p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
@@ -1508,18 +1557,9 @@ export default function InvitationEditorV2() {
                 </div>
 
                 {(() => {
-                  const defaultOrder = [
-                    'welcome',
-                    'family',
-                    'story',
-                    'events',
-                    'gallery',
-                    'video',
-                    'rsvp',
-                    'guest_info',
-                    'contact',
-                    'guestbook',
-                  ];
+                  const defaultOrder: string[] = occasionSections
+                    .filter((sec) => !['settings', 'hero', 'countdown', 'footer'].includes(sec.key))
+                    .map((sec) => sec.key);
                   const savedOrder: string[] = Array.isArray(customFieldsJson.settings?.section_order)
                     ? customFieldsJson.settings.section_order
                     : [];

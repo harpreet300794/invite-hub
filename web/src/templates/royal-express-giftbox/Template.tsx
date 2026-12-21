@@ -110,33 +110,6 @@ const ROYAL_EXPRESS_PRESETS: Record<string, Record<string, string>> = {
   },
 };
 
-const DRESS_SWATCHES = [
-  {
-    name: 'Peacock Teal',
-    hex: '#0E4D5C',
-    tagline: 'Royal Classic',
-    desc: 'Embroidered Nehru jackets, silk kurtas, or flowing Indo-western outfits beneath the warm marigold lights.',
-  },
-  {
-    name: 'Marigold Gold',
-    hex: '#E89624',
-    tagline: 'Festive Glow',
-    desc: 'Sunny mustard or marigold accents, bandhani dupattas, and cheerful kids’ festive wear.',
-  },
-  {
-    name: 'Pearl Ivory',
-    hex: '#F3E9D7',
-    tagline: 'Timeless Grace',
-    desc: 'Soft ivory chikankari, pastel linen shirts, or cream silk kurtas paired with antique gold details.',
-  },
-  {
-    name: 'Rose Terracotta',
-    hex: '#C95D63',
-    tagline: 'Warm Heritage',
-    desc: 'Dusty rose and warm terracotta tones that glow alongside marigold garlands and brass diyas.',
-  },
-] as const;
-
 const BALLOON_NOTES = [
   { label: 'ROYAL EXPRESS', text: 'Board the mini peacock-teal toy train circling the courtyard garden!' },
   { label: 'MARIGOLD BOOTH', text: 'Golden-hour family portrait corner beneath carved sandstone arches & garlands.' },
@@ -184,7 +157,6 @@ export default function RoyalExpressGiftboxTemplate({ data }: { data: TemplateDa
     }
   }, [data.music?.autoplay, s]);
 
-  const [selectedSwatch, setSelectedSwatch] = useState(0);
   const [lanternCount, setLanternCount] = useState(18);
   const [lanterns, setLanterns] = useState<LanternItem[]>([]);
 
@@ -463,61 +435,7 @@ export default function RoyalExpressGiftboxTemplate({ data }: { data: TemplateDa
         </motion.section>
       )}
 
-      {/* SECTION: ROYAL CARNIVAL DRESS PALETTE */}
-      {!isThumbnail && (
-        <section className="relative z-10 py-8 px-4 sm:px-8 max-w-4xl mx-auto">
-          <div className="rounded-3xl bg-[var(--occ-card)] border border-[var(--occ-border)] p-6 sm:p-8 shadow-md">
-            <div className="text-center max-w-xl mx-auto mb-5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#B45309]">
-                Festive Attire Guide
-              </span>
-              <h2 className="ih-stage-display text-2xl sm:text-4xl font-bold text-[var(--occ-ink)] mt-1">
-                Royal Carnival Palette
-              </h2>
-              <p className="text-xs sm:text-sm text-[var(--occ-muted)] mt-1">
-                Tap any color swatch below for festive outfit inspiration
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mb-4">
-              {DRESS_SWATCHES.map((swatch, idx) => (
-                <button
-                  key={swatch.name}
-                  type="button"
-                  onClick={() => setSelectedSwatch(idx)}
-                  className={`rounded-2xl p-3 border-2 transition-all text-center cursor-pointer ${
-                    selectedSwatch === idx
-                      ? 'border-[#0E4D5C] bg-[var(--occ-surface)] shadow-sm'
-                      : 'border-[var(--occ-border)] bg-[var(--occ-card)] hover:border-[#C8A15A]'
-                  }`}
-                >
-                  <div
-                    className="w-11 h-11 rounded-full mx-auto mb-2 shadow-inner border border-black/10"
-                    style={{ backgroundColor: swatch.hex }}
-                  />
-                  <span className="text-xs font-bold text-[var(--occ-ink)] block">
-                    {swatch.name}
-                  </span>
-                  <span className="text-[11px] text-[var(--occ-muted)] block">
-                    {swatch.tagline}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <div className="max-w-2xl mx-auto rounded-2xl bg-[var(--occ-surface)] border border-[var(--occ-border)] p-4 text-center">
-              <p className="text-sm font-bold text-[var(--occ-ink)]">
-                {DRESS_SWATCHES[selectedSwatch].name} — {DRESS_SWATCHES[selectedSwatch].tagline}
-              </p>
-              <p className="text-xs sm:text-sm text-[var(--occ-muted)] mt-1">
-                {DRESS_SWATCHES[selectedSwatch].desc}
-              </p>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Full 14-Section InviteHub Engine + Interactive Birthday Cake & Balloons */}
+      {/* Full InviteHub Streamlined Engine + Interactive Birthday Cake & Balloons */}
       <OccasionBodySections
         s={s}
         crestKind="cake_candle"
