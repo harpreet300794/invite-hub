@@ -94,7 +94,7 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
 
   return (
     <header className="sticky top-0 z-50 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#D4AF37]/30 shadow-[0_2px_18px_rgba(15,45,86,0.04)] transition-all">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 sm:min-h-[74px] py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 sm:gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 sm:min-h-[74px] py-2 relative flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 sm:gap-4">
         <BrandLogo to="/" variant="horizontal" theme="light" className="min-w-0 shrink" />
 
         {/* Desktop Nav */}
@@ -124,7 +124,7 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
         {searchOpen && (
           <div
             ref={searchBoxRef}
-            className="order-last w-full pt-1 pb-1 lg:pt-0 lg:pb-0 lg:order-none lg:w-64 xl:w-72 relative"
+            className="relative order-last w-full pt-1 pb-1 lg:pt-0 lg:pb-0 lg:order-none lg:absolute lg:right-8 lg:top-1/2 lg:-translate-y-1/2 lg:w-[280px] xl:w-[340px] lg:z-20"
           >
             <div className="relative flex items-center">
               <Search className="w-4 h-4 text-[#B58E24] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -213,7 +213,11 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
         )}
 
         {/* Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div
+          className={`flex items-center gap-1.5 sm:gap-3 shrink-0 transition-opacity duration-150 ${
+            searchOpen ? 'lg:invisible lg:pointer-events-none' : ''
+          }`}
+        >
           <button
             type="button"
             onMouseEnter={prefetchTemplateGalleryExperience}
@@ -226,7 +230,7 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
             aria-label="Search Templates"
             aria-expanded={searchOpen}
             className={`p-1.5 sm:p-2 rounded-full bg-[#FAF9F6] border border-[#D4AF37]/40 text-[#0F2D56] hover:bg-[#F7CBD3]/25 transition-colors shadow-2xs cursor-pointer ${
-              searchOpen ? 'lg:hidden ring-2 ring-[#D4AF37]/45' : ''
+              searchOpen ? 'ring-2 ring-[#D4AF37]/45' : ''
             }`}
           >
             <Search className="w-4 h-4 text-[#B58E24]" />
