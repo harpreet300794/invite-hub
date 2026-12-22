@@ -25,6 +25,8 @@ import {
   getOccasionThemePresets,
   getOccasionSectionConfig,
   applyOccasionFieldOverrides,
+  findMatchingOccasionCategories,
+  matchesOccasionTemplateSearch,
   buildWhatsAppChatUrl,
   DEFAULT_SUPPORT_WHATSAPP_NUMBER,
   normalizeWhatsAppDigits,
@@ -432,4 +434,42 @@ test('@invitehub/shared randomized default background MP3 picker & resolver', ()
   assert.ok(wedSample.customFields.settings?.music_url?.startsWith('/audio/atlasaudio-wedding-'));
   const engSample = getOccasionSampleData('engagement', 'velvet-ring-exchange');
   assert.ok(engSample.customFields.settings?.music_url?.startsWith('/audio/atlasaudio-wedding-'));
+});
+
+test('@invitehub/shared category search helpers match display labels, compacted forms, and aliases', () => {
+  const babyTemplate = {
+    name: 'Celestial Lullaby',
+    slug: 'celestial-lullaby',
+    description: 'Moonlit starlight lullaby',
+    category: 'baby_shower',
+  };
+  const bdayTemplate = {
+    name: 'Golden Milestone',
+    slug: 'golden-milestone',
+    description: 'Warm gold celebration',
+    category: 'birthday',
+  };
+  const houseTemplate = {
+    name: 'Hearth & Heritage',
+    slug: 'hearth-heritage',
+    description: 'Warm courtyard celebration',
+    category: 'housewarming',
+  };
+
+  assert.equal(matchesOccasionTemplateSearch(babyTemplate, 'baby shower'), true);
+  assert.equal(matchesOccasionTemplateSearch(babyTemplate, 'babyshower'), true);
+  assert.equal(matchesOccasionTemplateSearch(babyTemplate, 'baby-shower'), true);
+  assert.equal(matchesOccasionTemplateSearch(babyTemplate, 'godh bharai'), true);
+  assert.equal(matchesOccasionTemplateSearch(babyTemplate, 'birthday'), false);
+
+  assert.equal(matchesOccasionTemplateSearch(bdayTemplate, 'birthdays'), true);
+  assert.equal(matchesOccasionTemplateSearch(bdayTemplate, 'bday'), true);
+  assert.equal(matchesOccasionTemplateSearch(houseTemplate, 'griha pravesh'), true);
+
+  const cats = findMatchingOccasionCategories('babyshower');
+  assert.equal(cats[0]?.id, 'baby_shower');
+  assert.equal(cats[0]?.label, 'Baby Shower');
+
+  const multiCats = findMatchingOccasionCategories('family');
+  assert.equal(multiCats[0]?.id, 'family_celebration');
 });

@@ -1117,11 +1117,14 @@ router.get(
       }
 
       if (search) {
+        const normalizedSlugSearch = search.toLowerCase().replace(/[\s-]+/g, '_');
         where.OR = [
           { title: { contains: search, mode: 'insensitive' } },
           { slug: { contains: search, mode: 'insensitive' } },
           { owner: { email: { contains: search, mode: 'insensitive' } } },
           { owner: { name: { contains: search, mode: 'insensitive' } } },
+          { contentType: { name: { contains: search, mode: 'insensitive' } } },
+          { contentType: { slug: { contains: normalizedSlugSearch, mode: 'insensitive' } } },
         ];
       }
 
@@ -1363,10 +1366,13 @@ router.get('/themes', requirePermission('catalog.read'), async (req: Request, re
       where.primaryContentType = { slug: category };
     }
     if (search) {
+      const normalizedSlugSearch = search.toLowerCase().replace(/[\s-]+/g, '_');
       where.OR = [
         { name: { contains: search, mode: 'insensitive' } },
         { slug: { contains: search, mode: 'insensitive' } },
         { description: { contains: search, mode: 'insensitive' } },
+        { primaryContentType: { name: { contains: search, mode: 'insensitive' } } },
+        { primaryContentType: { slug: { contains: normalizedSlugSearch, mode: 'insensitive' } } },
       ];
     }
 

@@ -78,7 +78,7 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
         {/* Actions */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <Link
-            to="/templates"
+            to="/templates?focus=search"
             onMouseEnter={prefetchTemplateGalleryExperience}
             onPointerDown={prefetchTemplateGalleryExperience}
             onFocus={prefetchTemplateGalleryExperience}

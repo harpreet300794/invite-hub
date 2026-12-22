@@ -912,7 +912,7 @@ export default function AdminDashboard() {
                           <Search className="w-4 h-4 text-[#B58E24] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                           <input
                             type="text"
-                            placeholder="Search title, slug, or host..."
+                            placeholder="Search title, slug, category, or host..."
                             value={invitationSearch}
                             onChange={(e) => setInvitationSearch(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && void fetchInvitations()}
@@ -1090,7 +1090,7 @@ export default function AdminDashboard() {
                           <Search className="w-4 h-4 text-[#B58E24] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                           <input
                             type="text"
-                            placeholder="Search themes by name or slug..."
+                            placeholder="Search themes by name, slug, or category..."
                             value={themeSearch}
                             onChange={(e) => setThemeSearch(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && void fetchThemes()}

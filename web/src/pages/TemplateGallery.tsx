@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import {
   buildWhatsAppChatUrl,
   DEFAULT_SUPPORT_WHATSAPP_NUMBER,
+  findMatchingOccasionCategories,
   isPartnerRole,
+  matchesOccasionTemplateSearch,
 } from '@invitehub/shared';
 import TemplateThumbnail from '../components/TemplateThumbnail';
 import FloatingWhatsAppButton, { WhatsAppIcon } from '../components/FloatingWhatsAppButton';
@@ -1027,6 +1029,9 @@ export default function TemplateGallery() {
   );
   const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
   const [tappedScrollId, setTappedScrollId] = useState<string | null>(null);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const isLoading = !dbLoaded && !apiFailed;
 
   useEffect(() => {
@@ -1084,8 +1089,23 @@ export default function TemplateGallery() {
     if (q !== null) {
       setSearchQuery(q);
     }
+    if (searchParams.get('focus') === 'search') {
+      requestAnimationFrame(() => {
+        searchInputRef.current?.focus();
+      });
+    }
     captureReferralPromoFromSearch(searchParams.toString());
   }, [searchParams]);
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
 
   // Authoritatively show DB-published themes once loaded so unpublished/hidden templates never appear or flash;
   // enrich with local metadata if present, and only use static fallback if the API fails.
@@ -1129,14 +1149,28 @@ export default function TemplateGallery() {
       ? allTemplates
       : allTemplates.filter((t) => t.category === selectedCategory);
 
-  const filteredTemplates = normalizedQuery
-    ? categoryFiltered.filter(
-        (t) =>
-          t.name.toLowerCase().includes(normalizedQuery) ||
-          t.description.toLowerCase().includes(normalizedQuery) ||
-          t.category.replace(/_/g, ' ').toLowerCase().includes(normalizedQuery)
-      )
+  const scopedMatches = normalizedQuery
+    ? categoryFiltered.filter((t) => matchesOccasionTemplateSearch(t, normalizedQuery))
     : categoryFiltered;
+
+  const allCategoryMatches =
+    normalizedQuery && selectedCategory !== 'all' && scopedMatches.length === 0
+      ? allTemplates.filter((t) => matchesOccasionTemplateSearch(t, normalizedQuery))
+      : scopedMatches;
+
+  const isShowingCrossCategoryFallback =
+    Boolean(normalizedQuery) &&
+    selectedCategory !== 'all' &&
+    scopedMatches.length === 0 &&
+    allCategoryMatches.length > 0;
+
+  const filteredTemplates = isShowingCrossCategoryFallback ? allCategoryMatches : scopedMatches;
+
+  const matchingCategorySuggestions = normalizedQuery
+    ? findMatchingOccasionCategories(normalizedQuery)
+        .filter((cat) => allTemplates.some((t) => t.category === cat.id))
+        .slice(0, 5)
+    : [];
 
   const handleCategoryChange = (category: string) => {
     setHoveredCardId(null);
@@ -1148,6 +1182,23 @@ export default function TemplateGallery() {
     }
     if (normalizedQuery) {
       nextParams.set('search', searchQuery.trim());
+    }
+    const activePromo = searchParams.get('promo') || getSavedReferralPromo();
+    if (activePromo) {
+      nextParams.set('promo', activePromo);
+    }
+    setSearchParams(nextParams);
+  };
+
+  const handlePickSuggestedCategory = (categoryId: string) => {
+    setSearchFocused(false);
+    setSearchQuery('');
+    setHoveredCardId(null);
+    setTappedScrollId(null);
+    setSelectedCategory(categoryId);
+    const nextParams = new URLSearchParams();
+    if (categoryId !== 'all') {
+      nextParams.set('category', categoryId);
     }
     const activePromo = searchParams.get('promo') || getSavedReferralPromo();
     if (activePromo) {
@@ -1267,26 +1318,81 @@ export default function TemplateGallery() {
             })}
           </div>
 
-          {/* Theme Search Field */}
-          <div className="relative w-full sm:w-64 shrink-0">
+          {/* Theme & Category Search Field */}
+          <div ref={searchBoxRef} className="relative w-full sm:w-72 shrink-0">
             <Search className="w-4 h-4 text-[#B58E24] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
+              ref={searchInputRef}
               type="search"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search themes or styles..."
-              aria-label="Search themes"
+              onFocus={() => setSearchFocused(true)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchFocused(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  setSearchFocused(false);
+                } else if (e.key === 'Enter' && matchingCategorySuggestions.length === 1) {
+                  e.preventDefault();
+                  handlePickSuggestedCategory(matchingCategorySuggestions[0].id);
+                }
+              }}
+              placeholder="Search category, theme, or style..."
+              aria-label="Search themes or invitation categories"
               className="w-full pl-9 pr-8 py-2 rounded-full bg-[#FFFDF9] border border-[#D4AF37]/45 text-xs sm:text-sm text-[#0F2D56] placeholder-[#4A5B78]/65 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] transition"
             />
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
+                onClick={() => {
+                  setSearchQuery('');
+                  searchInputRef.current?.focus();
+                }}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#4A5B78] hover:text-[#0F2D56] p-0.5"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#4A5B78] hover:text-[#0F2D56] p-0.5 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
+            )}
+
+            {searchFocused && matchingCategorySuggestions.length > 0 && (
+              <div
+                role="listbox"
+                aria-label="Matching invitation categories"
+                className="absolute left-0 right-0 mt-2 bg-[#FFFDF9] border border-[#D4AF37]/45 rounded-2xl shadow-xl overflow-hidden z-50 py-1.5"
+              >
+                <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#B58E24]">
+                  Matching Categories
+                </div>
+                {matchingCategorySuggestions.map((cat) => {
+                  const catCount = getTemplateCount(cat.id);
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      role="option"
+                      aria-selected={selectedCategory === cat.id}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handlePickSuggestedCategory(cat.id);
+                      }}
+                      className="w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left text-xs sm:text-sm text-[#0F2D56] hover:bg-[#F3E5AB]/30 transition cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2 font-semibold">
+                        <CategoryLineIcon
+                          category={cat.id === 'other' ? 'corporate' : cat.id}
+                          className="w-4 h-4 text-[#D4AF37]"
+                        />
+                        <span>{cat.label}</span>
+                      </span>
+                      <span className="text-[11px] text-[#4A5B78] font-medium">
+                        {catCount} {catCount === 1 ? 'theme' : 'themes'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>
@@ -1294,6 +1400,35 @@ export default function TemplateGallery() {
 
       {/* Templates Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 pb-24">
+        {isShowingCrossCategoryFallback && (
+          <div className="mb-6 rounded-2xl bg-[#FFFDF9] border border-[#D4AF37]/45 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#0F2D56]">
+            <span>
+              No results in{' '}
+              <strong className="capitalize">{selectedCategory.replace(/_/g, ' ')}</strong> — showing{' '}
+              <strong>{filteredTemplates.length}</strong> matching{' '}
+              {filteredTemplates.length === 1 ? 'theme' : 'themes'} across all categories for &ldquo;
+              {searchQuery.trim()}&rdquo;.
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {matchingCategorySuggestions.length === 1 && (
+                <button
+                  type="button"
+                  onClick={() => handlePickSuggestedCategory(matchingCategorySuggestions[0].id)}
+                  className="px-3 py-1 rounded-full bg-[#0F2D56] text-[#F3E5AB] text-xs font-semibold hover:brightness-110 transition cursor-pointer"
+                >
+                  Open {matchingCategorySuggestions[0].label}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => handleCategoryChange('all')}
+                className="px-3 py-1 rounded-full border border-[#D4AF37]/50 text-[#0F2D56] text-xs font-semibold hover:bg-[#F3E5AB]/25 transition cursor-pointer"
+              >
+                All Categories
+              </button>
+            </div>
+          </div>
+        )}
         {isLoading ? (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-7" aria-busy="true" aria-label="Loading enabled templates">
             {Array.from({ length: 4 }).map((_, idx) => (

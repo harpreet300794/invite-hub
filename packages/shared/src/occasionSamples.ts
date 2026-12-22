@@ -4815,3 +4815,172 @@ export function applyOccasionFieldOverrides(
     return patch ? { ...f, ...patch } : f;
   });
 }
+
+export interface OccasionCategorySearchMeta {
+  id: OccasionCategoryKey;
+  label: string;
+  aliases: readonly string[];
+}
+
+export const OCCASION_CATEGORY_SEARCH_META: readonly OccasionCategorySearchMeta[] = [
+  {
+    id: 'wedding',
+    label: 'Wedding',
+    aliases: ['wedding', 'weddings', 'shaadi', 'vivaah', 'marriage', 'matrimony', 'bridal', 'baraat', 'nikah'],
+  },
+  {
+    id: 'engagement',
+    label: 'Engagement',
+    aliases: ['engagement', 'engagements', 'ring ceremony', 'sagai', 'roka', 'proposal', 'betrothal'],
+  },
+  {
+    id: 'birthday',
+    label: 'Birthday',
+    aliases: ['birthday', 'birthdays', 'bday', 'b-day', 'milestone birthday', 'cake party'],
+  },
+  {
+    id: 'anniversary',
+    label: 'Anniversary',
+    aliases: ['anniversary', 'anniversaries', 'jubilee', 'silver jubilee', 'golden jubilee', 'ruby jubilee', 'vow renewal'],
+  },
+  {
+    id: 'baby_shower',
+    label: 'Baby Shower',
+    aliases: ['baby shower', 'baby showers', 'babyshower', 'godh bharai', 'cradle', 'newborn', 'stork', 'maternity'],
+  },
+  {
+    id: 'housewarming',
+    label: 'Housewarming',
+    aliases: ['housewarming', 'house warming', 'housewarmings', 'griha pravesh', 'new home', 'open house', 'home blessing'],
+  },
+  {
+    id: 'party',
+    label: 'Party',
+    aliases: ['party', 'parties', 'cocktail', 'soiree', 'soirée', 'bash', 'club', 'rooftop', 'disco', 'luau'],
+  },
+  {
+    id: 'religious',
+    label: 'Religious',
+    aliases: ['religious', 'puja', 'pooja', 'satsang', 'communion', 'spiritual', 'sacred', 'mandir', 'darbar', 'eid'],
+  },
+  {
+    id: 'family_celebration',
+    label: 'Family Celebration',
+    aliases: ['family celebration', 'family celebrations', 'family', 'reunion', 'family reunion', 'diwali', 'get together'],
+  },
+  {
+    id: 'other',
+    label: 'Other',
+    aliases: ['other', 'others', 'corporate', 'gala', 'convocation', 'commencement', 'bon voyage', 'fundraiser'],
+  },
+] as const;
+
+const CATEGORY_META_BY_ID = new Map<OccasionCategoryKey, OccasionCategorySearchMeta>(
+  OCCASION_CATEGORY_SEARCH_META.map((item) => [item.id, item])
+);
+
+function normalizeSearchPhrase(raw: string): string {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function compactSearchPhrase(raw: string): string {
+  return normalizeSearchPhrase(raw).replace(/[^a-z0-9]/g, '');
+}
+
+/** Return normalized search keywords (display label, slug words, compact form, and aliases) for a category. */
+export function getCategorySearchKeywords(category?: string | null): string[] {
+  const key = normalizeOccasionKey(category);
+  const meta = CATEGORY_META_BY_ID.get(key);
+  const rawSpaced = normalizeSearchPhrase(category || '');
+  const terms = new Set<string>();
+  if (rawSpaced) {
+    terms.add(rawSpaced);
+    terms.add(compactSearchPhrase(rawSpaced));
+  }
+  if (meta) {
+    terms.add(normalizeSearchPhrase(meta.label));
+    terms.add(compactSearchPhrase(meta.label));
+    terms.add(normalizeSearchPhrase(meta.id));
+    terms.add(compactSearchPhrase(meta.id));
+    for (const alias of meta.aliases) {
+      terms.add(normalizeSearchPhrase(alias));
+      terms.add(compactSearchPhrase(alias));
+    }
+  }
+  return Array.from(terms).filter(Boolean);
+}
+
+/**
+ * Match a template against a search query by theme name, slug, description,
+ * category display label, raw category slug, or occasion keywords.
+ */
+export function matchesOccasionTemplateSearch(
+  template: { name?: string; slug?: string; description?: string; category?: string },
+  rawQuery: string
+): boolean {
+  const normalized = normalizeSearchPhrase(rawQuery);
+  if (!normalized) return true;
+
+  const keywords = getCategorySearchKeywords(template.category);
+  const haystackParts = [
+    template.name || '',
+    template.slug || '',
+    template.description || '',
+    ...keywords,
+  ].map(normalizeSearchPhrase);
+  const fullHaystack = haystackParts.join(' ');
+  const compactHaystack = compactSearchPhrase(fullHaystack);
+  const compactQuery = compactSearchPhrase(normalized);
+
+  if (compactQuery && compactHaystack.includes(compactQuery)) {
+    return true;
+  }
+
+  const tokens = normalized.split(' ').filter(Boolean);
+  return tokens.length > 0 && tokens.every((tok) => fullHaystack.includes(tok));
+}
+
+/** Return matching occasion categories ordered by direct label/alias relevance for typeahead suggestions. */
+export function findMatchingOccasionCategories(
+  rawQuery: string
+): Array<{ id: OccasionCategoryKey; label: string; score: number }> {
+  const normalized = normalizeSearchPhrase(rawQuery);
+  if (!normalized) return [];
+  const compactQuery = compactSearchPhrase(normalized);
+  const tokens = normalized.split(' ').filter(Boolean);
+
+  const matches: Array<{ id: OccasionCategoryKey; label: string; score: number }> = [];
+  for (const meta of OCCASION_CATEGORY_SEARCH_META) {
+    const labelNorm = normalizeSearchPhrase(meta.label);
+    const labelCompact = compactSearchPhrase(meta.label);
+    const aliasTexts = meta.aliases.map(normalizeSearchPhrase);
+    const aliasCompacts = meta.aliases.map(compactSearchPhrase);
+
+    let score = 0;
+    if (labelNorm === normalized || labelCompact === compactQuery) {
+      score = 100;
+    } else if (labelNorm.startsWith(normalized) || (compactQuery && labelCompact.startsWith(compactQuery))) {
+      score = 85;
+    } else if (aliasTexts.some((a) => a === normalized) || (compactQuery && aliasCompacts.some((a) => a === compactQuery))) {
+      score = 75;
+    } else if (labelNorm.includes(normalized) || (compactQuery && labelCompact.includes(compactQuery))) {
+      score = 65;
+    } else if (
+      aliasTexts.some((a) => a.includes(normalized)) ||
+      (compactQuery && aliasCompacts.some((a) => a.includes(compactQuery))) ||
+      tokens.every((tok) => labelNorm.includes(tok) || aliasTexts.some((a) => a.includes(tok)))
+    ) {
+      score = 45;
+    }
+
+    if (score > 0) {
+      matches.push({ id: meta.id, label: meta.label, score });
+    }
+  }
+
+  return matches.sort((a, b) => b.score - a.score);
+}
