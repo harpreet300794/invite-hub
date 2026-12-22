@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { resolveTemplate, registerThemeInCatalog } from '../templates/registry';
 import { adaptInvitationToTemplateData } from '../templates/adapter';
 import {
+  ANNIVERSARY_MAX_EVENTS,
   BIRTHDAY_MAX_EVENTS,
   getOccasionSampleData,
   getOccasionThemePresets,
@@ -2495,6 +2496,8 @@ export default function TemplatePreview() {
           const eventsList =
             effectiveCategory === 'birthday'
               ? rawEventsList.slice(0, BIRTHDAY_MAX_EVENTS)
+              : effectiveCategory === 'anniversary'
+              ? rawEventsList.slice(0, ANNIVERSARY_MAX_EVENTS)
               : rawEventsList;
           const adapted = adaptInvitationToTemplateData({
             title: dbTheme?.name || templateDef.name,

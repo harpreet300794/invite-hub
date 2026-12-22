@@ -244,6 +244,9 @@ export default function InvitationEditorV2() {
     [occasionType, themeSlug]
   );
   const isBirthday = occasionType === 'birthday';
+  const isAnniversary = occasionType === 'anniversary';
+  const hasMergedStoryGallery = isBirthday || isAnniversary;
+  const isMinimalRsvpOccasion = isBirthday || isAnniversary;
   const effectiveQuotas = useMemo(
     () => getEffectiveQuotasForOccasion(quotas, occasionType),
     [quotas, occasionType]
@@ -564,7 +567,7 @@ export default function InvitationEditorV2() {
 
   // Select section in Visual Studio (opens drawer, reveals inner content, optionally scrolls preview)
   const handleSelectSection = (sectionKey: string, shouldScroll = true) => {
-    const mappedKey = isBirthday && sectionKey === 'gallery' ? 'story' : sectionKey;
+    const mappedKey = hasMergedStoryGallery && sectionKey === 'gallery' ? 'story' : sectionKey;
     const validKey = occasionSections.some((s) => s.key === mappedKey) ? mappedKey : 'hero';
     setActiveSection(validKey);
     setDrawerOpen(true);
@@ -704,7 +707,7 @@ export default function InvitationEditorV2() {
       return acc;
     }
     const effectiveSec =
-      isBirthday && sec.key === 'gallery'
+      hasMergedStoryGallery && sec.key === 'gallery'
         ? INVITATION_SECTION_CONFIG.find((item) => item.key === 'story') || sec
         : sec;
     const dbKey = effectiveSec.dbSectionKey;
@@ -1417,12 +1420,17 @@ export default function InvitationEditorV2() {
             >
               {activeSection === 'events' && events.length > effectiveQuotas.maxEvents && (
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
-                  Birthday invitations support up to {effectiveQuotas.maxEvents} party program events. Remove extra events before saving.
+                  {isAnniversary
+                    ? `Anniversary invitations support up to ${effectiveQuotas.maxEvents} events.`
+                    : isBirthday
+                    ? `Birthday invitations support up to ${effectiveQuotas.maxEvents} party program events.`
+                    : `This invitation supports up to ${effectiveQuotas.maxEvents} events.`}{' '}
+                  Remove extra events before saving.
                 </div>
               )}
 
               {(() => {
-                const BIRTHDAY_MINIMAL_HIDDEN_RSVP_KEYS = new Set([
+                const MINIMAL_HIDDEN_RSVP_KEYS = new Set([
                   'rsvp.ask_guest_count',
                   'rsvp.ask_meal_preference',
                   'rsvp.meal_options',
@@ -1430,20 +1438,20 @@ export default function InvitationEditorV2() {
                   'rsvp.ask_message_to_couple',
                   'rsvp.custom_question',
                 ]);
-                const BIRTHDAY_HIDDEN_STORY_KEYS = new Set([
+                const MERGED_HIDDEN_STORY_KEYS = new Set([
                   'story.milestones_heading',
                   'story.milestones',
                   'gallery.gallery_title',
                   'gallery.gallery_subtitle',
                 ]);
                 const drawerFields =
-                  isBirthday && activeSection === 'story'
+                  hasMergedStoryGallery && activeSection === 'story'
                     ? [...(fieldsBySection.story || []), ...(fieldsBySection.gallery || [])].filter(
-                        (f) => !BIRTHDAY_HIDDEN_STORY_KEYS.has(f.key)
+                        (f) => !MERGED_HIDDEN_STORY_KEYS.has(f.key)
                       )
-                    : isBirthday && activeSection === 'rsvp'
+                    : isMinimalRsvpOccasion && activeSection === 'rsvp'
                     ? (fieldsBySection.rsvp || []).filter(
-                        (f) => !BIRTHDAY_MINIMAL_HIDDEN_RSVP_KEYS.has(f.key)
+                        (f) => !MINIMAL_HIDDEN_RSVP_KEYS.has(f.key)
                       )
                     : fieldsBySection[activeSection] || [];
 
@@ -1653,15 +1661,15 @@ export default function InvitationEditorV2() {
               );
             })()}
 
-            {activeSection === 'rsvp' && isBirthday && (
+            {activeSection === 'rsvp' && isMinimalRsvpOccasion && (
               <div className="mt-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50 text-xs text-gray-600">
-                Birthday RSVP uses minimal mode: guests enter their name and select{' '}
+                {isAnniversary ? 'Anniversary' : 'Birthday'} RSVP uses minimal mode: guests enter their name and select{' '}
                 <span className="font-semibold text-gray-800">Joyfully Accepting</span> or{' '}
                 <span className="font-semibold text-gray-800">Regretfully Declining</span>.
               </div>
             )}
 
-            {activeSection === 'rsvp' && !isBirthday && (
+            {activeSection === 'rsvp' && !isMinimalRsvpOccasion && (
               <div className="mt-4 p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>

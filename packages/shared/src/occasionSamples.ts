@@ -665,7 +665,7 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
         ],
       },
       story: {
-        story_title: 'Twenty-Five Years in Chapters',
+        story_title: 'Years Together & Photo Gallery',
         story_text:
           'From a rainy November wedding in Delhi to raising two wonderful children, Sunday morning filter coffee rituals, and silver-haired walks by Lake Pichola — every year has taught us deeper kindness.',
         milestones_heading: 'Our Silver Timeline',
@@ -694,7 +694,7 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
         ],
       },
       events_section: {
-        events_title: 'Silver Jubilee Evening',
+        events_title: 'Events',
         events_subtitle: 'A sunset vow renewal ceremony followed by dinner & family tributes',
       },
       gallery: {
@@ -734,15 +734,15 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
       },
       rsvp: {
         rsvp_title: 'Celebrate With Us',
-        rsvp_intro: 'Confirm your table seat so we can arrange accommodation and dinner courses.',
+        rsvp_intro: 'Please let us know if you will be able to celebrate with us.',
         rsvp_deadline: '2027-09-01',
-        ask_guest_count: true,
-        ask_meal_preference: true,
+        ask_guest_count: false,
+        ask_meal_preference: false,
         meal_options: ['Pure Vegetarian', 'Non-Vegetarian', 'Jain', 'Kids Plate'],
-        ask_accommodation: true,
-        ask_message_to_couple: true,
-        custom_question: 'Share a favorite memory of the couple over the years:',
-        confirmation_message: 'With warmest gratitude — your seats for the Silver Jubilee evening are reserved.',
+        ask_accommodation: false,
+        ask_message_to_couple: false,
+        custom_question: '',
+        confirmation_message: 'With warmest gratitude — your RSVP has been recorded.',
       },
       guest_info: {
         guest_info_title: 'Hospitality & Dress Note',
@@ -4455,8 +4455,8 @@ const SECTION_LABEL_OVERRIDES: Partial<
   },
   anniversary: {
     family: { label: 'Hosts & Children', navLabel: 'Family' },
-    story: { label: 'Years Together', navLabel: 'Journey' },
-    events: { label: 'Jubilee Schedule', navLabel: 'Schedule' },
+    story: { label: 'Years Together & Photo Gallery', navLabel: 'Years Together' },
+    events: { label: 'Events', navLabel: 'Events' },
     video: { label: 'Tribute Films', navLabel: 'Films' },
     guestbook: { label: 'Anniversary Wishes', navLabel: 'Wishes' },
   },
@@ -4501,6 +4501,7 @@ const SECTION_LABEL_OVERRIDES: Partial<
 };
 
 const BIRTHDAY_EXCLUDED_SECTION_KEYS = new Set(['welcome', 'family', 'gallery', 'guest_info']);
+const ANNIVERSARY_EXCLUDED_SECTION_KEYS = new Set(['gallery']);
 
 export function getOccasionSectionConfig(occasionType?: string | null): SectionRegistryConfig[] {
   const key = normalizeOccasionKey(occasionType);
@@ -4513,6 +4514,8 @@ export function getOccasionSectionConfig(occasionType?: string | null): SectionR
       ...BIRTHDAY_INTERACTIVE_SECTIONS,
       ...filtered.slice(countdownIdx + 1),
     ];
+  } else if (key === 'anniversary') {
+    baseList = INVITATION_SECTION_CONFIG.filter((sec) => !ANNIVERSARY_EXCLUDED_SECTION_KEYS.has(sec.key));
   } else {
     baseList = [...INVITATION_SECTION_CONFIG];
   }
@@ -4567,6 +4570,8 @@ const FIELD_LABEL_OVERRIDES: Partial<
     'countdown.after_event_message': { label: 'Post-Celebration Thank You' },
     'family.side1_heading': { label: 'Children / Hosts Heading' },
     'family.side2_heading': { label: 'Extended Family Heading' },
+    'story.story_title': { label: 'Years Together & Gallery Title' },
+    'story.story_text': { label: 'Our Journey / Reflections' },
   },
   baby_shower: {
     'hero.partner1_name': { label: 'Expecting Parent 1 / Mother' },

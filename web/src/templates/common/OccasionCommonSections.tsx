@@ -80,6 +80,8 @@ export function OccasionBodySections({
   if (isThumbnail && !s.isScrollableThumbnail) return null;
 
   const isBirthday = s.occasion === 'birthday';
+  const isAnniversary = s.occasion === 'anniversary';
+  const hasMergedStoryGallery = isBirthday || isAnniversary;
   const isComic = layoutVariant === 'comic';
   const isCouture = layoutVariant === 'couture';
   const cardSurfaceClass = isComic
@@ -105,7 +107,7 @@ export function OccasionBodySections({
 
   const renderPhotoGalleryBlock = (embeddedInHighlights: boolean) => {
     if (s.rawGalleryPhotos.length === 0) return null;
-    const hasHighlightsAbove = s.storyParas.length > 0 || (!isBirthday && s.milestones.length > 0);
+    const hasHighlightsAbove = s.storyParas.length > 0 || (!hasMergedStoryGallery && s.milestones.length > 0);
     return (
       <div
         className={
@@ -379,15 +381,24 @@ export function OccasionBodySections({
             >
           <div className="text-center mb-8">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--occ-accent)]">
-              {labels.storyEyebrow || (isBirthday ? 'Highlights & Memories' : t('story.eyebrow'))}
+              {labels.storyEyebrow ||
+                (isBirthday
+                  ? 'Highlights & Memories'
+                  : isAnniversary
+                  ? 'Years Together & Memories'
+                  : t('story.eyebrow'))}
             </p>
             <h2 className="ih-stage-display text-3xl sm:text-4xl font-semibold text-[var(--occ-ink)] mt-1">
               {s.storyCfg.story_title ||
                 labels.storyTitle ||
-                (isBirthday ? 'Highlights & Photo Gallery' : t('story.title'))}
+                (isBirthday
+                  ? 'Highlights & Photo Gallery'
+                  : isAnniversary
+                  ? 'Years Together & Photo Gallery'
+                  : t('story.title'))}
             </h2>
             {(isNonEmpty(s.storyCfg.story_subtitle) ||
-              (isBirthday &&
+              (hasMergedStoryGallery &&
                 s.storyParas.length === 0 &&
                 s.milestones.length === 0 &&
                 isNonEmpty(s.galleryCfg.gallery_subtitle))) && (
@@ -405,7 +416,7 @@ export function OccasionBodySections({
             </div>
           )}
 
-          {!isBirthday && s.milestones.length > 0 && (
+          {!hasMergedStoryGallery && s.milestones.length > 0 && (
             <>
               {isNonEmpty(s.storyCfg.milestones_heading) && (
                 <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--occ-accent)] text-center mb-5">
@@ -461,7 +472,7 @@ export function OccasionBodySections({
             </>
           )}
 
-          {isBirthday && renderPhotoGalleryBlock(true)}
+          {hasMergedStoryGallery && renderPhotoGalleryBlock(true)}
             </motion.section>
           )
         );
@@ -479,7 +490,7 @@ export function OccasionBodySections({
               {labels.eventsEyebrow || (isBirthday ? 'Celebration Timeline' : t('events.eyebrow'))}
             </p>
             <h2 className="ih-stage-display text-3xl sm:text-4xl font-semibold text-[var(--occ-ink)] mt-1">
-              {s.custom.events_section?.events_title || labels.eventsTitle || t('events.title')}
+              {s.custom.events_section?.events_title || labels.eventsTitle || (isAnniversary ? 'Events' : t('events.title'))}
             </h2>
             {isNonEmpty(s.custom.events_section?.events_subtitle) && (
               <p className="text-sm text-[var(--occ-muted)] mt-2">
@@ -518,7 +529,7 @@ export function OccasionBodySections({
           )
         );
       case 'gallery':
-        return isBirthday ? null : (
+        return hasMergedStoryGallery ? null : (
           s.hasGallery && (
             <motion.section
               key="gallery"
@@ -671,7 +682,7 @@ export function OccasionBodySections({
                   rsvpError={s.rsvpError}
                   handleRsvpSubmit={s.handleRsvpSubmit}
                   t={t}
-                  minimalMode={isBirthday}
+                  minimalMode={isBirthday || isAnniversary}
                   theme={{
                     inputClass:
                       'w-full px-4 py-2.5 rounded-xl bg-[var(--occ-bg)] border border-[var(--occ-border)] text-sm text-[var(--occ-ink)] placeholder:text-[var(--occ-muted)]/70 focus:outline-none focus:border-[var(--occ-accent)] transition',

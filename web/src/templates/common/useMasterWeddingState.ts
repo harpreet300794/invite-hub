@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ANNIVERSARY_MAX_EVENTS,
   BIRTHDAY_INTERACTIVE_SECTIONS,
   BIRTHDAY_MAX_EVENTS,
   INVITATION_SECTION_CONFIG,
@@ -111,6 +112,9 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
 
   const occasion = (opts.occasionType || data.occasionType || 'wedding').toLowerCase().trim();
   const isBirthday = occasion === 'birthday';
+  const isAnniversary = occasion === 'anniversary';
+  const hasMergedStoryGallery = isBirthday || isAnniversary;
+  const isMinimalRsvpOccasion = isBirthday || isAnniversary;
   const isPairOccasion =
     occasion === 'wedding' ||
     occasion === 'engagement' ||
@@ -416,8 +420,13 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
     const filtered = (Array.isArray(data.events) ? data.events : [])
       .map((e, origIndex) => (e ? { ...e, _origIndex: typeof (e as any)?._origIndex === 'number' ? (e as any)._origIndex : origIndex } : e))
       .filter((e) => e && e.showEvent !== false && isNonEmpty(e.name || e.title));
-    return isBirthday ? filtered.slice(0, BIRTHDAY_MAX_EVENTS) : filtered;
-  }, [data.events, isBirthday]);
+    const maxAllowedEvents = isBirthday
+      ? BIRTHDAY_MAX_EVENTS
+      : isAnniversary
+      ? ANNIVERSARY_MAX_EVENTS
+      : null;
+    return maxAllowedEvents !== null ? filtered.slice(0, maxAllowedEvents) : filtered;
+  }, [data.events, isBirthday, isAnniversary]);
   const hasEvents = isSectionToggleEnabled('events') && visibleEvents.length > 0;
   const weddingDate = heroCfg.wedding_date || visibleEvents[0]?.eventDate || '';
   const weddingCity = heroCfg.wedding_city || visibleEvents[0]?.venueCity || '';
@@ -513,7 +522,7 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   )
     .map((p: any, _origIndex: number) => (p ? { ...p, _origIndex } : p))
     .filter((p: any) => p && isNonEmpty(p.image));
-  const milestoneFallbackPhotos: NormalizedPhoto[] = isBirthday
+  const milestoneFallbackPhotos: NormalizedPhoto[] = hasMergedStoryGallery
     ? milestones
         .filter((m) => isNonEmpty(m.photo))
         .map((m, _origIndex) => ({
@@ -521,7 +530,7 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
           _origIndex,
           image: String(m.photo),
           caption: [m.label, m.description].filter(isNonEmpty).join(' — '),
-          album: m.date || 'Highlights',
+          album: m.date || (isBirthday ? 'Highlights' : 'Years Together'),
         }))
     : [];
   const rawGalleryPhotos: NormalizedPhoto[] = (
@@ -538,8 +547,8 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
     isSectionToggleEnabled('story') &&
     (storyParas.length > 0 ||
       rawGalleryPhotos.length > 0 ||
-      (!isBirthday && milestones.length > 0));
-  const hasGallery = !isBirthday && isSectionToggleEnabled('gallery') && rawGalleryPhotos.length > 0;
+      (!hasMergedStoryGallery && milestones.length > 0));
+  const hasGallery = !hasMergedStoryGallery && isSectionToggleEnabled('gallery') && rawGalleryPhotos.length > 0;
   const filteredPhotos = useMemo(() => {
     if (activeAlbum === 'All') return rawGalleryPhotos;
     const matchAlbum = rawAlbums.find((a) => a.album_name === activeAlbum || a.id === activeAlbum);
@@ -671,9 +680,9 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
         guestName: resolvedGuestName || 'Honored Guest',
         attending: rsvpAttending,
         isAttending: rsvpAttending,
-        attendeeCount: rsvpAttending ? (isBirthday ? 1 : rsvpGuests) : 0,
-        attendingCount: rsvpAttending ? (isBirthday ? 1 : rsvpGuests) : 0,
-        ...(isBirthday
+        attendeeCount: rsvpAttending ? (isMinimalRsvpOccasion ? 1 : rsvpGuests) : 0,
+        attendingCount: rsvpAttending ? (isMinimalRsvpOccasion ? 1 : rsvpGuests) : 0,
+        ...(isMinimalRsvpOccasion
           ? {}
           : {
               email: rsvpEmail.trim() || undefined,
@@ -792,8 +801,20 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   const baseNavItems = [
     hasWelcome ? { key: 'welcome', id: 'section-welcome', label: t('nav.welcome') } : null,
     hasFamily ? { key: 'family', id: 'section-family', label: t('nav.family') } : null,
-    hasStory ? { key: 'story', id: 'section-story', label: isBirthday && lang === 'en' ? 'Highlights' : t('nav.story') } : null,
-    hasEvents ? { key: 'events', id: 'section-events', label: isBirthday && lang === 'en' ? 'Program' : t('nav.events') } : null,
+    hasStory
+      ? {
+          key: 'story',
+          id: 'section-story',
+          label: isBirthday && lang === 'en' ? 'Highlights' : isAnniversary && lang === 'en' ? 'Years Together' : t('nav.story'),
+        }
+      : null,
+    hasEvents
+      ? {
+          key: 'events',
+          id: 'section-events',
+          label: isBirthday && lang === 'en' ? 'Program' : isAnniversary && lang === 'en' ? 'Events' : t('nav.events'),
+        }
+      : null,
     hasGallery ? { key: 'gallery', id: 'section-gallery', label: t('nav.gallery') } : null,
     hasVideo ? { key: 'video', id: 'section-video', label: isBirthday && lang === 'en' ? 'Reels' : t('nav.video') } : null,
     hasRsvp ? { key: 'rsvp', id: 'section-rsvp', label: t('nav.rsvp') } : null,

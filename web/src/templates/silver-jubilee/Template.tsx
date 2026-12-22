@@ -348,8 +348,8 @@ export default function SilverJubileeTemplate({ data }: { data: TemplateData }) 
         labels={{
           welcomeHeading: 'A Quarter Century of Grace',
           familyTitle: 'Hosted By Our Family',
-          storyTitle: 'Years Together',
-          eventsTitle: 'Jubilee Evening',
+          storyTitle: 'Years Together & Photo Gallery',
+          eventsTitle: 'Events',
           guestbookTitle: 'Anniversary Wishes Wall',
           closingQuote: 'Forever young at heart • Cheers to 25 Golden Years',
         }}
