@@ -147,7 +147,7 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
                 }}
                 placeholder="Search invitation category..."
                 aria-label="Search invitation category"
-                className="w-full pl-9 pr-8 py-2 rounded-full bg-[#FFFDF9] border border-[#D4AF37]/55 text-xs sm:text-sm text-[#0F2D56] placeholder-[#4A5B78]/65 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] shadow-xs transition"
+                className="w-full pl-9 pr-8 py-2 rounded-full bg-[#FFFDF9] border border-[#D4AF37]/55 text-xs sm:text-sm text-[#0F2D56] placeholder-[#4A5B78]/65 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] shadow-xs transition [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
               />
               <button
                 type="button"
