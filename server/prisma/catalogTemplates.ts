@@ -93,7 +93,8 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "usdPriceMinor": 2500,
     "promoDiscountType": "NONE",
     "promoDiscountValue": 0,
-    "isFeatured": true
+    "isFeatured": true,
+    "availability": "HIDDEN"
   },
   {
     "id": "9a4f3b26-1c8d-4e7a-9b52-8c6d1e0f4a16",
@@ -133,7 +134,8 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "usdPriceMinor": 2500,
     "promoDiscountType": "NONE",
     "promoDiscountValue": 0,
-    "isFeatured": true
+    "isFeatured": true,
+    "availability": "HIDDEN"
   },
   {
     "id": "b9be246b-3340-4fcb-b96f-2281f614e3de",
@@ -146,7 +148,8 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "usdPriceMinor": 2500,
     "promoDiscountType": "NONE",
     "promoDiscountValue": 0,
-    "isFeatured": true
+    "isFeatured": true,
+    "availability": "HIDDEN"
   },
   {
     "id": "f4f4d356-3b5f-469f-8bfe-75ca6b64866d",
@@ -159,7 +162,8 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "usdPriceMinor": 900,
     "promoDiscountType": "NONE",
     "promoDiscountValue": 0,
-    "isFeatured": true
+    "isFeatured": true,
+    "availability": "HIDDEN"
   },
   {
     "id": "b354c66b-32cc-5f4b-8ae4-9138a01b7734",
@@ -172,7 +176,8 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "usdPriceMinor": 3500,
     "promoDiscountType": "NONE",
     "promoDiscountValue": 0,
-    "isFeatured": true
+    "isFeatured": true,
+    "availability": "HIDDEN"
   },
   {
     "id": "c0a57a11-9ea2-4ea7-9001-c0a57a100001",
@@ -185,7 +190,8 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "usdPriceMinor": 900,
     "promoDiscountType": "NONE",
     "promoDiscountValue": 0,
-    "isFeatured": true
+    "isFeatured": true,
+    "availability": "HIDDEN"
   },
   {
     "id": "093b32a3-1925-4b85-9f6a-d729db2be9be",
@@ -198,7 +204,8 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "usdPriceMinor": 900,
     "promoDiscountType": "NONE",
     "promoDiscountValue": 0,
-    "isFeatured": true
+    "isFeatured": true,
+    "availability": "HIDDEN"
   },
   {
     "id": "58b36b41-1ea3-4279-862e-5674a63a9d6a",
@@ -211,7 +218,8 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "usdPriceMinor": 1500,
     "promoDiscountType": "FIXED_AMOUNT",
     "promoDiscountValue": 20000,
-    "isFeatured": true
+    "isFeatured": true,
+    "availability": "HIDDEN"
   },
   {
     "id": "1056bc70-959d-42e4-9a2f-058418ceba6e",
@@ -224,7 +232,8 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "usdPriceMinor": 1500,
     "promoDiscountType": "FIXED_AMOUNT",
     "promoDiscountValue": 20000,
-    "isFeatured": true
+    "isFeatured": true,
+    "availability": "HIDDEN"
   },
   {
     "id": "ba5fb147-fc1d-401d-a6a4-6728d0891651",
@@ -1061,7 +1070,8 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "usdPriceMinor": 2500,
     "promoDiscountType": "NONE",
     "promoDiscountValue": 0,
-    "isFeatured": true
+    "isFeatured": true,
+    "availability": "HIDDEN"
   },
   {
     "id": "22df8c13-f025-5825-8262-8c99ad0200b1",
@@ -1074,7 +1084,8 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "usdPriceMinor": 900,
     "promoDiscountType": "NONE",
     "promoDiscountValue": 0,
-    "isFeatured": false
+    "isFeatured": false,
+    "availability": "HIDDEN"
   },
   {
     "id": "f117d4df-dd7f-5be2-9215-f68848ac5b98",
@@ -1087,6 +1098,7 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "usdPriceMinor": 2500,
     "promoDiscountType": "NONE",
     "promoDiscountValue": 0,
-    "isFeatured": true
+    "isFeatured": true,
+    "availability": "HIDDEN"
   }
 ];
