@@ -96,6 +96,8 @@ function resolveUserRoleKey(
   userRoles: Array<{ role: { key: string; isStaffRole: boolean } }> | undefined
 ): string {
   if (!userRoles || userRoles.length === 0) return 'host';
+  const superAdmin = userRoles.find((ur) => ur.role.key === 'SUPER_ADMIN');
+  if (superAdmin) return 'SUPER_ADMIN';
   const staff = userRoles.find((ur) => ur.role.isStaffRole);
   if (staff) return staff.role.key;
   const first = userRoles[0]?.role.key;

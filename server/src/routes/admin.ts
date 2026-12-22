@@ -48,6 +48,8 @@ function validateRequest<S extends z.ZodTypeAny>(schema: S, data: unknown): z.ou
 }
 
 function getActorRoleKey(userRoles: Array<{ role: { key: string; isStaffRole: boolean } }>): string {
+  const superAdmin = userRoles.find((ur) => ur.role.key === 'SUPER_ADMIN');
+  if (superAdmin) return 'SUPER_ADMIN';
   const staff = userRoles.find((ur) => ur.role.isStaffRole);
   return staff?.role.key || userRoles[0]?.role.key || 'HOST';
 }
@@ -329,8 +331,19 @@ router.get('/me', async (req: Request, res: Response, next: NextFunction) => {
         },
       },
     });
-    if (!user) {
-      return res.status(404).json({ error: 'NOT_FOUND', message: 'Admin user not found' });
+    if (!user || user.deletedAt || user.status === 'SUSPENDED') {
+      return res.status(401).json({
+        error: 'UNAUTHORIZED',
+        message: 'Session expired or admin account unavailable. Please sign in again.',
+      });
+    }
+
+    const actorRoleKey = getActorRoleKey(user.userRoles);
+    if (!isAdminRole(actorRoleKey)) {
+      return res.status(403).json({
+        error: 'FORBIDDEN',
+        message: 'Administrator access is no longer active for this account.',
+      });
     }
 
     const evalResult = evaluateStaffPermissions(user.userRoles, '*');
@@ -339,7 +352,7 @@ router.get('/me', async (req: Request, res: Response, next: NextFunction) => {
       email: user.email,
       name: user.name,
       status: user.status,
-      role: getActorRoleKey(user.userRoles),
+      role: actorRoleKey,
       roles: user.userRoles.map((ur) => ({
         key: ur.role.key,
         name: ur.role.name,

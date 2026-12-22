@@ -120,6 +120,19 @@ export function requireRole(allowedRoles: string[]) {
   };
 }
 
+export const ALL_ADMIN_PERMISSION_KEYS = [
+  'catalog.read',
+  'catalog.write',
+  'pricing.manage',
+  'campaigns.manage',
+  'finance.refunds',
+  'finance.adjustments',
+  'cms.manage',
+  'users.manage',
+  'invitations.moderate',
+  'audit.read',
+] as const;
+
 export interface StaffAssignmentLike {
   role: {
     key: string;
@@ -133,9 +146,12 @@ export function evaluateStaffPermissions(
   assignments: StaffAssignmentLike[],
   requiredPermission: string
 ): { allowed: boolean; permissions: string[]; isSuperAdmin: boolean } {
+  const isSuperAdmin = assignments.some((a) => {
+    const key = String(a.role?.key || '').trim().toUpperCase();
+    return key === 'SUPER_ADMIN' || key === 'ADMIN';
+  });
   const staffAssignments = assignments.filter((a) => a.role.isStaffRole !== false);
-  const isSuperAdmin = staffAssignments.some((a) => a.role.key === 'SUPER_ADMIN');
-  const permSet = new Set<string>();
+  const permSet = new Set<string>(isSuperAdmin ? ALL_ADMIN_PERMISSION_KEYS : []);
   for (const assignment of staffAssignments) {
     for (const rp of assignment.role.rolePermissions) {
       permSet.add(rp.permission.key);

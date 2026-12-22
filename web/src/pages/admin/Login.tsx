@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'luc
 import { isAdminRole } from '@invitehub/shared';
 import { useAuth } from '../../contexts/AuthContext';
 import AuthLayout from '../../components/AuthLayout';
+import GoogleSignInButton from '../../components/GoogleSignInButton';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -16,6 +17,15 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const handleVerifiedAdminUser = async (authenticatedUser: any) => {
+    if (!isAdminRole(authenticatedUser?.role)) {
+      await logout();
+      setError('Access denied: This account does not have administrator privileges.');
+      return;
+    }
+    navigate('/admin/dashboard');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -23,14 +33,7 @@ export default function AdminLogin() {
 
     try {
       const authenticatedUser = await login(formData.email, formData.password);
-
-      if (!isAdminRole(authenticatedUser?.role)) {
-        await logout();
-        setError('Access denied: This account does not have administrator privileges.');
-        return;
-      }
-
-      navigate('/admin/dashboard');
+      await handleVerifiedAdminUser(authenticatedUser);
     } catch (err: any) {
       console.error('Admin login failed:', err);
       setError(
@@ -55,6 +58,18 @@ export default function AdminLogin() {
           <span>{error}</span>
         </div>
       )}
+
+      <div className="mb-5">
+        <GoogleSignInButton
+          mode="signin_with"
+          dividerLabel="or sign in with admin email"
+          disabled={loading}
+          onSuccess={(googleUser) => {
+            void handleVerifiedAdminUser(googleUser);
+          }}
+          onError={(msg) => setError(msg)}
+        />
+      </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>

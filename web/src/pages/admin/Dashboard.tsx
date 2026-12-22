@@ -169,6 +169,48 @@ export default function AdminDashboard() {
   }, [location.pathname]);
 
   useEffect(() => {
+    let active = true;
+    api
+      .get('/api/admin/me')
+      .then((res) => {
+        if (!active || !res.data) return;
+        try {
+          const raw = localStorage.getItem('user');
+          const parsed = raw ? JSON.parse(raw) : {};
+          if (
+            parsed.id !== res.data.id ||
+            parsed.name !== res.data.name ||
+            parsed.role !== res.data.role
+          ) {
+            localStorage.setItem(
+              'user',
+              JSON.stringify({
+                ...parsed,
+                id: res.data.id,
+                email: res.data.email,
+                name: res.data.name,
+                role: res.data.role,
+              })
+            );
+          }
+        } catch {
+          // Ignore localStorage parse failures
+        }
+      })
+      .catch(async (err) => {
+        if (!active) return;
+        const status = err?.response?.status;
+        if (status === 401 || status === 403 || status === 404) {
+          await logout();
+          navigate('/admin/login');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [logout, navigate]);
+
+  useEffect(() => {
     void loadDashboardData();
   }, [activeTab]);
 
@@ -207,6 +249,12 @@ export default function AdminDashboard() {
       if (err.response?.status === 401) {
         navigate('/admin/login');
       } else if (err.response?.status === 403) {
+        const meCheck = await api.get('/api/admin/me').catch((meErr) => meErr?.response);
+        if (meCheck?.status === 401 || meCheck?.status === 404) {
+          await logout();
+          navigate('/admin/login');
+          return;
+        }
         showToast(err.response?.data?.message || 'Permission denied for this admin tab');
       } else if (err.response?.data?.message) {
         showToast(err.response.data.message);

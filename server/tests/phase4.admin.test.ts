@@ -108,6 +108,20 @@ test('evaluateStaffPermissions enforces granular RBAC role matrix', () => {
   );
   assert.equal(hostDenied.allowed, false);
   assert.deepEqual(hostDenied.permissions, []);
+
+  // Multi-role SUPER_ADMIN (e.g. HOST + SUPER_ADMIN) always holds full admin permissions even without explicit rows
+  const multiRoleSuperAdmin = evaluateStaffPermissions(
+    [
+      { role: { key: 'HOST', isStaffRole: false, rolePermissions: [] } },
+      { role: { key: 'SUPER_ADMIN', isStaffRole: true, rolePermissions: [] } },
+    ],
+    'users.manage'
+  );
+  assert.equal(multiRoleSuperAdmin.isSuperAdmin, true);
+  assert.equal(multiRoleSuperAdmin.allowed, true);
+  assert.ok(multiRoleSuperAdmin.permissions.includes('users.manage'));
+  assert.ok(multiRoleSuperAdmin.permissions.includes('invitations.moderate'));
+  assert.ok(multiRoleSuperAdmin.permissions.includes('finance.refunds'));
 });
 
 test('recordAuditLog sanitizes non-UUID resourceId and extracts forwarded IP safely', async () => {
