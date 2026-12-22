@@ -1088,6 +1088,8 @@ export default function TemplateGallery() {
     const q = searchParams.get('search');
     if (q !== null) {
       setSearchQuery(q);
+    } else if (category !== null) {
+      setSearchQuery('');
     }
     if (searchParams.get('focus') === 'search') {
       requestAnimationFrame(() => {
