@@ -1,0 +1,22 @@
+.ih-boho-rainbow.ih-stage-root {
+  background-color: var(--occ-bg);
+  background-image:
+    radial-gradient(rgba(184, 93, 67, 0.08) 1px, transparent 0),
+    radial-gradient(rgba(101, 131, 107, 0.06) 1px, transparent 0);
+  background-size: 38px 38px;
+  background-position: 0 0, 19px 19px;
+}
+
+.boho-clay-arch {
+  border: 1.5px solid rgba(184, 93, 67, 0.36);
+  box-shadow:
+    0 24px 55px -20px rgba(97, 45, 33, 0.22),
+    inset 0 0 0 7px rgba(255, 250, 244, 0.9);
+}
+
+.boho-terracotta-badge {
+  background: linear-gradient(135deg, #F6E6D4 0%, #FFF9F2 100%);
+  border: 1px solid rgba(184, 93, 67, 0.32);
+  color: #612D21;
+}
+

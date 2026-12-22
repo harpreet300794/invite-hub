@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ANNIVERSARY_MAX_EVENTS,
+  BABY_SHOWER_MAX_EVENTS,
   BIRTHDAY_INTERACTIVE_SECTIONS,
   BIRTHDAY_MAX_EVENTS,
   INVITATION_SECTION_CONFIG,
@@ -113,8 +114,9 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   const occasion = (opts.occasionType || data.occasionType || 'wedding').toLowerCase().trim();
   const isBirthday = occasion === 'birthday';
   const isAnniversary = occasion === 'anniversary';
-  const hasMergedStoryGallery = isBirthday || isAnniversary;
-  const isMinimalRsvpOccasion = isBirthday || isAnniversary;
+  const isBabyShower = occasion === 'baby_shower';
+  const hasMergedStoryGallery = isBirthday || isAnniversary || isBabyShower;
+  const isMinimalRsvpOccasion = isBirthday || isAnniversary || isBabyShower;
   const isPairOccasion =
     occasion === 'wedding' ||
     occasion === 'engagement' ||
@@ -424,9 +426,11 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
       ? BIRTHDAY_MAX_EVENTS
       : isAnniversary
       ? ANNIVERSARY_MAX_EVENTS
+      : isBabyShower
+      ? BABY_SHOWER_MAX_EVENTS
       : null;
     return maxAllowedEvents !== null ? filtered.slice(0, maxAllowedEvents) : filtered;
-  }, [data.events, isBirthday, isAnniversary]);
+  }, [data.events, isBirthday, isAnniversary, isBabyShower]);
   const hasEvents = isSectionToggleEnabled('events') && visibleEvents.length > 0;
   const weddingDate = heroCfg.wedding_date || visibleEvents[0]?.eventDate || '';
   const weddingCity = heroCfg.wedding_city || visibleEvents[0]?.venueCity || '';
@@ -530,7 +534,7 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
           _origIndex,
           image: String(m.photo),
           caption: [m.label, m.description].filter(isNonEmpty).join(' — '),
-          album: m.date || (isBirthday ? 'Highlights' : 'Years Together'),
+          album: m.date || (isBirthday ? 'Highlights' : isBabyShower ? 'Bump to Cradle' : 'Years Together'),
         }))
     : [];
   const rawGalleryPhotos: NormalizedPhoto[] = (
@@ -805,7 +809,14 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
       ? {
           key: 'story',
           id: 'section-story',
-          label: isBirthday && lang === 'en' ? 'Highlights' : isAnniversary && lang === 'en' ? 'Years Together' : t('nav.story'),
+          label:
+            isBirthday && lang === 'en'
+              ? 'Highlights'
+              : isAnniversary && lang === 'en'
+              ? 'Years Together'
+              : isBabyShower && lang === 'en'
+              ? 'Bump to Cradle'
+              : t('nav.story'),
         }
       : null,
     hasEvents

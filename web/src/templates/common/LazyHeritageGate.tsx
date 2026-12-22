@@ -153,3 +153,26 @@ export function buildBirthdayProclamation(
   };
 }
 
+/**
+ * Extracts baby shower proclamation details preserving parent pair names or solo parent fallback.
+ */
+export function buildBabyShowerProclamation(
+  s: any,
+  data: any,
+  defaultEyebrow: string,
+  defaultName1 = 'Priya',
+  defaultName2 = 'Aarav'
+): HeritageProclamationInfo {
+  const base = buildMasterProclamation(s, data, defaultEyebrow);
+  const p1 = base.p1 || defaultName1;
+  const p2 = base.p2 || (base.p1 ? '' : defaultName2);
+  return {
+    ...base,
+    p1,
+    p2,
+    initial1: s.unicodeInitial(p1, 'P'),
+    initial2: p2 ? s.unicodeInitial(p2, 'A') : '',
+    p2IsMilestone: false,
+  };
+}
+

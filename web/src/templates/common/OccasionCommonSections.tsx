@@ -81,7 +81,8 @@ export function OccasionBodySections({
 
   const isBirthday = s.occasion === 'birthday';
   const isAnniversary = s.occasion === 'anniversary';
-  const hasMergedStoryGallery = isBirthday || isAnniversary;
+  const isBabyShower = s.occasion === 'baby_shower';
+  const hasMergedStoryGallery = isBirthday || isAnniversary || isBabyShower;
   const isComic = layoutVariant === 'comic';
   const isCouture = layoutVariant === 'couture';
   const cardSurfaceClass = isComic
@@ -386,6 +387,8 @@ export function OccasionBodySections({
                   ? 'Highlights & Memories'
                   : isAnniversary
                   ? 'Years Together & Memories'
+                  : isBabyShower
+                  ? 'Bump to Cradle & Keepsakes'
                   : t('story.eyebrow'))}
             </p>
             <h2 className="ih-stage-display text-3xl sm:text-4xl font-semibold text-[var(--occ-ink)] mt-1">
@@ -395,6 +398,8 @@ export function OccasionBodySections({
                   ? 'Highlights & Photo Gallery'
                   : isAnniversary
                   ? 'Years Together & Photo Gallery'
+                  : isBabyShower
+                  ? 'Bump to Cradle & Photo Gallery'
                   : t('story.title'))}
             </h2>
             {(isNonEmpty(s.storyCfg.story_subtitle) ||
@@ -682,7 +687,7 @@ export function OccasionBodySections({
                   rsvpError={s.rsvpError}
                   handleRsvpSubmit={s.handleRsvpSubmit}
                   t={t}
-                  minimalMode={isBirthday || isAnniversary}
+                  minimalMode={isBirthday || isAnniversary || isBabyShower}
                   theme={{
                     inputClass:
                       'w-full px-4 py-2.5 rounded-xl bg-[var(--occ-bg)] border border-[var(--occ-border)] text-sm text-[var(--occ-ink)] placeholder:text-[var(--occ-muted)]/70 focus:outline-none focus:border-[var(--occ-accent)] transition',
@@ -974,7 +979,7 @@ export function OccasionBodySections({
           <FloatingMusicButton
             playing={s.musicPlaying}
             onClick={() => s.toggleMusic()}
-            label={s.musicPlaying ? t('audio.playing') : audioLabel}
+            label={s.musicPlaying ? (isBabyShower ? audioLabel : t('audio.playing')) : audioLabel}
             musicTitle={s.musicTitle}
             buttonClassName="border-[var(--occ-border)] bg-[var(--occ-surface)] text-[var(--occ-accent)]"
           />

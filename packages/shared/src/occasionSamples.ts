@@ -142,6 +142,21 @@ export const BIRTHDAY_AGE_HERO_IMAGES = {
   women_couture: '/images/occasions/birthday/couture-botanical-women.jpg',
 } as const;
 
+export const BABY_SHOWER_HERO_IMAGES = {
+  celestial: '/images/baby-shower-templates/celestial-lullaby/hero.jpg',
+  woodland: '/images/baby-shower-templates/woodland-fable-shower/hero.jpg',
+  royal: '/images/baby-shower-templates/royal-little-prince-princess/hero.jpg',
+  sunshine: '/images/baby-shower-templates/sunshine-meadow-shower/hero.jpg',
+  boho: '/images/baby-shower-templates/boho-rainbow-miracle/hero.jpg',
+} as const;
+
+const BABY_SHOWER_EXTRA_PRESETS: Record<string, ThemePresetDefinition> = {
+  'royal-porcelain': { id: 'royal-porcelain', label: 'Porcelain Ivory & Powder Blue', swatchPrimary: '#1E3A5F', swatchAccent: '#C59B43' },
+  'boho-terracotta-linen': { id: 'boho-terracotta-linen', label: 'Terracotta Clay & Oatmeal', swatchPrimary: '#9D4E38', swatchAccent: '#E49F73' },
+  'woodland-parchment': { id: 'woodland-parchment', label: 'Sage Parchment & Birch', swatchPrimary: '#1E3A2B', swatchAccent: '#C07443' },
+  'sunshine-editorial': { id: 'sunshine-editorial', label: 'Buttercup Sun & Daisy White', swatchPrimary: '#EAB308', swatchAccent: '#451A03' },
+};
+
 const BIRTHDAY_EXTRA_PRESETS: Record<string, ThemePresetDefinition> = {
   'pastel-carousel': { id: 'pastel-carousel', label: 'Pastel Sky & Carousel', swatchPrimary: '#13293D', swatchAccent: '#7DD3FC' },
   'cosmic-galaxy': { id: 'cosmic-galaxy', label: 'Cosmic Cobalt & Neon', swatchPrimary: '#070E24', swatchAccent: '#22D3EE' },
@@ -244,8 +259,11 @@ export const THEME_PRESET_OVERRIDES: Record<string, ThemePresetDefinition[]> = {
   'golden-jubilee-50th': OCCASION_PRESETS.anniversary.slice().sort((a) => (a.id === 'jubilee-emerald' ? -1 : 0)),
   'ruby-romance-40th': OCCASION_PRESETS.anniversary.slice().sort((a) => (a.id === 'ruby-velvet' ? -1 : 0)),
   'boho-sunset-vows': OCCASION_PRESETS.anniversary.slice().sort((a) => (a.id === 'boho-terracotta' ? -1 : 0)),
-  'woodland-fable-shower': OCCASION_PRESETS.baby_shower.slice().sort((a) => (a.id === 'woodland-sage' ? -1 : 0)),
-  'sunshine-meadow-shower': OCCASION_PRESETS.baby_shower.slice().sort((a) => (a.id === 'honey-meadow' ? -1 : 0)),
+  'celestial-lullaby': [OCCASION_PRESETS.baby_shower[0], ...Object.values(BABY_SHOWER_EXTRA_PRESETS).slice(0, 3)],
+  'woodland-fable-shower': [BABY_SHOWER_EXTRA_PRESETS['woodland-parchment'], ...OCCASION_PRESETS.baby_shower.slice().sort((a) => (a.id === 'woodland-sage' ? -1 : 0))],
+  'royal-little-prince-princess': [BABY_SHOWER_EXTRA_PRESETS['royal-porcelain'], ...OCCASION_PRESETS.baby_shower.slice(0, 3)],
+  'sunshine-meadow-shower': [BABY_SHOWER_EXTRA_PRESETS['sunshine-editorial'], ...OCCASION_PRESETS.baby_shower.slice().sort((a) => (a.id === 'honey-meadow' ? -1 : 0))],
+  'boho-rainbow-miracle': [BABY_SHOWER_EXTRA_PRESETS['boho-terracotta-linen'], ...OCCASION_PRESETS.baby_shower.slice().sort((a) => (a.id === 'blush-nursery' ? -1 : 0))],
   'scandi-minimal-haven': OCCASION_PRESETS.housewarming.slice().sort((a) => (a.id === 'nordic-olive' ? -1 : 0)),
   'rajasthani-jharokha-griha': OCCASION_PRESETS.housewarming.slice().sort((a) => (a.id === 'haveli-saffron' ? -1 : 0)),
   'coastal-breeze-home': OCCASION_PRESETS.housewarming.slice().sort((a) => (a.id === 'coastal-seaglass' ? -1 : 0)),
@@ -850,7 +868,7 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
         music_title: 'Celestial Musicbox Lullaby',
         music_url: '',
         music_autoplay: true,
-        share_image: OCCASION_HERO_IMAGES.baby_shower,
+        share_image: BABY_SHOWER_HERO_IMAGES.celestial,
         share_description: 'A sweet little miracle is on the way! Join Aarav & Priya for a Celestial Baby Shower.',
       },
       hero: {
@@ -864,7 +882,7 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
         invite_line: 'Join us for a sunlit conservatory afternoon of high tea, storybook wishes, warm laughter, and blessings before our little star arrives.',
         wedding_date: '2027-05-18',
         wedding_city: 'Bengaluru',
-        hero_photo: OCCASION_HERO_IMAGES.baby_shower,
+        hero_photo: BABY_SHOWER_HERO_IMAGES.celestial,
         hashtag: '#LittleStarVerma',
       },
       countdown: {
@@ -915,7 +933,7 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
         ],
       },
       story: {
-        story_title: 'Preparing the Nest',
+        story_title: 'Bump to Cradle & Photo Gallery',
         story_text:
           'Painting clouds across the nursery ceiling, folding thumb-sized socks, and hearing that very first heartbeat turned our whole world softer and brighter.\n\nWe cannot wait to introduce our little star to all of you.',
         milestones_heading: 'Bump to Cradle Moments',
@@ -946,16 +964,20 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
         albums: [
           {
             id: makeUuid('1003', '21'),
-            album_name: 'Nursery & Conservatory',
-            caption: 'Dreamy pastel details ahead of arrival',
-            cover_photo: OCCASION_HERO_IMAGES.baby_shower,
+            album_name: 'Bump to Cradle & Nursery',
+            caption: 'Dreamy pre-arrival keepsakes & portraits ahead of baby’s debut',
+            cover_photo: BABY_SHOWER_HERO_IMAGES.celestial,
             photos: [
-              { id: makeUuid('1003', '31'), image: OCCASION_HERO_IMAGES.baby_shower, caption: 'Sunlit conservatory high-tea setting' },
+              { id: makeUuid('1003', '31'), image: BABY_SHOWER_HERO_IMAGES.celestial, caption: 'Moonlit crescent cradle ready for our little star' },
+              { id: makeUuid('1003', '32'), image: OCCASION_HERO_IMAGES.baby_shower, caption: 'Sunlit conservatory high-tea setting' },
+              { id: makeUuid('1003', '33'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Family blessings & storybook corner' },
             ],
           },
         ],
         photos: [
-          { id: makeUuid('1003', '31'), image: OCCASION_HERO_IMAGES.baby_shower, caption: 'Sunlit conservatory setting', album: 'Nursery & Conservatory' },
+          { id: makeUuid('1003', '31'), image: BABY_SHOWER_HERO_IMAGES.celestial, caption: 'Moonlit crescent cradle ready for our little star', album: 'Bump to Cradle & Nursery' },
+          { id: makeUuid('1003', '32'), image: OCCASION_HERO_IMAGES.baby_shower, caption: 'Sunlit conservatory setting', album: 'Bump to Cradle & Nursery' },
+          { id: makeUuid('1003', '33'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Family blessings & storybook corner', album: 'Bump to Cradle & Nursery' },
         ],
       },
       video: {
@@ -975,15 +997,15 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
       },
       rsvp: {
         rsvp_title: 'Join Our Baby Shower',
-        rsvp_intro: 'Please confirm your presence for garden high tea & dietary accommodations.',
+        rsvp_intro: 'Please let us know if you will be able to celebrate our baby on the way.',
         rsvp_deadline: '2027-05-05',
-        ask_guest_count: true,
-        ask_meal_preference: true,
+        ask_guest_count: false,
+        ask_meal_preference: false,
         meal_options: ['Vegetarian High Tea', 'Gluten-Free / Vegan', 'Non-Vegetarian Savory'],
         ask_accommodation: false,
-        ask_message_to_couple: true,
-        custom_question: 'Guess Baby’s arrival date or bring a favorite childhood book recommendation:',
-        confirmation_message: 'Wrapped in gratitude — your seat at the conservatory tea table is reserved!',
+        ask_message_to_couple: false,
+        custom_question: '',
+        confirmation_message: 'Wrapped in gratitude — your RSVP has been recorded!',
       },
       guest_info: {
         guest_info_title: 'Wishing Well & Notes',
@@ -4085,47 +4107,203 @@ const THEME_SAMPLE_PATCHES: Record<
     },
   },
   'woodland-fable-shower': {
-    settings: { theme_color: 'woodland-sage', music_title: 'Forest Chimes & Whispering Breeze' },
+    settings: {
+      theme_color: 'woodland-parchment',
+      music_title: 'Forest Chimes & Whispering Breeze',
+      share_image: BABY_SHOWER_HERO_IMAGES.woodland,
+      share_description: 'Step beneath enchanted oak trees to celebrate Naina & Rohan’s Woodland Fable Baby Shower.',
+    },
     hero: {
       blessing_line: 'A NEW CUB JOINS THE WOODLAND',
       intro_line: 'Gathering beneath forest canopies to celebrate',
       partner1_name: 'Naina',
       partner2_name: 'Rohan',
-      tagline: 'Acorn wishes, mossy mosslight & storybook tales for Baby on the way',
+      partner1_full_name: 'Naina & Rohan Kapoor',
+      partner2_full_name: 'Woodland Fable Baby Shower • Spring 2027',
+      tagline: 'Acorn wishes, mossy sage parchment & storybook tales for Baby on the way',
+      invite_line: 'Step inside the mossy oak clearing for afternoon high tea, baby trivia, and handmade storybook wishes.',
+      hero_photo: BABY_SHOWER_HERO_IMAGES.woodland,
       hashtag: '#WoodlandMiracle',
+    },
+    welcome: {
+      closing_note: 'Surrounded by forest love — Naina & Rohan',
+    },
+    footer: {
+      footer_names: 'Naina & Rohan • Woodland Shower 2027',
+    },
+    story: {
+      story_title: 'Bump to Cradle & Photo Gallery',
+      story_text: 'Watercolor sketches for the woodland wall, woven acorn garlands, and quiet forest walks brought this chapter to life.\n\nCome gather under ancient boughs to bless our little fawn.',
+    },
+    gallery: {
+      albums: [
+        {
+          id: makeUuid('1003', '22'),
+          album_name: 'Woodland Keepsakes',
+          caption: 'Storybook sketches & botanical details',
+          cover_photo: BABY_SHOWER_HERO_IMAGES.woodland,
+          photos: [
+            { id: makeUuid('1003', '34'), image: BABY_SHOWER_HERO_IMAGES.woodland, caption: 'Woodland fawn & mossy storybook crest' },
+            { id: makeUuid('1003', '35'), image: OCCASION_HERO_IMAGES.baby_shower, caption: 'Garden high tea & storybook corner' },
+            { id: makeUuid('1003', '36'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Warm botanical nursery nook' },
+          ],
+        },
+      ],
+      photos: [
+        { id: makeUuid('1003', '34'), image: BABY_SHOWER_HERO_IMAGES.woodland, caption: 'Woodland fawn & mossy storybook crest', album: 'Woodland Keepsakes' },
+        { id: makeUuid('1003', '35'), image: OCCASION_HERO_IMAGES.baby_shower, caption: 'Garden high tea & storybook corner', album: 'Woodland Keepsakes' },
+        { id: makeUuid('1003', '36'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Warm botanical nursery nook', album: 'Woodland Keepsakes' },
+      ],
     },
   },
   'royal-little-prince-princess': {
-    settings: { theme_color: 'starlight-mist', music_title: 'Royal Nursery Harp' },
+    settings: {
+      theme_color: 'royal-porcelain',
+      music_title: 'Royal Nursery Harp',
+      share_image: BABY_SHOWER_HERO_IMAGES.royal,
+      share_description: 'You are invited to a sunlit conservatory high tea celebrating Simran & Harpreet’s Royal Nursery Crown Baby Shower.',
+    },
     hero: {
       blessing_line: 'A ROYAL HEIR IS ON THE WAY',
-      intro_line: 'Join the nursery tea court welcoming the baby of',
+      intro_line: 'Join the French conservatory tea court welcoming the baby of',
       partner1_name: 'Simran',
       partner2_name: 'Harpreet',
-      tagline: 'Gilded cradles, satin ribbons & royal blessings before the tiny crown arrives',
+      partner1_full_name: 'Simran & Harpreet Saluja',
+      partner2_full_name: 'Château Conservatory High Tea • 2027',
+      tagline: 'French toile linen, porcelain ivory & gentle royal blessings before the tiny crown arrives',
+      invite_line: 'Join us beneath the sunlit château arches for tiered French pastries, delicate blessings, and warm keepsakes.',
+      hero_photo: BABY_SHOWER_HERO_IMAGES.royal,
       hashtag: '#RoyalNursery2027',
+    },
+    welcome: {
+      closing_note: 'With courtly grace & full hearts — Simran & Harpreet',
+    },
+    footer: {
+      footer_names: 'Simran & Harpreet • Royal Nursery 2027',
+    },
+    story: {
+      story_title: 'Bump to Cradle & Photo Gallery',
+      story_text: 'Silk ribbons around an antique gilded cradle, hand-lettered ivory menus, and generations of royal affection welcome our sweetest heir.\n\nWe are honored to celebrate this sunlit conservatory tea with you.',
+    },
+    gallery: {
+      albums: [
+        {
+          id: makeUuid('1003', '23'),
+          album_name: 'Château Nursery & Tea Court',
+          caption: 'French toile, porcelain & heirloom details',
+          cover_photo: BABY_SHOWER_HERO_IMAGES.royal,
+          photos: [
+            { id: makeUuid('1003', '37'), image: BABY_SHOWER_HERO_IMAGES.royal, caption: 'Powder-blue toile conservatory cradle' },
+            { id: makeUuid('1003', '38'), image: OCCASION_HERO_IMAGES.baby_shower, caption: 'Pastel tea table & baby booties' },
+            { id: makeUuid('1003', '39'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Grandparents & family keepsake moment' },
+          ],
+        },
+      ],
+      photos: [
+        { id: makeUuid('1003', '37'), image: BABY_SHOWER_HERO_IMAGES.royal, caption: 'Powder-blue toile conservatory cradle', album: 'Château Nursery & Tea Court' },
+        { id: makeUuid('1003', '38'), image: OCCASION_HERO_IMAGES.baby_shower, caption: 'Pastel tea table & baby booties', album: 'Château Nursery & Tea Court' },
+        { id: makeUuid('1003', '39'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Grandparents & family keepsake moment', album: 'Château Nursery & Tea Court' },
+      ],
     },
   },
   'sunshine-meadow-shower': {
-    settings: { theme_color: 'honey-meadow', music_title: 'Morning Sunshine Acoustic' },
+    settings: {
+      theme_color: 'sunshine-editorial',
+      music_title: 'Morning Sunshine Acoustic',
+      share_image: BABY_SHOWER_HERO_IMAGES.sunshine,
+      share_description: 'Here comes our little sunshine! Join Ananya & Karan for a bright daisy meadow baby shower brunch.',
+    },
     hero: {
       blessing_line: 'HERE COMES OUR LITTLE SUNSHINE',
-      intro_line: 'Basking in daisy warmth and joy with',
+      intro_line: 'Basking in chamomile warmth and morning daisy light with',
       partner1_name: 'Ananya',
       partner2_name: 'Karan',
-      tagline: 'Our little ray of sunshine is almost here — let’s bloom together!',
+      partner1_full_name: 'Ananya & Karan Mehta',
+      partner2_full_name: 'Daisy Meadow Morning Brunch • Summer 2027',
+      tagline: 'Crisp lemonade pitchers, buttercup gingham & bright morning joy for Baby',
+      invite_line: 'Gather around our sunlit meadow picnic table for honeybee daisy cake, fresh lemonade, and radiant baby wishes.',
+      hero_photo: BABY_SHOWER_HERO_IMAGES.sunshine,
       hashtag: '#HereComesTheSunBaby',
+    },
+    welcome: {
+      closing_note: 'Shining bright with gratitude — Ananya & Karan',
+    },
+    footer: {
+      footer_names: 'Ananya & Karan • Little Sunshine 2027',
+    },
+    story: {
+      story_title: 'Bump to Cradle & Photo Gallery',
+      story_text: 'Every kick feels like morning sunlight peeking through meadow daisies — bright, full of promise, and endlessly warm.\n\nBring your sunniest smiles for garden brunch and sweet baby wishes.',
+    },
+    gallery: {
+      albums: [
+        {
+          id: makeUuid('1003', '24'),
+          album_name: 'Daisy Meadow Brunch',
+          caption: 'Morning sunshine & yellow gingham celebration frames',
+          cover_photo: BABY_SHOWER_HERO_IMAGES.sunshine,
+          photos: [
+            { id: makeUuid('1003', '40'), image: BABY_SHOWER_HERO_IMAGES.sunshine, caption: 'Buttercup daisy cake & garden lemonade picnic' },
+            { id: makeUuid('1003', '41'), image: OCCASION_HERO_IMAGES.baby_shower, caption: 'Sunlit conservatory wish station' },
+            { id: makeUuid('1003', '42'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Warm family blessings under morning sun' },
+          ],
+        },
+      ],
+      photos: [
+        { id: makeUuid('1003', '40'), image: BABY_SHOWER_HERO_IMAGES.sunshine, caption: 'Buttercup daisy cake & garden lemonade picnic', album: 'Daisy Meadow Brunch' },
+        { id: makeUuid('1003', '41'), image: OCCASION_HERO_IMAGES.baby_shower, caption: 'Sunlit conservatory wish station', album: 'Daisy Meadow Brunch' },
+        { id: makeUuid('1003', '42'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Warm family blessings under morning sun', album: 'Daisy Meadow Brunch' },
+      ],
     },
   },
   'boho-rainbow-miracle': {
-    settings: { theme_color: 'blush-nursery', music_title: 'Soft Lullaby Kalimba' },
+    settings: {
+      theme_color: 'boho-terracotta-linen',
+      music_title: 'Soft Lullaby Kalimba',
+      share_image: BABY_SHOWER_HERO_IMAGES.boho,
+      share_description: 'Worth every storm — join Tara & Dev for a warm clay-and-linen Boho Rainbow Baby Shower.',
+    },
     hero: {
       blessing_line: 'RAINBOW AFTER EVERY STORM',
-      intro_line: 'A tender circle celebrating a miracle with',
+      intro_line: 'A tender sunlit circle celebrating our miracle with',
       partner1_name: 'Tara',
       partner2_name: 'Dev',
-      tagline: 'Earth-toned warmth, pastel rainbows & overwhelming gratitude',
+      partner1_full_name: 'Tara & Dev Nair',
+      partner2_full_name: 'Terracotta Garden Circle • 2027',
+      tagline: 'Woven macramé rainbows, oatmeal linen warmth & overflowing gratitude',
+      invite_line: 'Come wrap our little rainbow baby in terracotta warmth, heartfelt prayers, and quiet golden afternoon joy.',
+      hero_photo: BABY_SHOWER_HERO_IMAGES.boho,
       hashtag: '#RainbowMiracle',
+    },
+    welcome: {
+      closing_note: 'In boundless gratitude — Tara & Dev',
+    },
+    footer: {
+      footer_names: 'Tara & Dev • Rainbow Miracle 2027',
+    },
+    story: {
+      story_title: 'Bump to Cradle & Photo Gallery',
+      story_text: 'After every rainstorm waits a quiet golden afternoon of grace. Weaving macramé rainbows by sunlit windows reminded us how deeply loved this baby already is.\n\nGather with us in warm clay tones and full hearts.',
+    },
+    gallery: {
+      albums: [
+        {
+          id: makeUuid('1003', '25'),
+          album_name: 'Woven Linen & Rainbow Nook',
+          caption: 'Sunbaked clay warmth & rattan bassinet details',
+          cover_photo: BABY_SHOWER_HERO_IMAGES.boho,
+          photos: [
+            { id: makeUuid('1003', '43'), image: BABY_SHOWER_HERO_IMAGES.boho, caption: 'Rattan bassinet & handmade woven rainbow' },
+            { id: makeUuid('1003', '44'), image: OCCASION_HERO_IMAGES.baby_shower, caption: 'Artisanal floral shower reception' },
+            { id: makeUuid('1003', '45'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Blessing circle with our dearest village' },
+          ],
+        },
+      ],
+      photos: [
+        { id: makeUuid('1003', '43'), image: BABY_SHOWER_HERO_IMAGES.boho, caption: 'Rattan bassinet & handmade woven rainbow', album: 'Woven Linen & Rainbow Nook' },
+        { id: makeUuid('1003', '44'), image: OCCASION_HERO_IMAGES.baby_shower, caption: 'Artisanal floral shower reception', album: 'Woven Linen & Rainbow Nook' },
+        { id: makeUuid('1003', '45'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Blessing circle with our dearest village', album: 'Woven Linen & Rainbow Nook' },
+      ],
     },
   },
   'scandi-minimal-haven': {
@@ -4462,7 +4640,7 @@ const SECTION_LABEL_OVERRIDES: Partial<
   },
   baby_shower: {
     family: { label: 'Parents & Grandparents', navLabel: 'Village' },
-    story: { label: 'Bump to Cradle', navLabel: 'Journey' },
+    story: { label: 'Bump to Cradle & Photo Gallery', navLabel: 'Bump to Cradle' },
     events: { label: 'Shower & Games', navLabel: 'Program' },
     video: { label: 'Nursery Films', navLabel: 'Films' },
     guestbook: { label: 'Blessings for Baby', navLabel: 'Blessings' },
@@ -4502,6 +4680,7 @@ const SECTION_LABEL_OVERRIDES: Partial<
 
 const BIRTHDAY_EXCLUDED_SECTION_KEYS = new Set(['welcome', 'family', 'gallery', 'guest_info']);
 const ANNIVERSARY_EXCLUDED_SECTION_KEYS = new Set(['gallery']);
+const BABY_SHOWER_EXCLUDED_SECTION_KEYS = new Set(['gallery']);
 
 export function getOccasionSectionConfig(occasionType?: string | null): SectionRegistryConfig[] {
   const key = normalizeOccasionKey(occasionType);
@@ -4516,6 +4695,8 @@ export function getOccasionSectionConfig(occasionType?: string | null): SectionR
     ];
   } else if (key === 'anniversary') {
     baseList = INVITATION_SECTION_CONFIG.filter((sec) => !ANNIVERSARY_EXCLUDED_SECTION_KEYS.has(sec.key));
+  } else if (key === 'baby_shower') {
+    baseList = INVITATION_SECTION_CONFIG.filter((sec) => !BABY_SHOWER_EXCLUDED_SECTION_KEYS.has(sec.key));
   } else {
     baseList = [...INVITATION_SECTION_CONFIG];
   }
@@ -4581,6 +4762,8 @@ const FIELD_LABEL_OVERRIDES: Partial<
     'countdown.after_event_message': { label: 'Post-Shower Gratitude Note' },
     'family.side1_heading': { label: 'Host Circle Heading' },
     'family.side2_heading': { label: 'Grandparents Heading' },
+    'story.story_title': { label: 'Bump to Cradle & Gallery Title' },
+    'story.story_text': { label: 'Bump to Cradle Story / Reflections' },
     'rsvp.ask_message_to_couple': { label: 'Ask Note / Advice for Parents' },
   },
   housewarming: {

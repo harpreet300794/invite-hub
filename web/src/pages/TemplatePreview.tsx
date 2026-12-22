@@ -4,6 +4,7 @@ import { resolveTemplate, registerThemeInCatalog } from '../templates/registry';
 import { adaptInvitationToTemplateData } from '../templates/adapter';
 import {
   ANNIVERSARY_MAX_EVENTS,
+  BABY_SHOWER_MAX_EVENTS,
   BIRTHDAY_MAX_EVENTS,
   getOccasionSampleData,
   getOccasionThemePresets,
@@ -2190,25 +2191,25 @@ const TEMPLATE_INFO: Record<string, any> = {
   },
   'woodland-fable-shower': {
     name: 'Woodland Fable Shower',
-    description: 'Whimsical forest baby shower with moss green, baby deer wax seal, and woodland chimes',
+    description: 'Light botanical sage & parchment forest baby shower with storybook fawn artwork and mossy arch cards',
     category: 'baby_shower',
     themeId: 'baba0002-3333-4444-9999-woodlandfa01'
   },
   'royal-little-prince-princess': {
     name: 'Royal Nursery Crown',
-    description: 'Regal crown baby shower with powder navy, tiara gold, and royal nursery lullaby',
+    description: 'Porcelain & powder-blue French conservatory baby shower with wax-sealed envelope video reveal and antique gold crown keepsake',
     category: 'baby_shower',
     themeId: 'baba0003-3333-4444-9999-royalprince01'
   },
   'sunshine-meadow-shower': {
     name: 'Here Comes The Sun',
-    description: 'Sunshine, daisy wildflower bloom, and bright morning joy baby celebration',
+    description: 'Sunlit morning buttercup & daisy meadow magazine editorial baby shower brunch',
     category: 'baby_shower',
     themeId: 'baba0004-3333-4444-9999-sunshinemead'
   },
   'boho-rainbow-miracle': {
     name: 'Boho Rainbow Miracle',
-    description: 'Earth-toned boho rainbow miracle baby shower with clay warmth and pastel blessings',
+    description: 'Sunbaked terracotta clay & oatmeal linen baby shower with woven gift-chest unboxing video reveal and rainbow blessing circle',
     category: 'baby_shower',
     themeId: 'baba0005-3333-4444-9999-bohorainbow1'
   },
@@ -2498,6 +2499,8 @@ export default function TemplatePreview() {
               ? rawEventsList.slice(0, BIRTHDAY_MAX_EVENTS)
               : effectiveCategory === 'anniversary'
               ? rawEventsList.slice(0, ANNIVERSARY_MAX_EVENTS)
+              : effectiveCategory === 'baby_shower'
+              ? rawEventsList.slice(0, BABY_SHOWER_MAX_EVENTS)
               : rawEventsList;
           const adapted = adaptInvitationToTemplateData({
             title: dbTheme?.name || templateDef.name,

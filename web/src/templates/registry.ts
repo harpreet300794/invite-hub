@@ -28,9 +28,7 @@ const Catalog = {
   BohoSunsetVows: lazyCatalog('BohoSunsetVows'),
   MonochromeFilmNoirAnniversary: lazyCatalog('MonochromeFilmNoirAnniversary'),
   WoodlandFableShower: lazyCatalog('WoodlandFableShower'),
-  RoyalLittlePrincePrincess: lazyCatalog('RoyalLittlePrincePrincess'),
   SunshineMeadowShower: lazyCatalog('SunshineMeadowShower'),
-  BohoRainbowMiracle: lazyCatalog('BohoRainbowMiracle'),
   ScandiMinimalHaven: lazyCatalog('ScandiMinimalHaven'),
   RajasthaniJharokhaGriha: lazyCatalog('RajasthaniJharokhaGriha'),
   UrbanTerraceSoiree: lazyCatalog('UrbanTerraceSoiree'),
@@ -74,6 +72,8 @@ const BirthdayMelaCarnival = React.lazy(() => import('./birthday-mela-carnival/T
 const RoyalWaxSealKeepsake = React.lazy(() => import('./royal-wax-seal-keepsake/Template'));
 const SilverJubilee = React.lazy(() => import('./silver-jubilee/Template'));
 const CelestialLullaby = React.lazy(() => import('./celestial-lullaby/Template'));
+const RoyalLittlePrincePrincess = React.lazy(() => import('./royal-little-prince-princess/Template'));
+const BohoRainbowMiracle = React.lazy(() => import('./boho-rainbow-miracle/Template'));
 const HearthHeritage = React.lazy(() => import('./hearth-heritage/Template'));
 const MidnightSoiree = React.lazy(() => import('./midnight-soiree/Template'));
 const DivyaMandap = React.lazy(() => import('./divya-mandap/Template'));
@@ -552,8 +552,8 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     themeId: 'baba0003-3333-4444-9999-royalprince01',
     name: 'Royal Nursery Crown',
     category: 'baby_shower',
-    description: 'Regal crown baby shower with powder navy, tiara gold, and royal nursery lullaby',
-    component: Catalog.RoyalLittlePrincePrincess,
+    description: 'Porcelain & powder-blue French conservatory baby shower with wax-sealed envelope video reveal and antique gold crown keepsake',
+    component: RoyalLittlePrincePrincess,
   },
   'sunshine-meadow-shower': {
     id: 'sunshine-meadow-shower-01',
@@ -562,7 +562,7 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     themeId: 'baba0004-3333-4444-9999-sunshinemead',
     name: 'Here Comes The Sun',
     category: 'baby_shower',
-    description: 'Sunshine, daisy wildflower bloom, and bright morning joy baby celebration',
+    description: 'Sunlit morning buttercup & daisy meadow magazine editorial baby shower brunch',
     component: Catalog.SunshineMeadowShower,
   },
   'boho-rainbow-miracle': {
@@ -572,8 +572,8 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     themeId: 'baba0005-3333-4444-9999-bohorainbow1',
     name: 'Boho Rainbow Miracle',
     category: 'baby_shower',
-    description: 'Earth-toned boho rainbow miracle baby shower with clay warmth and pastel blessings',
-    component: Catalog.BohoRainbowMiracle,
+    description: 'Sunbaked terracotta clay & oatmeal linen baby shower with woven gift-chest unboxing video reveal and rainbow blessing circle',
+    component: BohoRainbowMiracle,
   },
   'scandi-minimal-haven': {
     id: 'scandi-minimal-haven-01',
@@ -1110,9 +1110,11 @@ export const TEMPLATE_COMPONENTS: Record<string, React.ComponentType<{ data: any
   'BohoSunsetVowsTemplate': Catalog.BohoSunsetVows,
   'MonochromeFilmNoirAnniversaryTemplate': Catalog.MonochromeFilmNoirAnniversary,
   'WoodlandFableShowerTemplate': Catalog.WoodlandFableShower,
-  'RoyalLittlePrincePrincessTemplate': Catalog.RoyalLittlePrincePrincess,
+  'RoyalLittlePrincePrincessTemplate': RoyalLittlePrincePrincess,
+  'royal-little-prince-princess': RoyalLittlePrincePrincess,
   'SunshineMeadowShowerTemplate': Catalog.SunshineMeadowShower,
-  'BohoRainbowMiracleTemplate': Catalog.BohoRainbowMiracle,
+  'BohoRainbowMiracleTemplate': BohoRainbowMiracle,
+  'boho-rainbow-miracle': BohoRainbowMiracle,
   'ScandiMinimalHavenTemplate': Catalog.ScandiMinimalHaven,
   'RajasthaniJharokhaGrihaTemplate': Catalog.RajasthaniJharokhaGriha,
   'UrbanTerraceSoireeTemplate': Catalog.UrbanTerraceSoiree,

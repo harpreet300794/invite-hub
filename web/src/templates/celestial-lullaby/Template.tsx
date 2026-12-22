@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { TemplateData } from '../adapter';
 import { useCelebrationState } from '../common/useMasterWeddingState';
@@ -7,8 +7,9 @@ import {
   AmbientCelebrationParticles,
   CelebrationTiltCard3D,
   OccasionCrestSvg,
-  OccasionGate3D,
 } from '../common/OccasionStagePrimitives';
+import { LazyHeritageGate, buildBabyShowerProclamation } from '../common/LazyHeritageGate';
+import { playCelebrationSfx } from '../common/audio';
 import '../common/occasionStage.css';
 
 const BABY_SHOWER_PRESET_VARS: Record<string, Record<string, string>> = {
@@ -69,7 +70,7 @@ const BABY_SHOWER_ALLOWED_PRESETS = [
   'honey-meadow',
 ] as const;
 
-const HERO_DEFAULT = '/images/occasions/baby-shower-hero.jpg';
+const HERO_DEFAULT = '/images/baby-shower-templates/celestial-lullaby/hero.jpg';
 
 /**
  * Celestial Lullaby — Flagship 3D animated baby shower suite featuring a pastel
@@ -84,7 +85,7 @@ export default function CelestialLullabyTemplate({ data }: { data: TemplateData 
     defaultHeroPhoto: HERO_DEFAULT,
     defaultPreset: 'starlight-mist',
     allowedPresets: BABY_SHOWER_ALLOWED_PRESETS,
-    revealDelayMs: 650,
+    revealDelayMs: 0,
     occasionType: 'baby_shower',
     musicalScale: 'lullaby',
   });
@@ -100,6 +101,26 @@ export default function CelestialLullabyTemplate({ data }: { data: TemplateData 
     heroCfg.tagline ||
     data.couple?.tagline ||
     'Tiny toes, starlit dreams, and a lifetime of cuddles waiting to begin';
+
+  const gateProclamation = useMemo(
+    () =>
+      buildBabyShowerProclamation(
+        s,
+        data,
+        'OVER THE MOON • A SWEET MIRACLE',
+        parent1,
+        parent2
+      ),
+    [data, parent1, parent2, s]
+  );
+
+  const handleGateStartAudio = useCallback(() => {
+    playCelebrationSfx('chime', s.soundEffectsEnabled);
+    const autoplay = Boolean(s.custom.settings?.music_autoplay || data.music?.autoplay);
+    if (autoplay && (s.safeAudioUrl || s.previewMode) && !s.musicPlaying) {
+      s.toggleMusic(true);
+    }
+  }, [data.music?.autoplay, s]);
 
   return (
     <div
@@ -117,21 +138,16 @@ export default function CelestialLullabyTemplate({ data }: { data: TemplateData 
         </div>
       )}
 
-      {/* 3D Pastel Storybook Pop-Up Portal */}
+      {/* Gemini Video Opening Gate — Moonlit Sanctuary Nursery Double Doors */}
       {!s.curtainOpen && !isThumbnail && (
-        <OccasionGate3D
-          gateStyle="storybook_popup"
-          crestKind="crescent_lullaby"
+        <LazyHeritageGate
+          themeKey="celestial-lullaby"
+          proclamation={gateProclamation}
+          openCtaLabel="Open Moonlit Gate"
           isOpening={s.isOpeningDoor}
-          onOpen={s.handleOpenInvitation}
-          eyebrow={heroCfg.blessing_line || 'OVER THE MOON • A SWEET MIRACLE'}
-          title={parentsHeadline}
-          subtitle={tagline}
-          metaLine={[s.formatFriendlyDate(s.weddingDate, s.lang), s.weddingCity]
-            .filter(s.isNonEmpty)
-            .join(' • ')}
-          ctaLabel="Open Baby Storybook"
-          badgeEmoji="🌙"
+          hasWatermark={Boolean(s.previewMode && data.previewWatermark !== '')}
+          onStartAudio={handleGateStartAudio}
+          onComplete={s.handleOpenInvitation}
         />
       )}
 
@@ -159,15 +175,25 @@ export default function CelestialLullabyTemplate({ data }: { data: TemplateData 
             ))}
           </div>
 
-          {s.hasRsvp && (
-            <a
-              href="#section-rsvp"
-              className="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shrink-0 shadow-md transition-transform hover:scale-105"
-              style={{ background: 'var(--occ-btn-bg)', color: 'var(--occ-btn-ink)' }}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={s.replayOpening}
+              title="Replay moonlit doorway video"
+              className="px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[var(--occ-border)] bg-[var(--occ-card)] text-[var(--occ-ink)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
             >
-              {t('nav.rsvpBtn')}
-            </a>
-          )}
+              &#8635; <span className="hidden sm:inline">Replay Gate</span>
+            </button>
+            {s.hasRsvp && (
+              <a
+                href="#section-rsvp"
+                className="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shrink-0 shadow-md transition-transform hover:scale-105"
+                style={{ background: 'var(--occ-btn-bg)', color: 'var(--occ-btn-ink)' }}
+              >
+                {t('nav.rsvpBtn')}
+              </a>
+            )}
+          </div>
         </nav>
       )}
 
@@ -364,7 +390,7 @@ export default function CelestialLullabyTemplate({ data }: { data: TemplateData 
         labels={{
           welcomeHeading: 'Hello, Sweetest Chapter',
           familyTitle: 'Grandparents & Shower Hosts',
-          storyTitle: 'Preparing the Nest',
+          storyTitle: 'Bump to Cradle & Photo Gallery',
           eventsTitle: 'Shower Program & Activities',
           guestbookTitle: 'Blessings for Baby & Parents',
           closingQuote: 'Over the moon and counting stars ✨',

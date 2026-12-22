@@ -1,0 +1,22 @@
+.ih-royal-nursery.ih-stage-root {
+  background-color: var(--occ-bg);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(197, 155, 67, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(107, 148, 196, 0.12) 0%, transparent 44%);
+}
+
+.rn-couture-frame {
+  position: relative;
+  border: 1.5px solid rgba(197, 155, 67, 0.45);
+  box-shadow:
+    0 24px 60px -22px rgba(26, 50, 84, 0.22),
+    inset 0 0 0 6px rgba(255, 255, 255, 0.88),
+    inset 0 0 0 7px rgba(197, 155, 67, 0.34);
+}
+
+.rn-toile-pill {
+  background: linear-gradient(135deg, #EBF2FA 0%, #FFFFFF 100%);
+  border: 1px solid rgba(184, 134, 43, 0.36);
+  color: #1A3254;
+}
+

@@ -41,10 +41,11 @@ export const DEFAULT_INVITATION_QUOTAS: InvitationQuotas = {
 export const BIRTHDAY_MAX_EVENTS = 2;
 export const BIRTHDAY_MAX_DRESS_CODES = 2;
 export const ANNIVERSARY_MAX_EVENTS = 2;
+export const BABY_SHOWER_MAX_EVENTS = 2;
 
 /**
  * Derive effective invitation quotas after applying occasion-specific limits
- * (e.g., birthday and anniversary templates allow at most 2 events).
+ * (e.g., birthday, anniversary, and baby shower templates allow at most 2 events).
  */
 export function getEffectiveQuotasForOccasion(
   baseQuotas: InvitationQuotas,
@@ -61,6 +62,12 @@ export function getEffectiveQuotasForOccasion(
     return {
       ...baseQuotas,
       maxEvents: Math.min(baseQuotas.maxEvents, ANNIVERSARY_MAX_EVENTS),
+    };
+  }
+  if (normalized === 'baby_shower') {
+    return {
+      ...baseQuotas,
+      maxEvents: Math.min(baseQuotas.maxEvents, BABY_SHOWER_MAX_EVENTS),
     };
   }
   return baseQuotas;
