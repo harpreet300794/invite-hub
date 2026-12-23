@@ -150,6 +150,18 @@ export const BABY_SHOWER_HERO_IMAGES = {
   boho: '/images/baby-shower-templates/boho-rainbow-miracle/hero.jpg',
 } as const;
 
+export const HOUSEWARMING_HERO_IMAGES = {
+  hearth: '/images/housewarming-templates/hearth-heritage/hero.jpg',
+  scandi: '/images/housewarming-templates/scandi-minimal-haven/hero.jpg',
+  jharokha: '/images/housewarming-templates/rajasthani-jharokha-griha/hero.jpg',
+  urban: '/images/housewarming-templates/urban-terrace-soiree/hero.jpg',
+  coastal: '/images/housewarming-templates/coastal-breeze-home/hero.jpg',
+} as const;
+
+const HOUSEWARMING_EXTRA_PRESETS: Record<string, ThemePresetDefinition> = {
+  'urban-skyline': { id: 'urban-skyline', label: 'Obsidian Skyline & Brass', swatchPrimary: '#0B101B', swatchAccent: '#F2C97D' },
+};
+
 const BABY_SHOWER_EXTRA_PRESETS: Record<string, ThemePresetDefinition> = {
   'royal-porcelain': { id: 'royal-porcelain', label: 'Porcelain Ivory & Powder Blue', swatchPrimary: '#1E3A5F', swatchAccent: '#C59B43' },
   'boho-terracotta-linen': { id: 'boho-terracotta-linen', label: 'Terracotta Clay & Oatmeal', swatchPrimary: '#9D4E38', swatchAccent: '#E49F73' },
@@ -202,10 +214,10 @@ export const OCCASION_PRESETS: Record<OccasionCategoryKey, ThemePresetDefinition
     { id: 'honey-meadow', label: 'Sunshine & Buttercup', swatchPrimary: '#5E4B22', swatchAccent: '#FACC15' },
   ],
   housewarming: [
-    { id: 'terracotta-brass', label: 'Terracotta & Brass', swatchPrimary: '#5C2C1D', swatchAccent: '#E3A84F' },
-    { id: 'nordic-olive', label: 'Scandi Linen & Olive', swatchPrimary: '#364538', swatchAccent: '#C99A5B' },
-    { id: 'haveli-saffron', label: 'Jharokha Saffron', swatchPrimary: '#6D1A2B', swatchAccent: '#F59E0B' },
-    { id: 'coastal-seaglass', label: 'Sea Glass & Sand', swatchPrimary: '#144B52', swatchAccent: '#E8B87D' },
+    { id: 'terracotta-brass', label: 'Sandstone & Kumkum Brass', swatchPrimary: '#FAF2E4', swatchAccent: '#7D1E17' },
+    { id: 'nordic-olive', label: 'Nordic Sage & Pale Oak', swatchPrimary: '#EBF0E6', swatchAccent: '#243A2C' },
+    { id: 'haveli-saffron', label: 'Royal Indigo & Saffron', swatchPrimary: '#09192B', swatchAccent: '#F59E0B' },
+    { id: 'coastal-seaglass', label: 'Coastal Chalk & Seafoam', swatchPrimary: '#EAF6F6', swatchAccent: '#0F4C54' },
   ],
   party: [
     { id: 'ultraviolet-night', label: 'Ultraviolet Rooftop', swatchPrimary: '#170B33', swatchAccent: '#D946EF' },
@@ -266,6 +278,7 @@ export const THEME_PRESET_OVERRIDES: Record<string, ThemePresetDefinition[]> = {
   'boho-rainbow-miracle': [BABY_SHOWER_EXTRA_PRESETS['boho-terracotta-linen'], ...OCCASION_PRESETS.baby_shower.slice().sort((a) => (a.id === 'blush-nursery' ? -1 : 0))],
   'scandi-minimal-haven': OCCASION_PRESETS.housewarming.slice().sort((a) => (a.id === 'nordic-olive' ? -1 : 0)),
   'rajasthani-jharokha-griha': OCCASION_PRESETS.housewarming.slice().sort((a) => (a.id === 'haveli-saffron' ? -1 : 0)),
+  'urban-terrace-soiree': [HOUSEWARMING_EXTRA_PRESETS['urban-skyline'], ...OCCASION_PRESETS.housewarming.slice(0, 3)],
   'coastal-breeze-home': OCCASION_PRESETS.housewarming.slice().sort((a) => (a.id === 'coastal-seaglass' ? -1 : 0)),
   'studio54-disco-glam': OCCASION_PRESETS.party.slice().sort((a) => (a.id === 'disco-chrome' ? -1 : 0)),
   'speakeasy-roaring-twenties': OCCASION_PRESETS.party.slice().sort((a) => (a.id === 'speakeasy-amber' ? -1 : 0)),
@@ -1112,7 +1125,7 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
         music_title: 'Morning Flute & Warm Hearth Suite',
         music_url: '',
         music_autoplay: true,
-        share_image: OCCASION_HERO_IMAGES.housewarming,
+        share_image: HOUSEWARMING_HERO_IMAGES.hearth,
         share_description: 'Come bless our new home "Aashiyana" for Griha Pravesh Puja & Housewarming Lunch!',
       },
       hero: {
@@ -1126,7 +1139,7 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
         invite_line: 'Join us for morning Griha Pravesh prayers, mango-leaf toran ribbons, guided home tours, and a joyful festive feast.',
         wedding_date: '2027-04-10',
         wedding_city: 'Gurugram, NCR',
-        hero_photo: OCCASION_HERO_IMAGES.housewarming,
+        hero_photo: HOUSEWARMING_HERO_IMAGES.hearth,
         hashtag: '#AashiyanaGrihaPravesh',
       },
       countdown: {
@@ -1171,7 +1184,7 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
         ],
       },
       story: {
-        story_title: 'From Blueprint to Aashiyana',
+        story_title: 'Home Story & Photo Gallery',
         story_text:
           'Every beam, terracotta tile, and courtyard basil planter holds a story of patience and joy.\n\nWe saved the very best corner for shared chai mornings with all of you.',
         milestones_heading: 'Building Our Sanctuary',
@@ -1204,14 +1217,18 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
             id: makeUuid('1004', '21'),
             album_name: 'Home & Hearth',
             caption: 'Warm light and festive marigolds',
-            cover_photo: OCCASION_HERO_IMAGES.housewarming,
+            cover_photo: HOUSEWARMING_HERO_IMAGES.hearth,
             photos: [
-              { id: makeUuid('1004', '31'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Carved entryway & mango-leaf toran' },
+              { id: makeUuid('1004', '31'), image: HOUSEWARMING_HERO_IMAGES.hearth, caption: 'Carved entryway, brass Kalash & marigold toran' },
+              { id: makeUuid('1004', '32'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Sunlit verandah steps ready for guests' },
+              { id: makeUuid('1004', '33'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Evening courtyard feast table' },
             ],
           },
         ],
         photos: [
-          { id: makeUuid('1004', '31'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Carved entryway & toran', album: 'Home & Hearth' },
+          { id: makeUuid('1004', '31'), image: HOUSEWARMING_HERO_IMAGES.hearth, caption: 'Carved entryway, brass Kalash & marigold toran', album: 'Home & Hearth' },
+          { id: makeUuid('1004', '32'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Sunlit verandah steps ready for guests', album: 'Home & Hearth' },
+          { id: makeUuid('1004', '33'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Evening courtyard feast table', album: 'Home & Hearth' },
         ],
       },
       video: {
@@ -1224,7 +1241,7 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
             video_category: 'Home Film',
             video_source: 'link',
             video_url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
-            thumbnail: OCCASION_HERO_IMAGES.housewarming,
+            thumbnail: HOUSEWARMING_HERO_IMAGES.hearth,
             video_caption: 'Steps to our brand new doorway.',
           },
         ],
@@ -4307,47 +4324,255 @@ const THEME_SAMPLE_PATCHES: Record<
     },
   },
   'scandi-minimal-haven': {
-    settings: { theme_color: 'nordic-olive', music_title: 'Warm Acoustic Hearth' },
+    settings: { theme_color: 'nordic-olive', music_title: 'Warm Acoustic Hearth', share_image: HOUSEWARMING_HERO_IMAGES.scandi },
     hero: {
-      blessing_line: 'SANCTUARY OF CALM & LIGHT',
-      intro_line: 'Welcome inside our new minimalist haven hosted by',
+      blessing_line: 'MODERN NORDIC SANCTUARY • OPEN HOUSE',
+      intro_line: 'Step inside our minimalist daylight sanctuary hosted by',
       partner1_name: 'Aarav & Maya',
-      partner2_name: 'Olive Grove Loft',
-      tagline: 'Warm linen, hand-thrown ceramics & sunlit mornings together',
+      partner2_name: 'Olive Grove Residence',
+      partner1_full_name: 'Aarav & Maya Nair',
+      partner2_full_name: 'Villa 14, Olive Grove',
+      tagline: 'White oak beams, sage linen & slow sunlit mornings together',
+      invite_line: 'Unpack with us over artisan pour-over coffee, botanical brunch boards, and serene Nordic architecture.',
+      wedding_city: 'Bengaluru',
+      hero_photo: HOUSEWARMING_HERO_IMAGES.scandi,
       hashtag: '#ScandiSanctuary',
+    },
+    countdown: {
+      countdown_label: 'Open House Begins In',
+    },
+    story: {
+      story_title: 'Home Story & Photo Gallery',
+      story_text: 'From quiet morning sunlight across pale oak floorboards to curated stoneware, our calm sanctuary is ready for slow conversations.',
+    },
+    events: [
+      {
+        name: 'Daylight Open House & Pour-Over Bar',
+        venueName: 'Olive Grove Residence — Villa 14',
+        venueAddress: 'Whitefield Oak Lane, Bengaluru',
+        venueCity: 'Bengaluru',
+        venueAreaPublic: 'Whitefield, Bengaluru',
+        posterImageUrl: HOUSEWARMING_HERO_IMAGES.scandi,
+      },
+      {
+        name: 'Botanical Brunch & Acoustic Courtyard',
+        venueName: 'Olive Grove Timber Deck',
+        venueAddress: 'Whitefield Oak Lane, Bengaluru',
+        venueCity: 'Bengaluru',
+        venueAreaPublic: 'Whitefield, Bengaluru',
+        posterImageUrl: OCCASION_HERO_IMAGES.family_celebration,
+      },
+    ],
+    footer: { footer_names: 'Olive Grove Residence • Bengaluru' },
+    gallery: {
+      gallery_title: 'Home Story & Photo Gallery',
+      albums: [
+        {
+          id: makeUuid('1004', '22'),
+          album_name: 'Oak & Sage Living',
+          caption: 'Light-filled modern Nordic corners',
+          cover_photo: HOUSEWARMING_HERO_IMAGES.scandi,
+          photos: [
+            { id: makeUuid('1004', '34'), image: HOUSEWARMING_HERO_IMAGES.scandi, caption: 'Sunlit oak beams & travertine table' },
+            { id: makeUuid('1004', '35'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Morning coffee corner & eucalyptus' },
+            { id: makeUuid('1004', '36'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Dining room ready for brunch guests' },
+          ],
+        },
+      ],
+      photos: [
+        { id: makeUuid('1004', '34'), image: HOUSEWARMING_HERO_IMAGES.scandi, caption: 'Sunlit oak beams & travertine table', album: 'Oak & Sage Living' },
+        { id: makeUuid('1004', '35'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Morning coffee corner & eucalyptus', album: 'Oak & Sage Living' },
+        { id: makeUuid('1004', '36'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Dining room ready for brunch guests', album: 'Oak & Sage Living' },
+      ],
     },
   },
   'rajasthani-jharokha-griha': {
-    settings: { theme_color: 'haveli-saffron', music_title: 'Morning Shehnai & Manganiyar' },
+    settings: { theme_color: 'haveli-saffron', music_title: 'Morning Shehnai & Manganiyar', share_image: HOUSEWARMING_HERO_IMAGES.jharokha },
     hero: {
       blessing_line: 'शुभ गृह प्रवेश • HAVELI BLESSINGS',
       intro_line: 'With elders’ blessings, step beneath our carved sandstone arch with',
       partner1_name: 'The Rathore Family',
       partner2_name: 'Surya Niwas Haveli',
-      tagline: 'Brass kalash, fragrant marigolds & timeless Rajasthani hospitality',
+      partner1_full_name: 'Devendra & Gayatri Rathore',
+      partner2_full_name: 'Plot 42, Civil Lines',
+      tagline: 'Carved sandstone jharokhas, peacock lanterns & timeless Rajput hospitality',
+      invite_line: 'Join us for Vastu Shanti chants beneath carved sandstone jharokhas followed by a traditional royal courtyard feast.',
+      wedding_city: 'Jaipur',
+      hero_photo: HOUSEWARMING_HERO_IMAGES.jharokha,
       hashtag: '#SuryaNiwasGriha',
+    },
+    countdown: {
+      countdown_label: 'Auspicious Muhurat Countdown',
+    },
+    story: {
+      story_title: 'Home Story & Photo Gallery',
+      story_text: 'Hand-chiselled Agra sandstone arches, swinging teak jhula bolsters, and floating brass urli petals welcome our dearest loved ones.',
+    },
+    events: [
+      {
+        name: 'Vastu Havan & Haveli Threshold Puja',
+        venueName: 'Surya Niwas Haveli — Main Arch',
+        venueAddress: 'Plot 42, Civil Lines, Jaipur',
+        venueCity: 'Jaipur',
+        venueAreaPublic: 'Civil Lines, Jaipur',
+        posterImageUrl: HOUSEWARMING_HERO_IMAGES.jharokha,
+      },
+      {
+        name: 'Royal Courtyard Feast & Shehnai',
+        venueName: 'Surya Niwas Courtyard',
+        venueAddress: 'Plot 42, Civil Lines, Jaipur',
+        venueCity: 'Jaipur',
+        venueAreaPublic: 'Civil Lines, Jaipur',
+        posterImageUrl: OCCASION_HERO_IMAGES.family_celebration,
+      },
+    ],
+    footer: { footer_names: 'Surya Niwas Haveli • Jaipur' },
+    gallery: {
+      gallery_title: 'Home Story & Photo Gallery',
+      albums: [
+        {
+          id: makeUuid('1004', '23'),
+          album_name: 'Jharokha Courtyard',
+          caption: 'Twilight brass lanterns & sandstone arches',
+          cover_photo: HOUSEWARMING_HERO_IMAGES.jharokha,
+          photos: [
+            { id: makeUuid('1004', '37'), image: HOUSEWARMING_HERO_IMAGES.jharokha, caption: 'Cusped sandstone jharokha & jasmine urli' },
+            { id: makeUuid('1004', '38'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Ceremonial courtyard threshold' },
+            { id: makeUuid('1004', '39'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Royal banquet table beneath arches' },
+          ],
+        },
+      ],
+      photos: [
+        { id: makeUuid('1004', '37'), image: HOUSEWARMING_HERO_IMAGES.jharokha, caption: 'Cusped sandstone jharokha & jasmine urli', album: 'Jharokha Courtyard' },
+        { id: makeUuid('1004', '38'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Ceremonial courtyard threshold', album: 'Jharokha Courtyard' },
+        { id: makeUuid('1004', '39'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Royal banquet table beneath arches', album: 'Jharokha Courtyard' },
+      ],
     },
   },
   'urban-terrace-soiree': {
-    settings: { theme_color: 'terracotta-brass', music_title: 'City Dusk Chillhop' },
+    settings: { theme_color: 'urban-skyline', music_title: 'Skyline Dusk Chillhop', share_image: HOUSEWARMING_HERO_IMAGES.urban },
     hero: {
-      blessing_line: 'SKYLINE LOFT • OPEN HOUSE',
-      intro_line: 'Raise a housewarming spritz on the terrace with',
+      blessing_line: 'SKYLINE LOFT • NEW HOUSE KEYS',
+      intro_line: 'Raise a champagne coupe on the rooftop terrace with',
       partner1_name: 'Nikhil & Rhea',
       partner2_name: 'Penthouse 9B',
-      tagline: 'Barefoot sunsets, string lights & vinyl records spinning in our new loft',
+      partner1_full_name: 'Nikhil Rao & Rhea Kapoor',
+      partner2_full_name: 'Skyline Tower, Bandra',
+      tagline: 'Barefoot sunsets, architectural skyline views & vinyl records spinning in our new loft',
+      invite_line: 'Step off the private lift for sunset aperitifs, architectural house tours, and evening chillhop sets above the city.',
+      wedding_city: 'Mumbai',
+      hero_photo: HOUSEWARMING_HERO_IMAGES.urban,
       hashtag: '#LoftHousewarming',
+    },
+    countdown: {
+      countdown_label: 'Penthouse Doors Open In',
+    },
+    story: {
+      story_title: 'Home Story & Photo Gallery',
+      story_text: 'From blueprint concrete columns to our glass skyline terrace, we designed a home built for late-night vinyl sessions and lifelong friends.',
+    },
+    events: [
+      {
+        name: 'Private Loft Tour & Key Toast',
+        venueName: 'Penthouse 9B — Skyline Tower',
+        venueAddress: 'Bandra-Kurla Complex, Mumbai',
+        venueCity: 'Mumbai',
+        venueAreaPublic: 'BKC, Mumbai',
+        posterImageUrl: HOUSEWARMING_HERO_IMAGES.urban,
+      },
+      {
+        name: 'Rooftop Firepit & Sunset Bites',
+        venueName: 'Penthouse 9B Sky Terrace',
+        venueAddress: 'Bandra-Kurla Complex, Mumbai',
+        venueCity: 'Mumbai',
+        venueAreaPublic: 'BKC, Mumbai',
+        posterImageUrl: OCCASION_HERO_IMAGES.family_celebration,
+      },
+    ],
+    footer: { footer_names: 'Penthouse 9B • Mumbai' },
+    gallery: {
+      gallery_title: 'Home Story & Photo Gallery',
+      albums: [
+        {
+          id: makeUuid('1004', '24'),
+          album_name: 'Skyline Penthouse 9B',
+          caption: 'Blue hour glass terrace & firepit lounge',
+          cover_photo: HOUSEWARMING_HERO_IMAGES.urban,
+          photos: [
+            { id: makeUuid('1004', '42'), image: HOUSEWARMING_HERO_IMAGES.urban, caption: 'Twilight skyline deck & sunken hearth' },
+            { id: makeUuid('1004', '43'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Warm interior lounge bar' },
+            { id: makeUuid('1004', '44'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Housewarming toast with close friends' },
+          ],
+        },
+      ],
+      photos: [
+        { id: makeUuid('1004', '42'), image: HOUSEWARMING_HERO_IMAGES.urban, caption: 'Twilight skyline deck & sunken hearth', album: 'Skyline Penthouse 9B' },
+        { id: makeUuid('1004', '43'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Warm interior lounge bar', album: 'Skyline Penthouse 9B' },
+        { id: makeUuid('1004', '44'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Housewarming toast with close friends', album: 'Skyline Penthouse 9B' },
+      ],
     },
   },
   'coastal-breeze-home': {
-    settings: { theme_color: 'coastal-seaglass', music_title: 'Ocean Breeze Bossa Nova' },
+    settings: { theme_color: 'coastal-seaglass', music_title: 'Peaceful Coastal Hymns', share_image: HOUSEWARMING_HERO_IMAGES.coastal },
     hero: {
-      blessing_line: 'SALT AIR & SUNLIT DECKS',
-      intro_line: 'Drop anchor with us at our new coastal home hosted by',
+      blessing_line: 'CHRISTIAN HOME BLESSING • VILLA WELCOME',
+      intro_line: 'Join us in prayer and coastal hospitality at our newly blessed home with',
       partner1_name: 'The D’Souza Family',
-      partner2_name: 'Villa Azure, Goa',
-      tagline: 'Sea glass mornings, coconut breeze & open veranda hospitality',
-      hashtag: '#CoastalVillaBlessings',
+      partner2_name: 'Villa Grace, Goa',
+      partner1_full_name: 'Mateus & Clara D’Souza',
+      partner2_full_name: 'Baga Creek Sanctuary, North Goa',
+      tagline: 'Let grace, warm hospitality, and coastal serenity bless every threshold of our new home',
+      invite_line: 'Join us for our Christian home blessing prayer, acoustic hymns, and a warm Goan verandah lunch by the palms.',
+      wedding_city: 'Goa',
+      hero_photo: HOUSEWARMING_HERO_IMAGES.coastal,
+      hashtag: '#VillaGraceBlessing',
+    },
+    countdown: {
+      countdown_label: 'Home Blessing Starts In',
+    },
+    story: {
+      story_title: 'Home Story & Photo Gallery',
+      story_text: 'Whitewashed limestone arches, seafoam wooden shutters, and quiet prayers of thanksgiving turned our coastal house into a blessed sanctuary.',
+    },
+    events: [
+      {
+        name: 'Home Blessing Prayer & Hymn Circle',
+        venueName: 'Villa Grace — Whitewashed Verandah',
+        venueAddress: 'Baga Creek Road, North Goa',
+        venueCity: 'Goa',
+        venueAreaPublic: 'Baga Creek, North Goa',
+        posterImageUrl: HOUSEWARMING_HERO_IMAGES.coastal,
+      },
+      {
+        name: 'Coastal Family Lunch & Fellowship',
+        venueName: 'Villa Grace Palm Verandah',
+        venueAddress: 'Baga Creek Road, North Goa',
+        venueCity: 'Goa',
+        venueAreaPublic: 'Baga Creek, North Goa',
+        posterImageUrl: OCCASION_HERO_IMAGES.family_celebration,
+      },
+    ],
+    footer: { footer_names: 'Villa Grace • North Goa' },
+    gallery: {
+      gallery_title: 'Home Story & Photo Gallery',
+      albums: [
+        {
+          id: makeUuid('1004', '25'),
+          album_name: 'Goan Verandah Blessing',
+          caption: 'Sunlit arches, olive sprigs & ocean breezes',
+          cover_photo: HOUSEWARMING_HERO_IMAGES.coastal,
+          photos: [
+            { id: makeUuid('1004', '45'), image: HOUSEWARMING_HERO_IMAGES.coastal, caption: 'Whitewashed verandah arches overlooking palms' },
+            { id: makeUuid('1004', '46'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Candlelight blessing & olive wreath corner' },
+            { id: makeUuid('1004', '47'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Goan coastal verandah lunch table' },
+          ],
+        },
+      ],
+      photos: [
+        { id: makeUuid('1004', '45'), image: HOUSEWARMING_HERO_IMAGES.coastal, caption: 'Whitewashed verandah arches overlooking palms', album: 'Goan Verandah Blessing' },
+        { id: makeUuid('1004', '46'), image: OCCASION_HERO_IMAGES.housewarming, caption: 'Candlelight blessing & olive wreath corner', album: 'Goan Verandah Blessing' },
+        { id: makeUuid('1004', '47'), image: OCCASION_HERO_IMAGES.family_celebration, caption: 'Goan coastal verandah lunch table', album: 'Goan Verandah Blessing' },
+      ],
     },
   },
   'tropical-sunset-luau': {
@@ -4647,7 +4872,7 @@ const SECTION_LABEL_OVERRIDES: Partial<
   },
   housewarming: {
     family: { label: 'Homeowners & Elders', navLabel: 'Hosts' },
-    story: { label: 'Home Journey', navLabel: 'Home Story' },
+    story: { label: 'Home Story & Photo Gallery', navLabel: 'Home Story' },
     events: { label: 'Puja & Open House', navLabel: 'Schedule' },
     guestbook: { label: 'Home Blessings', navLabel: 'Blessings' },
   },
@@ -4681,6 +4906,7 @@ const SECTION_LABEL_OVERRIDES: Partial<
 const BIRTHDAY_EXCLUDED_SECTION_KEYS = new Set(['welcome', 'family', 'gallery', 'guest_info']);
 const ANNIVERSARY_EXCLUDED_SECTION_KEYS = new Set(['gallery']);
 const BABY_SHOWER_EXCLUDED_SECTION_KEYS = new Set(['gallery']);
+const HOUSEWARMING_EXCLUDED_SECTION_KEYS = new Set(['gallery']);
 
 export function getOccasionSectionConfig(occasionType?: string | null): SectionRegistryConfig[] {
   const key = normalizeOccasionKey(occasionType);
@@ -4697,6 +4923,8 @@ export function getOccasionSectionConfig(occasionType?: string | null): SectionR
     baseList = INVITATION_SECTION_CONFIG.filter((sec) => !ANNIVERSARY_EXCLUDED_SECTION_KEYS.has(sec.key));
   } else if (key === 'baby_shower') {
     baseList = INVITATION_SECTION_CONFIG.filter((sec) => !BABY_SHOWER_EXCLUDED_SECTION_KEYS.has(sec.key));
+  } else if (key === 'housewarming') {
+    baseList = INVITATION_SECTION_CONFIG.filter((sec) => !HOUSEWARMING_EXCLUDED_SECTION_KEYS.has(sec.key));
   } else {
     baseList = [...INVITATION_SECTION_CONFIG];
   }
@@ -4771,6 +4999,8 @@ const FIELD_LABEL_OVERRIDES: Partial<
     'hero.partner2_name': { label: 'New Home Name (Optional)', required: false },
     'hero.wedding_date': { label: 'Housewarming / Griha Pravesh Date' },
     'hero.hashtag': { label: 'Housewarming Hashtag' },
+    'story.story_title': { label: 'Home Story & Gallery Title' },
+    'story.story_text': { label: 'Home Story / Journey' },
     'rsvp.ask_message_to_couple': { label: 'Ask Blessing Note for Home' },
   },
   party: {

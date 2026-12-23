@@ -1,0 +1,22 @@
+.ih-hearth-sandstone.ih-stage-root {
+  background-color: var(--occ-bg);
+  background-image:
+    radial-gradient(circle at 14% 8%, rgba(201, 138, 24, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 86% 14%, rgba(125, 30, 23, 0.07) 0%, transparent 44%);
+}
+
+.hh-arch-frame {
+  position: relative;
+  border: 1.5px solid rgba(201, 138, 24, 0.50);
+  box-shadow:
+    0 24px 55px -20px rgba(125, 30, 23, 0.22),
+    inset 0 0 0 6px rgba(255, 252, 245, 0.90),
+    inset 0 0 0 7px rgba(201, 138, 24, 0.34);
+}
+
+.hh-kumkum-badge {
+  background: linear-gradient(135deg, #F8E5BE 0%, #FFF9EC 100%);
+  border: 1px solid rgba(125, 30, 23, 0.28);
+  color: #7D1E17;
+}
+

@@ -71,11 +71,11 @@ const TEMPLATE_NAMES: Record<string, string> = {
   'sunshine-meadow-shower': 'Here Comes The Sun',
   'boho-rainbow-miracle': 'Boho Rainbow Miracle',
   // Housewarming
-  'hearth-heritage': 'Hearth & Heritage',
+  'hearth-heritage': 'Hearth & Heritage (Hindu Griha Pravesh)',
   'scandi-minimal-haven': 'Scandi Minimalist Sanctuary',
-  'rajasthani-jharokha-griha': 'Rajasthani Jharokha Griha',
-  'urban-terrace-soiree': 'Urban Terrace Loft',
-  'coastal-breeze-home': 'Coastal Sea Breeze Haven',
+  'rajasthani-jharokha-griha': 'Swarnim Haveli — Jharokha Griha',
+  'urban-terrace-soiree': 'Urban Skyline Penthouse',
+  'coastal-breeze-home': 'Villa Grace — Christian Home Blessing',
   // Party
   'midnight-soiree': 'Velvet Midnight Soirée',
   'tropical-sunset-luau': 'Tropical Sunset Luau',

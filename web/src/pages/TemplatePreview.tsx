@@ -6,6 +6,7 @@ import {
   ANNIVERSARY_MAX_EVENTS,
   BABY_SHOWER_MAX_EVENTS,
   BIRTHDAY_MAX_EVENTS,
+  HOUSEWARMING_MAX_EVENTS,
   getOccasionSampleData,
   getOccasionThemePresets,
   MASTER_WEDDING_CUSTOM_FIELDS,
@@ -973,8 +974,8 @@ export const DEMO_DATA: Record<string, any> = {
   'hearth-heritage': {
     couple: {
       groom: 'The Sharma Family',
-      bride: '',
-      tagline: 'New Home, New Memories, Boundless Love & Blessings',
+      bride: 'Aashiyana',
+      tagline: 'Bricks build a house; your warmth, footsteps & blessings turn it into a home',
     },
     events: [
       {
@@ -1358,87 +1359,87 @@ export const DEMO_DATA: Record<string, any> = {
   },
   'scandi-minimal-haven': {
     couple: {
-      groom: 'Dhruv & Alisha',
-      bride: '',
-      tagline: 'A warm sanctuary of peace, coffee, and quiet joy'
+      groom: 'Aarav & Maya',
+      bride: 'Olive Grove Residence',
+      tagline: 'White oak beams, sage linen & slow sunlit mornings together',
     },
     events: [
       {
         key: 'celebration-event',
-        title: 'Scandi Minimalist Sanctuary',
+        title: 'Daylight Open House & Botanical Brunch',
         date: '2027-08-15',
-        time: '6:30 PM',
-        venue: 'The Grand Celebration Pavilion',
-        address: 'Palace Road, Mumbai',
+        time: '11:30 AM',
+        venue: 'Olive Grove Residence',
+        address: 'Villa 14, Palm Grove, Bengaluru',
         mapUrl: 'https://maps.google.com',
-        description: 'Nordic warm minimalism, olive linen, and brass house key sanctuary housewarming'
+        description: 'Architectural home tour, artisan pour-over coffee bar, and botanical brunch.'
       }
     ],
     gallery: [],
-    message: 'Nordic warm minimalism, olive linen, and brass house key sanctuary housewarming'
+    message: 'Daylight white-oak & botanical sage Scandinavian minimalist architectural home warming suite'
   },
   'rajasthani-jharokha-griha': {
     couple: {
       groom: 'The Rathore Family',
-      bride: '',
-      tagline: 'May this abode resonate with peace, prosperity, and auspicious footsteps'
+      bride: 'Surya Niwas Haveli',
+      tagline: 'Carved sandstone jharokhas, peacock lanterns & auspicious elders’ blessings',
     },
     events: [
       {
         key: 'celebration-event',
-        title: 'Rajasthani Jharokha Griha',
+        title: 'Haveli Vastu Havan & Royal Feast',
         date: '2027-08-15',
-        time: '6:30 PM',
-        venue: 'The Grand Celebration Pavilion',
-        address: 'Palace Road, Mumbai',
+        time: '9:30 AM',
+        venue: 'Surya Niwas Haveli',
+        address: 'Plot 42, Civil Lines, Jaipur',
         mapUrl: 'https://maps.google.com',
-        description: 'Royal Jaipur Haveli Griha Pravesh with carved jharokha arches, kalash seal, and sacred shehnai'
+        description: 'Traditional midnight-indigo & marigold Rajput haveli Griha Pravesh with carved jharokha arches and sacred shehnai'
       }
     ],
     gallery: [],
-    message: 'Royal Jaipur Haveli Griha Pravesh with carved jharokha arches, kalash seal, and sacred shehnai'
+    message: 'Traditional midnight-indigo & marigold Rajput haveli Griha Pravesh with carved jharokha arches and sacred shehnai'
   },
   'urban-terrace-soiree': {
     couple: {
-      groom: 'Kunal & Maya',
-      bride: '',
-      tagline: 'High above the bustling city, we have found our quiet perch'
+      groom: 'Nikhil & Rhea',
+      bride: 'Penthouse 9B',
+      tagline: 'Barefoot sunsets, architectural skyline views & vinyl records spinning in our new loft',
     },
     events: [
       {
         key: 'celebration-event',
-        title: 'Urban Terrace Loft',
+        title: 'Skyline Loft Sundowner & Key Toast',
         date: '2027-08-15',
         time: '6:30 PM',
-        venue: 'The Grand Celebration Pavilion',
-        address: 'Palace Road, Mumbai',
+        venue: 'Penthouse 9B, Skyline Tower',
+        address: 'Bandra-Kurla Complex, Mumbai',
         mapUrl: 'https://maps.google.com',
-        description: 'City view loft and rooftop patio housewarming with copper lights and skyline sundowners'
+        description: 'Obsidian-slate & brushed brass modern penthouse housewarming with satin key-keepsake box unboxing video reveal'
       }
     ],
     gallery: [],
-    message: 'City view loft and rooftop patio housewarming with copper lights and skyline sundowners'
+    message: 'Obsidian-slate & brushed brass modern penthouse housewarming with satin key-keepsake box unboxing video reveal'
   },
   'coastal-breeze-home': {
     couple: {
-      groom: 'Vivek & Priya',
-      bride: '',
-      tagline: 'Listening to the ocean tide from our front porch every morning'
+      groom: "The D'Souza Family",
+      bride: 'Villa Grace, Goa',
+      tagline: 'Let grace, warm hospitality, and coastal serenity bless every threshold of our new home',
     },
     events: [
       {
         key: 'celebration-event',
-        title: 'Coastal Sea Breeze Haven',
+        title: 'Home Blessing Prayer & Verandah Lunch',
         date: '2027-08-15',
-        time: '6:30 PM',
-        venue: 'The Grand Celebration Pavilion',
-        address: 'Palace Road, Mumbai',
+        time: '12:00 PM',
+        venue: 'Villa Grace',
+        address: 'Baga Creek Verandah, North Goa',
         mapUrl: 'https://maps.google.com',
-        description: 'Sea glass, anchor token, and sunlit coastal deck villa housewarming'
+        description: 'Sunlit coastal chalk-aqua Christian home blessing with wax-sealed olive envelope video reveal and prayer candle ritual'
       }
     ],
     gallery: [],
-    message: 'Sea glass, anchor token, and sunlit coastal deck villa housewarming'
+    message: 'Sunlit coastal chalk-aqua Christian home blessing with wax-sealed olive envelope video reveal and prayer candle ritual'
   },
   'tropical-sunset-luau': {
     couple: {
@@ -2016,8 +2017,8 @@ const TEMPLATE_INFO: Record<string, any> = {
     themeId: 'baba0001-3333-4444-9999-ce1e5t1a1001'
   },
   'hearth-heritage': {
-    name: 'Hearth & Heritage',
-    description: 'Warm Griha Pravesh theme with terracotta warmth, glowing brass diya, auspicious mango leaf toran, and house tour feast',
+    name: 'Hearth & Heritage (Hindu Griha Pravesh)',
+    description: 'Sunlit sandstone & kumkum Hindu Vedic Griha Pravesh with carved teak doors video reveal, brass kalash & interactive threshold diya',
     category: 'housewarming',
     themeId: 'h005e001-4444-5555-9999-hearthher101'
   },
@@ -2215,25 +2216,25 @@ const TEMPLATE_INFO: Record<string, any> = {
   },
   'scandi-minimal-haven': {
     name: 'Scandi Minimalist Sanctuary',
-    description: 'Nordic warm minimalism, olive linen, and brass house key sanctuary housewarming',
+    description: 'Daylight white-oak & botanical sage Scandinavian minimalist architectural home warming suite',
     category: 'housewarming',
     themeId: 'h005e002-4444-5555-9999-scandimin001'
   },
   'rajasthani-jharokha-griha': {
-    name: 'Rajasthani Jharokha Griha',
-    description: 'Royal Jaipur Haveli Griha Pravesh with carved jharokha arches, kalash seal, and sacred shehnai',
+    name: 'Swarnim Haveli — Jharokha Griha',
+    description: 'Traditional midnight-indigo & marigold Rajput haveli Griha Pravesh with carved jharokha arches and sacred shehnai',
     category: 'housewarming',
     themeId: 'h005e003-4444-5555-9999-jharokhagr01'
   },
   'urban-terrace-soiree': {
-    name: 'Urban Terrace Loft',
-    description: 'City view loft and rooftop patio housewarming with copper lights and skyline sundowners',
+    name: 'Urban Skyline Penthouse',
+    description: 'Obsidian-slate & brushed brass modern penthouse housewarming with satin key-keepsake box unboxing video reveal',
     category: 'housewarming',
     themeId: 'h005e004-4444-5555-9999-urbanloft001'
   },
   'coastal-breeze-home': {
-    name: 'Coastal Sea Breeze Haven',
-    description: 'Sea glass, anchor token, and sunlit coastal deck villa housewarming',
+    name: 'Villa Grace — Christian Home Blessing',
+    description: 'Sunlit coastal chalk-aqua Christian home blessing with wax-sealed olive envelope video reveal and prayer candle ritual',
     category: 'housewarming',
     themeId: 'h005e005-4444-5555-9999-coastalbreez'
   },
@@ -2501,6 +2502,8 @@ export default function TemplatePreview() {
               ? rawEventsList.slice(0, ANNIVERSARY_MAX_EVENTS)
               : effectiveCategory === 'baby_shower'
               ? rawEventsList.slice(0, BABY_SHOWER_MAX_EVENTS)
+              : effectiveCategory === 'housewarming'
+              ? rawEventsList.slice(0, HOUSEWARMING_MAX_EVENTS)
               : rawEventsList;
           const adapted = adaptInvitationToTemplateData({
             title: dbTheme?.name || templateDef.name,

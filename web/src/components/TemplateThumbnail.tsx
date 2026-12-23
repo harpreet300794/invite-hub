@@ -380,20 +380,20 @@ const THUMBNAIL_DATA: Record<string, any> = {
   'hearth-heritage': {
     couple: {
       groom: 'The Sharma Family',
-      bride: '',
-      tagline: 'New Home, New Memories, Boundless Blessings'
+      bride: 'Aashiyana',
+      tagline: 'Bricks build a house; your warmth, footsteps & blessings turn it into a home',
     },
     events: [
       {
         key: 'puja',
-        title: 'Griha Pravesh & Housewarming Feast',
+        title: 'Shubh Griha Pravesh & Kalash Sthapana',
         date: '2027-04-10',
         time: '9:30 AM',
-        venue: 'Our New Home — Aashiyana',
+        venue: 'Aashiyana — Villa 42, Palm Meadows',
       }
     ],
     gallery: [],
-    message: 'Bricks build a house, but love and laughter turn it into a home.'
+    message: 'Join us for morning Griha Pravesh prayers, mango-leaf toran ribbons, guided home tours, and a joyful festive feast.'
   },
   'midnight-soiree': {
     couple: {

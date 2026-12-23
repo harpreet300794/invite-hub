@@ -1,0 +1,17 @@
+.ih-urban-penthouse.ih-stage-root {
+  background-color: var(--occ-bg);
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    radial-gradient(circle at 80% 10%, rgba(242, 201, 125, 0.10) 0%, transparent 45%);
+  background-size: 48px 48px, 48px 48px, 100% 100%;
+}
+
+.ul-glass-frame {
+  position: relative;
+  border: 1.5px solid rgba(242, 201, 125, 0.42);
+  box-shadow:
+    0 28px 70px -22px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(56, 189, 248, 0.22);
+}
+

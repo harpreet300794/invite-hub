@@ -1,0 +1,22 @@
+.ih-coastal-blessing.ih-stage-root {
+  background-color: var(--occ-bg);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(23, 126, 137, 0.10) 0%, transparent 45%),
+    radial-gradient(circle at 88% 16%, rgba(179, 131, 50, 0.08) 0%, transparent 45%);
+}
+
+.cb-chapel-frame {
+  position: relative;
+  border: 1.5px solid rgba(179, 131, 50, 0.44);
+  box-shadow:
+    0 24px 55px -20px rgba(15, 76, 84, 0.18),
+    inset 0 0 0 6px rgba(255, 255, 255, 0.90),
+    inset 0 0 0 7px rgba(15, 76, 84, 0.18);
+}
+
+.cb-seafoam-pill {
+  background: linear-gradient(135deg, #E2F2F2 0%, #FFFFFF 100%);
+  border: 1px solid rgba(15, 76, 84, 0.25);
+  color: #0F4C54;
+}
+

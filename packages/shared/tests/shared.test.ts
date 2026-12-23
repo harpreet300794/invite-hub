@@ -343,6 +343,18 @@ test('@invitehub/shared all non-wedding category & theme sample datasets validat
       );
       assert.ok((dataset.events?.length || 0) <= 2, `${slug} baby_shower sample events must be <= 2`);
       assert.equal(getEffectiveQuotasForOccasion(DEFAULT_INVITATION_QUOTAS, cat).maxEvents, 2);
+    } else if (cat === 'housewarming') {
+      assert.ok(
+        !sections.some((s: any) => s.key === 'gallery'),
+        `${slug} housewarming sections must merge gallery into story and exclude standalone gallery tab`
+      );
+      assert.equal(
+        sections.find((s: any) => s.key === 'story')?.label,
+        'Home Story & Photo Gallery',
+        `${slug} housewarming story tab must be Home Story & Photo Gallery`
+      );
+      assert.ok((dataset.events?.length || 0) <= 2, `${slug} housewarming sample events must be <= 2`);
+      assert.equal(getEffectiveQuotasForOccasion(DEFAULT_INVITATION_QUOTAS, cat).maxEvents, 2);
     } else {
       assert.ok(sections.length >= 14);
       assert.equal(getEffectiveQuotasForOccasion(DEFAULT_INVITATION_QUOTAS, cat).maxEvents, 8);

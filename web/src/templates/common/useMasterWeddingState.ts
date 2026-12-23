@@ -4,6 +4,7 @@ import {
   BABY_SHOWER_MAX_EVENTS,
   BIRTHDAY_INTERACTIVE_SECTIONS,
   BIRTHDAY_MAX_EVENTS,
+  HOUSEWARMING_MAX_EVENTS,
   INVITATION_SECTION_CONFIG,
 } from '@invitehub/shared';
 import api from '../../lib/api';
@@ -115,8 +116,9 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   const isBirthday = occasion === 'birthday';
   const isAnniversary = occasion === 'anniversary';
   const isBabyShower = occasion === 'baby_shower';
-  const hasMergedStoryGallery = isBirthday || isAnniversary || isBabyShower;
-  const isMinimalRsvpOccasion = isBirthday || isAnniversary || isBabyShower;
+  const isHousewarming = occasion === 'housewarming';
+  const hasMergedStoryGallery = isBirthday || isAnniversary || isBabyShower || isHousewarming;
+  const isMinimalRsvpOccasion = isBirthday || isAnniversary || isBabyShower || isHousewarming;
   const isPairOccasion =
     occasion === 'wedding' ||
     occasion === 'engagement' ||
@@ -428,9 +430,11 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
       ? ANNIVERSARY_MAX_EVENTS
       : isBabyShower
       ? BABY_SHOWER_MAX_EVENTS
+      : isHousewarming
+      ? HOUSEWARMING_MAX_EVENTS
       : null;
     return maxAllowedEvents !== null ? filtered.slice(0, maxAllowedEvents) : filtered;
-  }, [data.events, isBirthday, isAnniversary, isBabyShower]);
+  }, [data.events, isBirthday, isAnniversary, isBabyShower, isHousewarming]);
   const hasEvents = isSectionToggleEnabled('events') && visibleEvents.length > 0;
   const weddingDate = heroCfg.wedding_date || visibleEvents[0]?.eventDate || '';
   const weddingCity = heroCfg.wedding_city || visibleEvents[0]?.venueCity || '';
@@ -534,7 +538,15 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
           _origIndex,
           image: String(m.photo),
           caption: [m.label, m.description].filter(isNonEmpty).join(' — '),
-          album: m.date || (isBirthday ? 'Highlights' : isBabyShower ? 'Bump to Cradle' : 'Years Together'),
+          album:
+            m.date ||
+            (isBirthday
+              ? 'Highlights'
+              : isBabyShower
+              ? 'Bump to Cradle'
+              : isHousewarming
+              ? 'Home Story'
+              : 'Years Together'),
         }))
     : [];
   const rawGalleryPhotos: NormalizedPhoto[] = (
@@ -816,6 +828,8 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
               ? 'Years Together'
               : isBabyShower && lang === 'en'
               ? 'Bump to Cradle'
+              : isHousewarming && lang === 'en'
+              ? 'Home Story'
               : t('nav.story'),
         }
       : null,

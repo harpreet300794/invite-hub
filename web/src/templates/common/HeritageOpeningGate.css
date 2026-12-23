@@ -816,6 +816,41 @@
   );
 }
 
+.hg-gate.hg-mode-video.has-dark-closed .hg-closed-top-crest {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(18, 9, 5, 0.72) 0%,
+    rgba(18, 9, 5, 0.36) 72%,
+    rgba(18, 9, 5, 0) 100%
+  );
+}
+
+.hg-gate.hg-mode-video.has-dark-closed .hg-closed-blessing {
+  color: var(--hg-closed-blessing, #fae4a8);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.84);
+}
+
+.hg-gate.hg-mode-video.has-dark-closed .hg-closed-eyebrow {
+  color: rgba(251, 246, 236, 0.9);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.84);
+}
+
+.hg-gate.hg-mode-video.has-dark-closed .hg-closed-names {
+  color: var(--hg-closed-names, #fffdf7);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.88);
+}
+
+.hg-gate.hg-mode-video.has-dark-closed .hg-closed-tagline {
+  color: #fff8ea;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(18, 9, 5, 0.76) 0%,
+    rgba(18, 9, 5, 0.4) 72%,
+    rgba(18, 9, 5, 0) 100%
+  );
+}
+
 /* Filigree CTA Pill (safely clears 360px floating preview checkmark FAB) */
 .hg-filigree-btn {
   pointer-events: auto;

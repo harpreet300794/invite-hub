@@ -47,6 +47,7 @@ export interface HeritageGateThemeConfig {
     bloomTint: string;
     closedNamesColor?: string;
     closedBlessingColor?: string;
+    closedVariant?: 'dark' | 'light';
     closedCrestTopPct?: number;
     closedCtaBottomPct?: number;
     hideSealBadge?: boolean;
@@ -440,6 +441,8 @@ export function HeritageOpeningGate({
       className={`hg-gate hg-mode-${mode} ${
         mode === 'video' ? (hasNativeVideo ? 'is-native-video' : 'is-video-fallback') : ''
       } ${isDarkAlcove ? 'is-dark-alcove' : 'is-light-alcove'} ${
+        palette.closedVariant === 'dark' ? 'has-dark-closed' : ''
+      } ${
         isOpeningOrRevealed ? 'is-opening' : ''
       } ${isRevealed ? 'is-revealed' : ''} ${isExiting ? 'is-exiting' : ''}`}
       data-hg-theme={config.id}

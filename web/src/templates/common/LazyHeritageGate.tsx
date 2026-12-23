@@ -176,3 +176,26 @@ export function buildBabyShowerProclamation(
   };
 }
 
+/**
+ * Extracts housewarming proclamation details keeping host/family primary and home title on milestone line.
+ */
+export function buildHousewarmingProclamation(
+  s: any,
+  data: any,
+  defaultEyebrow: string,
+  defaultHost = 'The Sharma Family',
+  defaultHome = 'Aashiyana'
+): HeritageProclamationInfo {
+  const base = buildMasterProclamation(s, data, defaultEyebrow);
+  const p1 = base.p1 || defaultHost;
+  const p2 = String(base.p2 || (base.p1 ? '' : defaultHome) || '').trim();
+  return {
+    ...base,
+    p1,
+    p2,
+    initial1: s.unicodeInitial(p1, 'H'),
+    initial2: '',
+    p2IsMilestone: Boolean(p2),
+  };
+}
+

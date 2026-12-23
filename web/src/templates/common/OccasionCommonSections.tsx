@@ -82,7 +82,8 @@ export function OccasionBodySections({
   const isBirthday = s.occasion === 'birthday';
   const isAnniversary = s.occasion === 'anniversary';
   const isBabyShower = s.occasion === 'baby_shower';
-  const hasMergedStoryGallery = isBirthday || isAnniversary || isBabyShower;
+  const isHousewarming = s.occasion === 'housewarming';
+  const hasMergedStoryGallery = isBirthday || isAnniversary || isBabyShower || isHousewarming;
   const isComic = layoutVariant === 'comic';
   const isCouture = layoutVariant === 'couture';
   const cardSurfaceClass = isComic
@@ -389,6 +390,8 @@ export function OccasionBodySections({
                   ? 'Years Together & Memories'
                   : isBabyShower
                   ? 'Bump to Cradle & Keepsakes'
+                  : isHousewarming
+                  ? 'Home Story & Keepsakes'
                   : t('story.eyebrow'))}
             </p>
             <h2 className="ih-stage-display text-3xl sm:text-4xl font-semibold text-[var(--occ-ink)] mt-1">
@@ -400,6 +403,8 @@ export function OccasionBodySections({
                   ? 'Years Together & Photo Gallery'
                   : isBabyShower
                   ? 'Bump to Cradle & Photo Gallery'
+                  : isHousewarming
+                  ? 'Home Story & Photo Gallery'
                   : t('story.title'))}
             </h2>
             {(isNonEmpty(s.storyCfg.story_subtitle) ||
@@ -687,7 +692,7 @@ export function OccasionBodySections({
                   rsvpError={s.rsvpError}
                   handleRsvpSubmit={s.handleRsvpSubmit}
                   t={t}
-                  minimalMode={isBirthday || isAnniversary || isBabyShower}
+                  minimalMode={isBirthday || isAnniversary || isBabyShower || isHousewarming}
                   theme={{
                     inputClass:
                       'w-full px-4 py-2.5 rounded-xl bg-[var(--occ-bg)] border border-[var(--occ-border)] text-sm text-[var(--occ-ink)] placeholder:text-[var(--occ-muted)]/70 focus:outline-none focus:border-[var(--occ-accent)] transition',
@@ -979,7 +984,7 @@ export function OccasionBodySections({
           <FloatingMusicButton
             playing={s.musicPlaying}
             onClick={() => s.toggleMusic()}
-            label={s.musicPlaying ? (isBabyShower ? audioLabel : t('audio.playing')) : audioLabel}
+            label={s.musicPlaying ? (isBabyShower || isHousewarming ? audioLabel : t('audio.playing')) : audioLabel}
             musicTitle={s.musicTitle}
             buttonClassName="border-[var(--occ-border)] bg-[var(--occ-surface)] text-[var(--occ-accent)]"
           />

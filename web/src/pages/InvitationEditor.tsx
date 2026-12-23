@@ -246,8 +246,9 @@ export default function InvitationEditorV2() {
   const isBirthday = occasionType === 'birthday';
   const isAnniversary = occasionType === 'anniversary';
   const isBabyShower = occasionType === 'baby_shower';
-  const hasMergedStoryGallery = isBirthday || isAnniversary || isBabyShower;
-  const isMinimalRsvpOccasion = isBirthday || isAnniversary || isBabyShower;
+  const isHousewarming = occasionType === 'housewarming';
+  const hasMergedStoryGallery = isBirthday || isAnniversary || isBabyShower || isHousewarming;
+  const isMinimalRsvpOccasion = isBirthday || isAnniversary || isBabyShower || isHousewarming;
   const effectiveQuotas = useMemo(
     () => getEffectiveQuotasForOccasion(quotas, occasionType),
     [quotas, occasionType]
@@ -1425,6 +1426,8 @@ export default function InvitationEditorV2() {
                     ? `Anniversary invitations support up to ${effectiveQuotas.maxEvents} events.`
                     : isBabyShower
                     ? `Baby Shower invitations support up to ${effectiveQuotas.maxEvents} events.`
+                    : isHousewarming
+                    ? `Housewarming invitations support up to ${effectiveQuotas.maxEvents} events.`
                     : isBirthday
                     ? `Birthday invitations support up to ${effectiveQuotas.maxEvents} party program events.`
                     : `This invitation supports up to ${effectiveQuotas.maxEvents} events.`}{' '}
@@ -1666,7 +1669,14 @@ export default function InvitationEditorV2() {
 
             {activeSection === 'rsvp' && isMinimalRsvpOccasion && (
               <div className="mt-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50 text-xs text-gray-600">
-                {isAnniversary ? 'Anniversary' : isBabyShower ? 'Baby Shower' : 'Birthday'} RSVP uses minimal mode: guests enter their name and select{' '}
+                {isAnniversary
+                  ? 'Anniversary'
+                  : isBabyShower
+                  ? 'Baby Shower'
+                  : isHousewarming
+                  ? 'Housewarming'
+                  : 'Birthday'}{' '}
+                RSVP uses minimal mode: guests enter their name and select{' '}
                 <span className="font-semibold text-gray-800">Joyfully Accepting</span> or{' '}
                 <span className="font-semibold text-gray-800">Regretfully Declining</span>.
               </div>

@@ -31,8 +31,6 @@ const Catalog = {
   SunshineMeadowShower: lazyCatalog('SunshineMeadowShower'),
   ScandiMinimalHaven: lazyCatalog('ScandiMinimalHaven'),
   RajasthaniJharokhaGriha: lazyCatalog('RajasthaniJharokhaGriha'),
-  UrbanTerraceSoiree: lazyCatalog('UrbanTerraceSoiree'),
-  CoastalBreezeHome: lazyCatalog('CoastalBreezeHome'),
   TropicalSunsetLuau: lazyCatalog('TropicalSunsetLuau'),
   Studio54DiscoGlam: lazyCatalog('Studio54DiscoGlam'),
   SpeakeasyRoaringTwenties: lazyCatalog('SpeakeasyRoaringTwenties'),
@@ -75,6 +73,8 @@ const CelestialLullaby = React.lazy(() => import('./celestial-lullaby/Template')
 const RoyalLittlePrincePrincess = React.lazy(() => import('./royal-little-prince-princess/Template'));
 const BohoRainbowMiracle = React.lazy(() => import('./boho-rainbow-miracle/Template'));
 const HearthHeritage = React.lazy(() => import('./hearth-heritage/Template'));
+const CoastalBreezeHome = React.lazy(() => import('./coastal-breeze-home/Template'));
+const UrbanTerraceSoiree = React.lazy(() => import('./urban-terrace-soiree/Template'));
 const MidnightSoiree = React.lazy(() => import('./midnight-soiree/Template'));
 const DivyaMandap = React.lazy(() => import('./divya-mandap/Template'));
 const HeritageReunion = React.lazy(() => import('./heritage-reunion/Template'));
@@ -289,9 +289,9 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     slug: 'hearth-heritage',
     componentName: 'HearthHeritageTemplate',
     themeId: 'h005e001-4444-5555-9999-hearthher101',
-    name: 'Hearth & Heritage',
+    name: 'Hearth & Heritage (Hindu Griha Pravesh)',
     category: 'housewarming',
-    description: 'Warm Griha Pravesh theme with terracotta warmth, glowing brass diya, auspicious mango leaf toran, and house tour feast',
+    description: 'Sunlit sandstone & kumkum Hindu Vedic Griha Pravesh with carved teak doors video reveal, brass kalash & interactive threshold diya',
     component: HearthHeritage,
   },
   'midnight-soiree': {
@@ -582,7 +582,7 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     themeId: 'h005e002-4444-5555-9999-scandimin001',
     name: 'Scandi Minimalist Sanctuary',
     category: 'housewarming',
-    description: 'Nordic warm minimalism, olive linen, and brass house key sanctuary housewarming',
+    description: 'Daylight white-oak & botanical sage Scandinavian minimalist architectural home warming suite',
     component: Catalog.ScandiMinimalHaven,
   },
   'rajasthani-jharokha-griha': {
@@ -590,9 +590,9 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     slug: 'rajasthani-jharokha-griha',
     componentName: 'RajasthaniJharokhaGrihaTemplate',
     themeId: 'h005e003-4444-5555-9999-jharokhagr01',
-    name: 'Rajasthani Jharokha Griha',
+    name: 'Swarnim Haveli — Jharokha Griha',
     category: 'housewarming',
-    description: 'Royal Jaipur Haveli Griha Pravesh with carved jharokha arches, kalash seal, and sacred shehnai',
+    description: 'Traditional midnight-indigo & marigold Rajput haveli Griha Pravesh with carved jharokha arches and sacred shehnai',
     component: Catalog.RajasthaniJharokhaGriha,
   },
   'urban-terrace-soiree': {
@@ -600,20 +600,20 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     slug: 'urban-terrace-soiree',
     componentName: 'UrbanTerraceSoireeTemplate',
     themeId: 'h005e004-4444-5555-9999-urbanloft001',
-    name: 'Urban Terrace Loft',
+    name: 'Urban Skyline Penthouse',
     category: 'housewarming',
-    description: 'City view loft and rooftop patio housewarming with copper lights and skyline sundowners',
-    component: Catalog.UrbanTerraceSoiree,
+    description: 'Obsidian-slate & brushed brass modern penthouse housewarming with satin key-keepsake box unboxing video reveal',
+    component: UrbanTerraceSoiree,
   },
   'coastal-breeze-home': {
     id: 'coastal-breeze-home-01',
     slug: 'coastal-breeze-home',
     componentName: 'CoastalBreezeHomeTemplate',
     themeId: 'h005e005-4444-5555-9999-coastalbreez',
-    name: 'Coastal Sea Breeze Haven',
+    name: 'Villa Grace — Christian Home Blessing',
     category: 'housewarming',
-    description: 'Sea glass, anchor token, and sunlit coastal deck villa housewarming',
-    component: Catalog.CoastalBreezeHome,
+    description: 'Sunlit coastal chalk-aqua Christian home blessing with wax-sealed olive envelope video reveal and prayer candle ritual',
+    component: CoastalBreezeHome,
   },
   'tropical-sunset-luau': {
     id: 'tropical-sunset-luau-01',
@@ -1117,8 +1117,10 @@ export const TEMPLATE_COMPONENTS: Record<string, React.ComponentType<{ data: any
   'boho-rainbow-miracle': BohoRainbowMiracle,
   'ScandiMinimalHavenTemplate': Catalog.ScandiMinimalHaven,
   'RajasthaniJharokhaGrihaTemplate': Catalog.RajasthaniJharokhaGriha,
-  'UrbanTerraceSoireeTemplate': Catalog.UrbanTerraceSoiree,
-  'CoastalBreezeHomeTemplate': Catalog.CoastalBreezeHome,
+  'UrbanTerraceSoireeTemplate': UrbanTerraceSoiree,
+  'urban-terrace-soiree': UrbanTerraceSoiree,
+  'CoastalBreezeHomeTemplate': CoastalBreezeHome,
+  'coastal-breeze-home': CoastalBreezeHome,
   'TropicalSunsetLuauTemplate': Catalog.TropicalSunsetLuau,
   'Studio54DiscoGlamTemplate': Catalog.Studio54DiscoGlam,
   'SpeakeasyRoaringTwentiesTemplate': Catalog.SpeakeasyRoaringTwenties,
