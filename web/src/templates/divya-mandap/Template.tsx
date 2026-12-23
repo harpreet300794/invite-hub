@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { TemplateData } from '../adapter';
 import { useCelebrationState } from '../common/useMasterWeddingState';
@@ -7,8 +7,9 @@ import {
   AmbientCelebrationParticles,
   CelebrationTiltCard3D,
   OccasionCrestSvg,
-  OccasionGate3D,
 } from '../common/OccasionStagePrimitives';
+import { LazyHeritageGate, buildReligiousProclamation } from '../common/LazyHeritageGate';
+import { playCelebrationSfx } from '../common/audio';
 import '../common/occasionStage.css';
 
 const RELIGIOUS_PRESET_VARS: Record<string, Record<string, string>> = {
@@ -113,7 +114,7 @@ export default function DivyaMandapTemplate({ data }: { data: TemplateData }) {
     defaultHeroPhoto: HERO_DEFAULT,
     defaultPreset: 'sandstone-marigold',
     allowedPresets: RELIGIOUS_ALLOWED_PRESETS,
-    revealDelayMs: 680,
+    revealDelayMs: 0,
     occasionType: 'religious',
     musicalScale: 'devotional',
   });
@@ -128,6 +129,26 @@ export default function DivyaMandapTemplate({ data }: { data: TemplateData }) {
     heroCfg.tagline ||
     data.couple?.tagline ||
     'A morning of sacred mantras, glowing brass diyas & sanctified Mahaprasad';
+
+  const gateProclamation = useMemo(
+    () =>
+      buildReligiousProclamation(
+        s,
+        data,
+        heroCfg.blessing_line || '॥ ॐ श्री गणेशाय नमः ॥',
+        devoteeFamily,
+        sacredTitle
+      ),
+    [data, devoteeFamily, heroCfg.blessing_line, s, sacredTitle]
+  );
+
+  const handleGateStartAudio = useCallback(() => {
+    playCelebrationSfx('chime', s.soundEffectsEnabled);
+    const autoplay = Boolean(s.custom.settings?.music_autoplay || data.music?.autoplay);
+    if (autoplay && (s.safeAudioUrl || s.previewMode) && !s.musicPlaying) {
+      s.toggleMusic(true);
+    }
+  }, [data.music?.autoplay, s]);
 
   return (
     <div
@@ -145,21 +166,16 @@ export default function DivyaMandapTemplate({ data }: { data: TemplateData }) {
         </div>
       )}
 
-      {/* 3D Carved Sanctum Doors Portal */}
+      {/* Veo 3.1 Video Opening Gate — Carved Jaipur Sandstone & Marigold Mandap Doors */}
       {!s.curtainOpen && !isThumbnail && (
-        <OccasionGate3D
-          gateStyle="mandap_sanctum"
-          crestKind="sacred_lotus"
+        <LazyHeritageGate
+          themeKey="divya-mandap"
+          proclamation={gateProclamation}
+          openCtaLabel="Enter Sacred Darbar"
           isOpening={s.isOpeningDoor}
-          onOpen={s.handleOpenInvitation}
-          eyebrow={heroCfg.blessing_line || '॥ ॐ श्री गणेशाय नमः ॥'}
-          title={devoteeFamily}
-          subtitle={tagline}
-          metaLine={[sacredTitle, s.formatFriendlyDate(s.weddingDate, s.lang), s.weddingCity]
-            .filter(s.isNonEmpty)
-            .join(' • ')}
-          ctaLabel="Enter Sacred Darbar"
-          badgeEmoji="🙏"
+          hasWatermark={Boolean(s.previewMode && data.previewWatermark !== '')}
+          onStartAudio={handleGateStartAudio}
+          onComplete={s.handleOpenInvitation}
         />
       )}
 
@@ -187,15 +203,25 @@ export default function DivyaMandapTemplate({ data }: { data: TemplateData }) {
             ))}
           </div>
 
-          {s.hasRsvp && (
-            <a
-              href="#section-rsvp"
-              className="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shrink-0 shadow-md transition-transform hover:scale-105"
-              style={{ background: 'var(--occ-btn-bg)', color: 'var(--occ-btn-ink)' }}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={s.replayOpening}
+              title="Replay mandap doors opening video"
+              className="px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[var(--occ-border)] bg-[var(--occ-surface)] text-[var(--occ-ink)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
             >
-              {t('nav.rsvpBtn')}
-            </a>
-          )}
+              &#8635; <span className="hidden sm:inline">Replay Doors</span>
+            </button>
+            {s.hasRsvp && (
+              <a
+                href="#section-rsvp"
+                className="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shrink-0 shadow-md transition-transform hover:scale-105 whitespace-nowrap"
+                style={{ background: 'var(--occ-btn-bg)', color: 'var(--occ-btn-ink)' }}
+              >
+                {t('nav.rsvpBtn')}
+              </a>
+            )}
+          </div>
         </nav>
       )}
 

@@ -222,3 +222,26 @@ export function buildPartyProclamation(
   };
 }
 
+/**
+ * Extracts festival / sacred ceremony proclamation details keeping host family primary and ceremony title on milestone line.
+ */
+export function buildReligiousProclamation(
+  s: any,
+  data: any,
+  defaultEyebrow: string,
+  defaultFamily = 'The Host Family',
+  defaultCeremony = ''
+): HeritageProclamationInfo {
+  const base = buildMasterProclamation(s, data, defaultEyebrow);
+  const p1 = String(base.p1 || data?.title || defaultFamily || '').trim();
+  const p2 = String(base.p2 || (base.p1 ? '' : defaultCeremony) || '').trim();
+  return {
+    ...base,
+    p1,
+    p2,
+    initial1: s.unicodeInitial(p1, 'R'),
+    initial2: '',
+    p2IsMilestone: Boolean(p2),
+  };
+}
+

@@ -1737,6 +1737,8 @@ export const shreeGaneshVandanaConfig: ThemedTemplateConfig = {
   slug: 'shree-ganesh-vandana',
   gateTheme: 'ganesh_mandap',
   gateStyle: 'mandap_sanctum',
+  heritageGateKey: 'shree-ganesh-vandana',
+  replayGateLabel: 'Replay Shagun Box',
   crestKind: 'sacred_lotus',
   particleMood: 'embers_marigold',
   musicalScale: 'devotional',
@@ -1767,7 +1769,7 @@ export const shreeGaneshVandanaConfig: ThemedTemplateConfig = {
     eyebrow: 'ॐ श्री गणेशाय नमः • Shubh Sthapana',
     title: 'Ganpati Bappa Morya',
     subtitle: 'Vakratunda Mahakaya Suryakoti Samaprabha',
-    actionText: 'Seek Blessings',
+    actionText: 'Unbox Puja Shagun',
     iconSvg: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-8 h-8">
         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
@@ -1804,6 +1806,8 @@ export const waheguruAnandBlessingsConfig: ThemedTemplateConfig = {
   slug: 'waheguru-anand-blessings',
   gateTheme: 'waheguru_darbar',
   gateStyle: 'mandap_sanctum',
+  heritageGateKey: 'waheguru-anand-blessings',
+  replayGateLabel: 'Replay Doors',
   crestKind: 'khanda_darbar',
   particleMood: 'embers_marigold',
   musicalScale: 'devotional',
@@ -1834,7 +1838,7 @@ export const waheguruAnandBlessingsConfig: ThemedTemplateConfig = {
     eyebrow: 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ • Sri Akhand Path',
     title: 'Divine Kirtan Darbar',
     subtitle: 'Waheguru Ji Ka Khalsa • Waheguru Ji Ki Fateh',
-    actionText: 'Enter Darbar',
+    actionText: 'Open Darbar Doors',
     iconSvg: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-8 h-8">
         <path d="M12 2v20m-7-7a7 7 0 0114 0m-14-6a7 7 0 0114 0" />
@@ -1871,6 +1875,8 @@ export const cathedralGraceCommunionConfig: ThemedTemplateConfig = {
   slug: 'cathedral-grace-communion',
   gateTheme: 'cathedral_grace',
   gateStyle: 'crystal_monolith',
+  heritageGateKey: 'cathedral-grace-communion',
+  replayGateLabel: 'Replay Seal',
   crestKind: 'stained_dove',
   particleMood: 'aurora_crystals',
   musicalScale: 'orchestral',
@@ -1901,7 +1907,7 @@ export const cathedralGraceCommunionConfig: ThemedTemplateConfig = {
     eyebrow: 'Sacrament of First Holy Communion',
     title: 'Blessed by His Grace',
     subtitle: 'White Lilies, Choir Hymns & Cloister Fellowship',
-    actionText: 'Receive Grace',
+    actionText: 'Unseal Invitation',
     iconSvg: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-8 h-8">
         <path d="M12 2v20M6 8h12" />
@@ -1938,6 +1944,8 @@ export const noorEMehfilNikahEidConfig: ThemedTemplateConfig = {
   slug: 'noor-e-mehfil-nikah-eid',
   gateTheme: 'islamic_mehfil',
   gateStyle: 'mandap_sanctum',
+  heritageGateKey: 'noor-e-mehfil-nikah-eid',
+  replayGateLabel: 'Replay Doors',
   crestKind: 'crescent_noor',
   particleMood: 'stars_clouds',
   musicalScale: 'devotional',
@@ -1968,7 +1976,7 @@ export const noorEMehfilNikahEidConfig: ThemedTemplateConfig = {
     eyebrow: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ • Noor',
     title: 'A Sacred Gathering of Faith',
     subtitle: 'Under The Blessed Crescent Light',
-    actionText: 'View Mehfil',
+    actionText: 'Open Courtyard Doors',
     iconSvg: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-8 h-8">
         <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
@@ -2161,6 +2169,8 @@ export const festiveDiwaliFamilyMilanConfig: ThemedTemplateConfig = {
   slug: 'festive-diwali-family-milan',
   gateTheme: 'diwali_milan',
   gateStyle: 'sanctuary_doors',
+  heritageGateKey: 'festive-diwali-family-milan',
+  replayGateLabel: 'Replay Seal',
   crestKind: 'festive_diya',
   particleMood: 'embers_marigold',
   musicalScale: 'celebration',
@@ -2191,7 +2201,7 @@ export const festiveDiwaliFamilyMilanConfig: ThemedTemplateConfig = {
     eyebrow: 'शुभ दीपावली • Sneh Milan',
     title: 'Festival of Lights & Puja',
     subtitle: 'Shubh Lakshmi Aarti, Diyas & Festive Mithai',
-    actionText: 'Light Diya',
+    actionText: 'Unseal Diwali Card',
     iconSvg: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-8 h-8">
         <path d="M12 2c1 3 3 5 3 8a6 6 0 11-12 0c0-3 2-5 3-8 1 2 2 3 3 3s2-1 3-3z" />

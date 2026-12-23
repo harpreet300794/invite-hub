@@ -22,7 +22,7 @@ import {
   type OccasionParticleMood,
 } from './OccasionStagePrimitives';
 import { OCCASION_HERO_IMAGES, getOccasionSampleData, normalizeOccasionKey } from '@invitehub/shared';
-import { LazyHeritageGate, buildPartyProclamation } from './LazyHeritageGate';
+import { LazyHeritageGate, buildPartyProclamation, buildReligiousProclamation } from './LazyHeritageGate';
 import { playCelebrationSfx } from './audio';
 import './occasionStage.css';
 
@@ -1040,18 +1040,31 @@ export function createThemedTemplate(config: ThemedTemplateConfig) {
           config.heritageGateKey ? (
             <LazyHeritageGate
               themeKey={config.heritageGateKey as any}
-              proclamation={buildPartyProclamation(
-                s,
-                data,
-                heroCfg.blessing_line || config.seal.eyebrow,
-                displayPrimaryName,
-                displaySecondary
-              )}
+              proclamation={
+                occKey === 'religious'
+                  ? buildReligiousProclamation(
+                      s,
+                      data,
+                      heroCfg.blessing_line || config.seal.eyebrow,
+                      displayPrimaryName,
+                      displaySecondary
+                    )
+                  : buildPartyProclamation(
+                      s,
+                      data,
+                      heroCfg.blessing_line || config.seal.eyebrow,
+                      displayPrimaryName,
+                      displaySecondary
+                    )
+              }
               openCtaLabel={config.seal.actionText || t('curtain.openCta')}
               isOpening={s.isOpeningDoor}
               hasWatermark={Boolean(s.previewMode && data.previewWatermark !== '')}
               onStartAudio={() => {
-                playCelebrationSfx('champagne_pop', s.soundEffectsEnabled);
+                playCelebrationSfx(
+                  occKey === 'religious' ? 'chime' : 'champagne_pop',
+                  s.soundEffectsEnabled
+                );
                 const autoplay = Boolean(
                   s.custom.settings?.music_autoplay || data.music?.autoplay
                 );
