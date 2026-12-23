@@ -397,35 +397,35 @@ const THUMBNAIL_DATA: Record<string, any> = {
   },
   'midnight-soiree': {
     couple: {
-      groom: 'Karan Singhania',
-      bride: '',
-      tagline: 'An Exclusive Rooftop Evening of Mixology & Starry Nights'
+      groom: 'Midnight Velvet Soirée',
+      bride: 'Rooftop Edition',
+      tagline: 'Skyline lights, crystal coupes, deep house beats & pure midnight electricity'
     },
     events: [
       {
         key: 'party',
-        title: 'Midnight Rooftop Soirée',
+        title: 'Skyline Cocktails, DJ Set & Midnight Toast',
         date: '2027-06-25',
         time: '8:00 PM',
-        venue: 'The Amber Sky Lounge',
+        venue: 'The Amber Skydeck Lounge',
       }
     ],
     gallery: [],
-    message: 'Leave the routine behind and step into the high-altitude skyline.'
+    message: 'Step past the velvet rope for skyline mixology and curated beats.'
   },
   'divya-mandap': {
     couple: {
       groom: 'The Gupta Family',
-      bride: '',
+      bride: 'Shree Satyanarayan Pooja',
       tagline: 'वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ'
     },
     events: [
       {
         key: 'puja',
-        title: 'Shree Satyanarayan Puja & Mahaprasad',
+        title: 'Ganesh Puja, Satyanarayan Katha & Mahaprasad Feast',
         date: '2027-05-05',
         time: '9:30 AM',
-        venue: 'Shree Mandir Hall',
+        venue: 'Shree Divya Mandap Sanctuary Hall',
       }
     ],
     gallery: [],
@@ -451,21 +451,21 @@ const THUMBNAIL_DATA: Record<string, any> = {
   },
   'aura-grand-gala': {
     couple: {
-      groom: 'The Horizon Gala',
-      bride: 'VIP Honors',
-      tagline: 'An Evening of Distinction, Global Leadership & Vision'
+      groom: 'The Aurora Honors Gala',
+      bride: 'Corporate Black-Tie Edition',
+      tagline: 'Crystal chandeliers, keynote conferral & black-tie banquet'
     },
     events: [
       {
         key: 'gala',
-        title: 'Annual Grand Gala & Honors Ceremony',
+        title: 'Annual Honors Conferral & Plated Gala Banquet',
         date: '2027-12-12',
-        time: '6:30 PM',
-        venue: 'The Imperial Ballroom, The St. Regis',
+        time: '7:00 PM',
+        venue: 'Imperial Ballroom, The St. Regis',
       }
     ],
     gallery: [],
-    message: 'By Royal Invitation Only. Join distinguished patrons and global visionaries.'
+    message: 'By Distinguished Invitation — honoring leadership, vision & philanthropy.'
   }
 };
 

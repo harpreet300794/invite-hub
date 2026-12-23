@@ -227,25 +227,18 @@ test('@invitehub/shared all non-wedding category & theme sample datasets validat
     ['housewarming', 'urban-terrace-soiree'],
     ['housewarming', 'coastal-breeze-home'],
     ['party', 'midnight-soiree'],
-    ['party', 'tropical-sunset-luau'],
-    ['party', 'studio54-disco-glam'],
+    ['party', 'aura-grand-gala'],
     ['party', 'speakeasy-roaring-twenties'],
+    ['party', 'tech-summit-future-vision'],
+    ['party', 'tropical-sunset-luau'],
     ['party', 'poolside-sun-drenched-bash'],
+    ['party', 'studio54-disco-glam'],
     ['religious', 'divya-mandap'],
     ['religious', 'shree-ganesh-vandana'],
     ['religious', 'waheguru-anand-blessings'],
     ['religious', 'cathedral-grace-communion'],
     ['religious', 'noor-e-mehfil-nikah-eid'],
-    ['family_celebration', 'heritage-reunion'],
-    ['family_celebration', 'vintage-roots-family-archive'],
-    ['family_celebration', 'sunlit-picnic-carnival'],
-    ['family_celebration', 'festive-diwali-family-milan'],
-    ['family_celebration', 'generations-anchored-reunion'],
-    ['other', 'aura-grand-gala'],
-    ['other', 'commencement-excellence'],
-    ['other', 'philanthropy-crystal-ball'],
-    ['other', 'tech-summit-future-vision'],
-    ['other', 'bon-voyage-wanderlust'],
+    ['religious', 'festive-diwali-family-milan'],
   ] as const;
 
   const contentSchema = buildInvitationContentSchema();
@@ -253,7 +246,8 @@ test('@invitehub/shared all non-wedding category & theme sample datasets validat
     const dataset = getOccasionSampleData(cat, slug);
     const parsedContent = contentSchema.parse(dataset.customFields);
     assert.ok(parsedContent.hero?.partner1_name, `${slug} hero partner1_name required`);
-    assert.ok((dataset.events?.length || 0) >= 2, `${slug} needs >=2 sample events`);
+    const minEvents = cat === 'party' || cat === 'religious' ? 1 : 2;
+    assert.ok((dataset.events?.length || 0) >= minEvents, `${slug} needs >=${minEvents} sample events`);
     for (const ev of dataset.events) {
       registryEventSchema.parse({
         event_name: ev.name,
@@ -355,11 +349,31 @@ test('@invitehub/shared all non-wedding category & theme sample datasets validat
       );
       assert.ok((dataset.events?.length || 0) <= 2, `${slug} housewarming sample events must be <= 2`);
       assert.equal(getEffectiveQuotasForOccasion(DEFAULT_INVITATION_QUOTAS, cat).maxEvents, 2);
+    } else if (cat === 'party' || cat === 'religious') {
+      assert.ok(
+        !sections.some((s: any) => s.key === 'gallery'),
+        `${slug} ${cat} sections must merge gallery into story and exclude standalone gallery tab`
+      );
+      assert.equal(
+        sections.find((s: any) => s.key === 'story')?.label,
+        cat === 'party' ? 'Highlights & Photo Gallery' : 'Tradition, Seva & Photo Gallery',
+        `${slug} ${cat} story tab must use merged gallery label`
+      );
+      assert.equal(dataset.events?.length, 1, `${slug} ${cat} sample events must be capped at 1`);
+      assert.equal(getEffectiveQuotasForOccasion(DEFAULT_INVITATION_QUOTAS, cat).maxEvents, 1);
+      assert.equal(parsedContent.rsvp?.ask_guest_count, true, `${slug} ${cat} keeps full RSVP options`);
     } else {
       assert.ok(sections.length >= 14);
       assert.equal(getEffectiveQuotasForOccasion(DEFAULT_INVITATION_QUOTAS, cat).maxEvents, 8);
     }
     const fields = applyOccasionFieldOverrides(FIELD_REGISTRY, cat);
+    if (cat === 'party') {
+      assert.equal(
+        fields.find((f: any) => f.key === 'hero.partner1_name')?.label,
+        'Party / Event Title',
+        `${slug} party primary hero field must be Party / Event Title`
+      );
+    }
     const dateField = fields.find((f: any) => f.key === 'hero.wedding_date');
     assert.notEqual(dateField?.label, 'Primary Wedding Date', `${cat} should customize wedding date label`);
   }
@@ -480,8 +494,13 @@ test('@invitehub/shared category search helpers match display labels, compacted 
 
   const cats = findMatchingOccasionCategories('babyshower');
   assert.equal(cats[0]?.id, 'baby_shower');
-  assert.equal(cats[0]?.label, 'Baby Shower');
+  assert.equal(cats[0]?.label, 'Baby Showers');
 
-  const multiCats = findMatchingOccasionCategories('family');
-  assert.equal(multiCats[0]?.id, 'family_celebration');
+  const corpCats = findMatchingOccasionCategories('corporate');
+  assert.equal(corpCats[0]?.id, 'party');
+  assert.equal(corpCats[0]?.label, 'Parties & Events');
+
+  const festCats = findMatchingOccasionCategories('diwali');
+  assert.equal(festCats[0]?.id, 'religious');
+  assert.equal(festCats[0]?.label, 'Festivals & Puja');
 });

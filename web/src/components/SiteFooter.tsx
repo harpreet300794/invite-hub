@@ -55,10 +55,11 @@ export default function SiteFooter({ bottomPad = 'pb-24 sm:pb-12' }: { bottomPad
               <li><Link to="/templates?category=wedding" className="hover:text-[#F3E5AB] transition-colors">Weddings</Link></li>
               <li><Link to="/templates?category=engagement" className="hover:text-[#F3E5AB] transition-colors">Engagements</Link></li>
               <li><Link to="/templates?category=birthday" className="hover:text-[#F3E5AB] transition-colors">Birthdays</Link></li>
-              <li><Link to="/templates?category=baby_shower" className="hover:text-[#F3E5AB] transition-colors">Baby Showers</Link></li>
               <li><Link to="/templates?category=anniversary" className="hover:text-[#F3E5AB] transition-colors">Anniversaries</Link></li>
+              <li><Link to="/templates?category=baby_shower" className="hover:text-[#F3E5AB] transition-colors">Baby Showers</Link></li>
+              <li><Link to="/templates?category=housewarming" className="hover:text-[#F3E5AB] transition-colors">Housewarming</Link></li>
+              <li><Link to="/templates?category=party" className="hover:text-[#F3E5AB] transition-colors">Parties &amp; Events</Link></li>
               <li><Link to="/templates?category=religious" className="hover:text-[#F3E5AB] transition-colors">Festivals &amp; Puja</Link></li>
-              <li><Link to="/templates?category=other" className="hover:text-[#F3E5AB] transition-colors">Corporate Events</Link></li>
             </ul>
           </div>
 

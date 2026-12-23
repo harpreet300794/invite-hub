@@ -534,7 +534,7 @@ export function CelebrationEventPoster3D({
 }) {
   const dateBadge = formatShortBadgeDate(ev.eventDate || ev.date);
   const timeRange = formatEventTimeRange(ev);
-  const posterPhoto = ev.posterImageUrl || fallbackPhoto || OCCASION_HERO_IMAGES.other;
+  const posterPhoto = ev.posterImageUrl || fallbackPhoto || OCCASION_HERO_IMAGES.party;
   const mapUrl = safeHref(ev.mapLink || ev.mapUrl);
 
   return (

@@ -81,15 +81,14 @@ const DEFAULT_STARTER_TEMPLATE = {
 };
 
 const CATEGORIES = [
-  { id: 'wedding', label: 'Wedding 💒' },
-  { id: 'birthday', label: 'Birthday 🎂' },
-  { id: 'anniversary', label: 'Anniversary 💝' },
-  { id: 'baby_shower', label: 'Baby Shower 👶' },
+  { id: 'wedding', label: 'Weddings 💒' },
+  { id: 'engagement', label: 'Engagements 💍' },
+  { id: 'birthday', label: 'Birthdays 🎂' },
+  { id: 'anniversary', label: 'Anniversaries 💝' },
+  { id: 'baby_shower', label: 'Baby Showers 👶' },
   { id: 'housewarming', label: 'Housewarming 🏠' },
-  { id: 'party', label: 'Party 🎉' },
-  { id: 'religious', label: 'Religious 🙏' },
-  { id: 'family_celebration', label: 'Family Celebration 👨‍👩‍👧‍👦' },
-  { id: 'other', label: 'Other 🎊' },
+  { id: 'party', label: 'Parties & Events 🎉' },
+  { id: 'religious', label: 'Festivals & Puja 🙏' },
 ];
 
 const ARCHETYPES = [
@@ -103,12 +102,14 @@ const ARCHETYPES = [
   { id: 'SilverJubileeTemplate', label: 'Silver Jubilee (Polished Sterling, Milestones)', category: 'anniversary' },
   { id: 'CelestialLullabyTemplate', label: 'Celestial Lullaby (Pastel Clouds, Moon & Starlight)', category: 'baby_shower' },
   { id: 'HearthHeritageTemplate', label: 'Hearth & Heritage (Terracotta, Brass Diya)', category: 'housewarming' },
-  { id: 'MidnightSoireeTemplate', label: 'Midnight Soirée (Ultraviolet Neon, VIP Pass, Party)', category: 'party' },
-  { id: 'TropicalSunsetLuauTemplate', label: 'Tropical Sunset Luau (Beach Party, Sundowner)', category: 'party' },
-  { id: 'PoolsideSunDrenchedBashTemplate', label: 'Poolside Sun-Drenched Bash (Summer Beach & Pool)', category: 'party' },
-  { id: 'DivyaMandapTemplate', label: 'Divya Mandap (Vedic Saffron, Glowing Ghee Diyas)', category: 'religious' },
-  { id: 'HeritageReunionTemplate', label: 'Heritage Reunion (Royal Emerald, Banyan Crest)', category: 'family_celebration' },
-  { id: 'AuraGrandGalaTemplate', label: 'Aura Grand Gala (Sapphire Black-Tie, Honors Night)', category: 'other' },
+  { id: 'MidnightSoireeTemplate', label: 'Midnight Soirée (VIP Box Gate, Rooftop Party)', category: 'party' },
+  { id: 'AuraGrandGalaTemplate', label: 'Aura Grand Gala (Wax Envelope Gate, Black-Tie Corporate)', category: 'party' },
+  { id: 'SpeakeasyRoaringTwentiesTemplate', label: 'Roaring 20s Speakeasy (Art Deco Doors Gate)', category: 'party' },
+  { id: 'TechSummitFutureVisionTemplate', label: 'Nexus Executive Summit (Daylight Corporate Forum)', category: 'party' },
+  { id: 'TropicalSunsetLuauTemplate', label: 'Solstice Beach Luau (Beachfront Party)', category: 'party' },
+  { id: 'PoolsideSunDrenchedBashTemplate', label: 'Riviera Pool Club (Daylight Poolside)', category: 'party' },
+  { id: 'DivyaMandapTemplate', label: 'Divya Mandap (Sunlit Sandstone, Vedic Puja)', category: 'religious' },
+  { id: 'FestiveDiwaliFamilyMilanTemplate', label: 'Diwali Sneh Milan (Glowing Diyas, Lakshmi Puja)', category: 'religious' },
 ];
 
 const PROMPT_SUGGESTIONS = [

@@ -25,16 +25,16 @@ export function deterministicUuid(key: string): string {
 }
 
 const CONTENT_TYPES_SEED = [
-  { slug: 'wedding', name: 'Wedding', icon: '💍', sortOrder: 1, supportsMultiEvent: true },
-  { slug: 'engagement', name: 'Engagement', icon: '💎', sortOrder: 2, supportsMultiEvent: true },
-  { slug: 'birthday', name: 'Birthday', icon: '🎂', sortOrder: 3, supportsMultiEvent: true },
-  { slug: 'anniversary', name: 'Anniversary', icon: '🥂', sortOrder: 4, supportsMultiEvent: true },
-  { slug: 'baby_shower', name: 'Baby Shower', icon: '🍼', sortOrder: 5, supportsMultiEvent: false },
-  { slug: 'housewarming', name: 'Housewarming', icon: '🏡', sortOrder: 6, supportsMultiEvent: false },
-  { slug: 'party', name: 'Party & Soirée', icon: '🪩', sortOrder: 7, supportsMultiEvent: true },
-  { slug: 'religious', name: 'Religious Ceremony', icon: '🪔', sortOrder: 8, supportsMultiEvent: true },
-  { slug: 'family_celebration', name: 'Family Celebration', icon: '👨‍👩‍👧‍👦', sortOrder: 9, supportsMultiEvent: true },
-  { slug: 'other', name: 'Corporate & Gala', icon: '✨', sortOrder: 10, supportsMultiEvent: true },
+  { slug: 'wedding', name: 'Weddings', icon: '💍', sortOrder: 1, supportsMultiEvent: true, isActive: true },
+  { slug: 'engagement', name: 'Engagements', icon: '💎', sortOrder: 2, supportsMultiEvent: true, isActive: true },
+  { slug: 'birthday', name: 'Birthdays', icon: '🎂', sortOrder: 3, supportsMultiEvent: true, isActive: true },
+  { slug: 'anniversary', name: 'Anniversaries', icon: '🥂', sortOrder: 4, supportsMultiEvent: true, isActive: true },
+  { slug: 'baby_shower', name: 'Baby Showers', icon: '🍼', sortOrder: 5, supportsMultiEvent: false, isActive: true },
+  { slug: 'housewarming', name: 'Housewarming', icon: '🏡', sortOrder: 6, supportsMultiEvent: false, isActive: true },
+  { slug: 'party', name: 'Parties & Events', icon: '🪩', sortOrder: 7, supportsMultiEvent: false, isActive: true },
+  { slug: 'religious', name: 'Festivals & Puja', icon: '🪔', sortOrder: 8, supportsMultiEvent: false, isActive: true },
+  { slug: 'family_celebration', name: 'Family Celebration', icon: '👨‍👩‍👧‍👦', sortOrder: 9, supportsMultiEvent: true, isActive: false },
+  { slug: 'other', name: 'Corporate & Gala', icon: '✨', sortOrder: 10, supportsMultiEvent: true, isActive: false },
 ] as const;
 
 const SECTIONS_SEED = [
@@ -338,13 +338,20 @@ export async function seedPlatform(
   for (const ct of CONTENT_TYPES_SEED) {
     const ctRow = await prisma.contentType.upsert({
       where: { slug: ct.slug },
-      update: { name: ct.name, icon: ct.icon, sortOrder: ct.sortOrder },
+      update: {
+        name: ct.name,
+        icon: ct.icon,
+        sortOrder: ct.sortOrder,
+        supportsMultiEvent: ct.supportsMultiEvent,
+        isActive: ct.isActive,
+      },
       create: {
         id: deterministicUuid(`content_type:${ct.slug}`),
         slug: ct.slug,
         name: ct.name,
         icon: ct.icon,
         supportsMultiEvent: ct.supportsMultiEvent,
+        isActive: ct.isActive,
         defaultSectionLayout: SECTIONS_SEED.map((s) => s.key),
         isSystem: true,
         sortOrder: ct.sortOrder,
@@ -354,7 +361,7 @@ export async function seedPlatform(
 
     const isPair = ct.slug === 'wedding' || ct.slug === 'engagement' || ct.slug === 'anniversary';
     const fieldsPayload = [
-      { key: 'primaryName', label: isPair ? 'Partner 1 / Groom' : 'Host / Honoree Name', fieldType: FieldType.SHORT_TEXT, uiGroup: 'details', isRequired: true, orderIndex: 1 },
+      { key: 'primaryName', label: isPair ? 'Partner 1 / Groom' : ct.slug === 'party' ? 'Party / Event Title' : 'Host / Honoree Name', fieldType: FieldType.SHORT_TEXT, uiGroup: 'details', isRequired: true, orderIndex: 1 },
       { key: 'secondaryName', label: isPair ? 'Partner 2 / Bride' : 'Co-Host / Subtitle', fieldType: FieldType.SHORT_TEXT, uiGroup: 'details', isRequired: false, orderIndex: 2 },
       { key: 'tagline', label: 'Celebration Tagline', fieldType: FieldType.SHORT_TEXT, uiGroup: 'details', isRequired: false, orderIndex: 3 },
       { key: 'storyContent', label: 'Story & Welcome Note', fieldType: FieldType.RICH_TEXT, uiGroup: 'story', isRequired: false, orderIndex: 4 },
@@ -487,10 +494,10 @@ export async function seedPlatform(
     }
   }
 
-  // 8. Seed All 52 Themes & Commercial TemplatePricing (INR + USD)
+  // 8. Seed All Catalog Themes & Commercial TemplatePricing (INR + USD)
   for (const tpl of CATALOG_TEMPLATES) {
     const archetypeId = archetypeByComponent.get(tpl.componentKey)!;
-    const contentTypeId = contentTypeBySlug.get(tpl.category) || contentTypeBySlug.get('other')!;
+    const contentTypeId = contentTypeBySlug.get(tpl.category) || contentTypeBySlug.get('party')!;
     const occSample =
       tpl.category !== 'wedding'
         ? (() => {

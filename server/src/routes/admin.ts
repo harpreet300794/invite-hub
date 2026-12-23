@@ -166,7 +166,7 @@ async function upsertThemeFromManifest(
 
   const contentType =
     (await db.contentType.findUnique({ where: { slug: raw.category } })) ||
-    (await db.contentType.findUnique({ where: { slug: 'other' } }));
+    (await db.contentType.findUnique({ where: { slug: 'party' } }));
 
   const existing = targetIdOrSlug
     ? await db.theme.findFirst({

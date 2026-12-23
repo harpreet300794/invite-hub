@@ -331,7 +331,9 @@ export function adaptInvitationToTemplateData(input: AdaptInvitationInput): Temp
       : input.occasionType === 'anniversary'
       ? 'Anniversary Gala'
       : input.occasionType === 'party'
-      ? 'Party Celebration'
+      ? 'Party & Event Celebration'
+      : input.occasionType === 'religious'
+      ? 'Sacred Ceremony & Prayers'
       : input.occasionType === 'baby_shower'
       ? 'Baby Shower Ceremony'
       : input.occasionType === 'housewarming'
@@ -383,7 +385,9 @@ export function adaptInvitationToTemplateData(input: AdaptInvitationInput): Temp
     : input.occasionType === 'housewarming'
     ? 'New home, new memories, auspicious beginnings'
     : input.occasionType === 'party'
-    ? 'Join us for a night of music, cocktails & celebration'
+    ? 'Join us for an unforgettable gathering of music, hospitality & celebration'
+    : input.occasionType === 'religious'
+    ? 'With devotion and warm greetings, join our sacred gathering & prasad'
     : bride && groom
     ? 'Two hearts, one love'
     : 'Join us in celebrating this special milestone';

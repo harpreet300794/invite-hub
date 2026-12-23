@@ -17,7 +17,7 @@ import FloatingWhatsAppButton from '../components/FloatingWhatsAppButton';
 
 const STUDIO_METRICS = [
   { value: '18,000+', label: 'Celebrations Hosted' },
-  { value: '10 Worlds', label: 'Distinct Occasion Aesthetics' },
+  { value: '8 Worlds', label: 'Distinct Occasion Aesthetics' },
   { value: '4.96 ★', label: 'Verified Host Rating' },
   { value: '< 5 Min', label: 'Custom Setup & Preview' },
 ] as const;
@@ -72,11 +72,11 @@ const FEATURED_WORLDS = [
     to: '/templates?category=baby_shower',
   },
   {
-    category: 'other',
-    title: 'Executive & Gala Evenings',
-    desc: 'Midnight Navy & Champagne Gold formal invitations with crisp schedule clarity.',
-    image: '/assets/categories/corporate.jpg',
-    to: '/templates?category=other',
+    category: 'party',
+    title: 'Parties & Corporate Events',
+    desc: 'From velvet rooftop soirées and coastal luaus to black-tie honors galas and daylight executive summits.',
+    image: '/assets/categories/parties-events.jpg',
+    to: '/templates?category=party',
   },
 ] as const;
 

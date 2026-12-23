@@ -22,6 +22,8 @@ import {
   type OccasionParticleMood,
 } from './OccasionStagePrimitives';
 import { OCCASION_HERO_IMAGES, getOccasionSampleData, normalizeOccasionKey } from '@invitehub/shared';
+import { LazyHeritageGate, buildPartyProclamation } from './LazyHeritageGate';
+import { playCelebrationSfx } from './audio';
 import './occasionStage.css';
 
 export interface ThemedPresetPalette {
@@ -519,7 +521,67 @@ const PRESET_CSS_PALETTES: Record<string, ThemedPresetPalette> = {
     btnBg: 'linear-gradient(135deg, #ff7e67 0%, #fbbf24 100%)',
     btnInk: '#062830',
   },
-  // Religious
+  'daylight-summit': {
+    bg: '#F8FAFC',
+    surface: '#EEF2F8',
+    card: 'rgba(255, 255, 255, 0.96)',
+    ink: '#0F172A',
+    muted: '#475569',
+    accent: '#2563EB',
+    accent2: '#0F766E',
+    border: 'rgba(37, 99, 235, 0.24)',
+    btnBg: 'linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%)',
+    btnInk: '#FFFFFF',
+    glass: 'rgba(15, 23, 42, 0.04)',
+    hairline: 'rgba(15, 23, 42, 0.12)',
+    badgeBg: 'rgba(255, 255, 255, 0.95)',
+    badgeInk: '#0F172A',
+  },
+  'riviera-daylight': {
+    bg: '#F2FAFC',
+    surface: '#E2F3F7',
+    card: 'rgba(255, 255, 255, 0.96)',
+    ink: '#0E4B5A',
+    muted: '#3B6F7B',
+    accent: '#E76F51',
+    accent2: '#0891B2',
+    border: 'rgba(8, 145, 178, 0.28)',
+    btnBg: 'linear-gradient(135deg, #0891B2 0%, #0E7490 100%)',
+    btnInk: '#FFFFFF',
+    glass: 'rgba(8, 145, 178, 0.05)',
+    hairline: 'rgba(14, 75, 90, 0.13)',
+    badgeBg: 'rgba(255, 255, 255, 0.95)',
+    badgeInk: '#0E4B5A',
+  },
+  'tropical-sunset': {
+    bg: '#1F110B',
+    surface: '#321B12',
+    card: 'rgba(50, 27, 18, 0.90)',
+    ink: '#FFF7ED',
+    muted: '#FED7AA',
+    accent: '#FB923C',
+    accent2: '#F43F5E',
+    border: 'rgba(251, 146, 60, 0.40)',
+    btnBg: 'linear-gradient(135deg, #F97316 0%, #E11D48 100%)',
+    btnInk: '#FFFFFF',
+  },
+  // Religious / Festivals & Puja
+  'sandstone-marigold': {
+    bg: '#FCF6EA',
+    surface: '#F4E6CE',
+    card: 'rgba(255, 252, 246, 0.96)',
+    ink: '#5E1B12',
+    muted: '#7B462B',
+    accent: '#C98212',
+    accent2: '#B8431B',
+    border: 'rgba(201, 130, 18, 0.36)',
+    btnBg: 'linear-gradient(135deg, #8F2217 0%, #6D170E 100%)',
+    btnInk: '#FFF9ED',
+    glass: 'rgba(94, 27, 18, 0.05)',
+    hairline: 'rgba(94, 27, 18, 0.14)',
+    badgeBg: 'rgba(255, 252, 246, 0.95)',
+    badgeInk: '#5E1B12',
+  },
   'saffron-kumkum': {
     bg: '#380e08',
     surface: '#51160d',
@@ -544,6 +606,22 @@ const PRESET_CSS_PALETTES: Record<string, ThemedPresetPalette> = {
     btnBg: 'linear-gradient(135deg, #fbbf24 0%, #ea580c 100%)',
     btnInk: '#0d1933',
   },
+  'cathedral-daylight': {
+    bg: '#F7F8FA',
+    surface: '#EAECEF',
+    card: 'rgba(255, 255, 255, 0.96)',
+    ink: '#1E293B',
+    muted: '#475569',
+    accent: '#9C7832',
+    accent2: '#3B6E8C',
+    border: 'rgba(156, 120, 50, 0.30)',
+    btnBg: 'linear-gradient(135deg, #1E3A5F 0%, #0F233C 100%)',
+    btnInk: '#FFFFFF',
+    glass: 'rgba(30, 41, 59, 0.04)',
+    hairline: 'rgba(30, 41, 59, 0.12)',
+    badgeBg: 'rgba(255, 255, 255, 0.95)',
+    badgeInk: '#1E293B',
+  },
   'cathedral-sapphire': {
     bg: '#0f1730',
     surface: '#19254a',
@@ -567,6 +645,18 @@ const PRESET_CSS_PALETTES: Record<string, ThemedPresetPalette> = {
     border: 'rgba(230, 194, 122, 0.36)',
     btnBg: 'linear-gradient(135deg, #e6c27a 0%, #c0913d 100%)',
     btnInk: '#08241c',
+  },
+  'diwali-plum-gold': {
+    bg: '#2A091F',
+    surface: '#421030',
+    card: 'rgba(66, 16, 48, 0.90)',
+    ink: '#FFFBEB',
+    muted: '#FDE68A',
+    accent: '#F59E0B',
+    accent2: '#FB7185',
+    border: 'rgba(245, 158, 11, 0.42)',
+    btnBg: 'linear-gradient(135deg, #FBBF24 0%, #D97706 100%)',
+    btnInk: '#2A091F',
   },
   // Family Celebration
   'banyan-emerald': {
@@ -750,6 +840,11 @@ export interface ThemedTemplateConfig {
   themeName: string;
   gateTheme?: GateTheme;
   gateStyle?: OccasionGateStyle;
+  /** Optional bespoke Veo video / heritage gate key from HERITAGE_GATE_THEMES. */
+  heritageGateKey?: string;
+  /** When true, omits any opening curtain/video gate and reveals Hero directly. */
+  skipOpeningGate?: boolean;
+  replayGateLabel?: string;
   crestKind?: OccasionCrestKind;
   particleMood?: OccasionParticleMood;
   musicalScale?: 'royal' | 'celebration' | 'lullaby' | 'devotional' | 'groovy' | 'jazz' | 'orchestral';
@@ -848,8 +943,6 @@ function inferVisualDefaults(category: string, gateTheme?: GateTheme): {
       return { gateStyle: 'neon_shutter', crestKind: 'disco_mirrorball', particleMood: 'mirrorball_rays', musicalScale: 'groovy' };
     case 'religious':
       return { gateStyle: 'mandap_sanctum', crestKind: 'sacred_lotus', particleMood: 'embers_marigold', musicalScale: 'devotional' };
-    case 'family_celebration':
-      return { gateStyle: 'heirloom_folio', crestKind: 'banyan_lineage', particleMood: 'lantern_leaves', musicalScale: 'jazz' };
     default:
       return { gateStyle: 'crystal_monolith', crestKind: 'sapphire_laurel', particleMood: 'aurora_crystals', musicalScale: 'orchestral' };
   }
@@ -870,14 +963,15 @@ export function createThemedTemplate(config: ThemedTemplateConfig) {
     const heroDefault =
       occFallbackSample.customFields.hero?.hero_photo ||
       OCCASION_HERO_IMAGES[occKey] ||
-      OCCASION_HERO_IMAGES.other;
+      OCCASION_HERO_IMAGES.party;
 
     const s = useCelebrationState(data, {
       defaultHeroPhoto: heroDefault,
       defaultPreset: occFallbackSample.customFields.settings?.theme_color,
-      revealDelayMs: 650,
+      revealDelayMs: config.heritageGateKey ? 0 : 650,
       occasionType: occKey,
       musicalScale: config.musicalScale || inferred.musicalScale,
+      defaultCurtainOpen: Boolean(config.skipOpeningGate),
     });
 
     const paletteOverride = PRESET_CSS_PALETTES[s.themePreset];
@@ -941,25 +1035,51 @@ export function createThemedTemplate(config: ThemedTemplateConfig) {
           </div>
         )}
 
-        {/* 3D Animated Entrance Portal */}
-        {!s.curtainOpen && !isThumbnail && (
-          <OccasionGate3D
-            gateStyle={config.gateStyle || inferred.gateStyle}
-            crestKind={config.crestKind || inferred.crestKind}
-            isOpening={s.isOpeningDoor}
-            onOpen={s.handleOpenInvitation}
-            soundEnabled={s.soundEffectsEnabled}
-            eyebrow={heroCfg.blessing_line || config.seal.eyebrow}
-            title={
-              isPairOccasion && displaySecondary
-                ? `${displayPrimaryName} & ${displaySecondary}`
-                : displayPrimaryName
-            }
-            subtitle={displayTagline}
-            metaLine={gateDateCity}
-            ctaLabel={config.seal.actionText || t('curtain.openCta')}
-            badgeEmoji={config.badgeEmoji}
-          />
+        {/* Animated Entrance Portal (omitted when skipOpeningGate is true) */}
+        {!config.skipOpeningGate && !s.curtainOpen && !isThumbnail && (
+          config.heritageGateKey ? (
+            <LazyHeritageGate
+              themeKey={config.heritageGateKey as any}
+              proclamation={buildPartyProclamation(
+                s,
+                data,
+                heroCfg.blessing_line || config.seal.eyebrow,
+                displayPrimaryName,
+                displaySecondary
+              )}
+              openCtaLabel={config.seal.actionText || t('curtain.openCta')}
+              isOpening={s.isOpeningDoor}
+              hasWatermark={Boolean(s.previewMode && data.previewWatermark !== '')}
+              onStartAudio={() => {
+                playCelebrationSfx('champagne_pop', s.soundEffectsEnabled);
+                const autoplay = Boolean(
+                  s.custom.settings?.music_autoplay || data.music?.autoplay
+                );
+                if (autoplay && (s.safeAudioUrl || s.previewMode) && !s.musicPlaying) {
+                  s.toggleMusic(true);
+                }
+              }}
+              onComplete={s.handleOpenInvitation}
+            />
+          ) : (
+            <OccasionGate3D
+              gateStyle={config.gateStyle || inferred.gateStyle}
+              crestKind={config.crestKind || inferred.crestKind}
+              isOpening={s.isOpeningDoor}
+              onOpen={s.handleOpenInvitation}
+              soundEnabled={s.soundEffectsEnabled}
+              eyebrow={heroCfg.blessing_line || config.seal.eyebrow}
+              title={
+                isPairOccasion && displaySecondary
+                  ? `${displayPrimaryName} & ${displaySecondary}`
+                  : displayPrimaryName
+              }
+              subtitle={displayTagline}
+              metaLine={gateDateCity}
+              ctaLabel={config.seal.actionText || t('curtain.openCta')}
+              badgeEmoji={config.badgeEmoji}
+            />
+          )
         )}
 
         {/* Sticky Navigation Rail */}
@@ -991,6 +1111,16 @@ export function createThemedTemplate(config: ThemedTemplateConfig) {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
+                {!config.skipOpeningGate && config.heritageGateKey && (
+                  <button
+                    type="button"
+                    onClick={s.replayOpening}
+                    title={config.replayGateLabel || 'Replay opening gate'}
+                    className="px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[var(--occ-border)] bg-[var(--occ-surface)] text-[var(--occ-ink)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
+                  >
+                    &#8635; <span className="hidden sm:inline">{config.replayGateLabel || 'Replay Gate'}</span>
+                  </button>
+                )}
                 {s.hasRsvp && (
                   <a
                     href="#section-rsvp"

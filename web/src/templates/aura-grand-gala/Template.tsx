@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { TemplateData } from '../adapter';
 import { useCelebrationState } from '../common/useMasterWeddingState';
@@ -7,8 +7,9 @@ import {
   AmbientCelebrationParticles,
   CelebrationTiltCard3D,
   OccasionCrestSvg,
-  OccasionGate3D,
 } from '../common/OccasionStagePrimitives';
+import { LazyHeritageGate, buildPartyProclamation } from '../common/LazyHeritageGate';
+import { playCelebrationSfx } from '../common/audio';
 import '../common/occasionStage.css';
 
 const GALA_PRESET_VARS: Record<string, Record<string, string>> = {
@@ -24,56 +25,60 @@ const GALA_PRESET_VARS: Record<string, Record<string, string>> = {
     '--occ-btn-bg': 'linear-gradient(135deg, #e0b96b 0%, #b88b37 100%)',
     '--occ-btn-ink': '#081128',
   },
-  'crystal-emerald': {
-    '--occ-bg': '#061c18',
-    '--occ-surface': '#0b2f28',
-    '--occ-card': 'rgba(11, 47, 40, 0.88)',
-    '--occ-ink': '#ecfdf5',
-    '--occ-muted': '#a7f3d0',
-    '--occ-accent': '#c9e4de',
-    '--occ-accent-2': '#34d399',
-    '--occ-border': 'rgba(201, 228, 222, 0.35)',
-    '--occ-btn-bg': 'linear-gradient(135deg, #6ee7b7 0%, #10b981 100%)',
-    '--occ-btn-ink': '#061c18',
+  'speakeasy-amber': {
+    '--occ-bg': '#120f0b',
+    '--occ-surface': '#1f1a12',
+    '--occ-card': 'rgba(31, 26, 18, 0.90)',
+    '--occ-ink': '#fef3c7',
+    '--occ-muted': '#fde68a',
+    '--occ-accent': '#d4af37',
+    '--occ-accent-2': '#b45309',
+    '--occ-border': 'rgba(212, 175, 55, 0.38)',
+    '--occ-btn-bg': 'linear-gradient(135deg, #eab308 0%, #a16207 100%)',
+    '--occ-btn-ink': '#120f0b',
   },
-  'vision-indigo': {
-    '--occ-bg': '#060a1a',
-    '--occ-surface': '#0e1736',
-    '--occ-card': 'rgba(14, 23, 54, 0.88)',
+  'ultraviolet-night': {
+    '--occ-bg': '#100724',
+    '--occ-surface': '#1c0d3d',
+    '--occ-card': 'rgba(28, 13, 61, 0.88)',
     '--occ-ink': '#f8fafc',
-    '--occ-muted': '#bae6fd',
-    '--occ-accent': '#38bdf8',
-    '--occ-accent-2': '#818cf8',
-    '--occ-border': 'rgba(56, 189, 248, 0.38)',
-    '--occ-btn-bg': 'linear-gradient(135deg, #38bdf8 0%, #6366f1 100%)',
+    '--occ-muted': '#e9d5ff',
+    '--occ-accent': '#d946ef',
+    '--occ-accent-2': '#22d3ee',
+    '--occ-border': 'rgba(217, 70, 239, 0.42)',
+    '--occ-btn-bg': 'linear-gradient(135deg, #d946ef 0%, #22d3ee 100%)',
     '--occ-btn-ink': '#ffffff',
   },
-  'atlas-cognac': {
-    '--occ-bg': '#1c120d',
-    '--occ-surface': '#2b1c15',
-    '--occ-card': 'rgba(43, 28, 21, 0.88)',
-    '--occ-ink': '#fef3c7',
-    '--occ-muted': '#e7d5be',
-    '--occ-accent': '#d99b52',
-    '--occ-accent-2': '#fb923c',
-    '--occ-border': 'rgba(217, 155, 82, 0.36)',
-    '--occ-btn-bg': 'linear-gradient(135deg, #f59e0b 0%, #b45309 100%)',
-    '--occ-btn-ink': '#1c120d',
+  'daylight-summit': {
+    '--occ-bg': '#F8FAFC',
+    '--occ-surface': '#EEF2F8',
+    '--occ-card': 'rgba(255, 255, 255, 0.96)',
+    '--occ-ink': '#0F172A',
+    '--occ-muted': '#475569',
+    '--occ-accent': '#2563EB',
+    '--occ-accent-2': '#0F766E',
+    '--occ-border': 'rgba(37, 99, 235, 0.24)',
+    '--occ-btn-bg': 'linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%)',
+    '--occ-btn-ink': '#FFFFFF',
+    '--occ-glass': 'rgba(15, 23, 42, 0.04)',
+    '--occ-hairline': 'rgba(15, 23, 42, 0.12)',
+    '--occ-badge-bg': 'rgba(255, 255, 255, 0.95)',
+    '--occ-badge-ink': '#0F172A',
   },
 };
 
 const GALA_ALLOWED_PRESETS = [
   'sapphire-aura',
-  'crystal-emerald',
-  'vision-indigo',
-  'atlas-cognac',
+  'speakeasy-amber',
+  'ultraviolet-night',
+  'daylight-summit',
 ] as const;
 
-const HERO_DEFAULT = '/images/occasions/gala-hero.jpg';
+const HERO_DEFAULT = '/images/party-templates/aura-grand-gala/hero.jpg';
 
 /**
- * Aura Grand Gala — Flagship 3D animated gala, honors & black-tie suite featuring a
- * sapphire crystal monolith entrance reveal, patron credential pass, and full 14-section parity.
+ * Aura Grand Gala — Black-tie corporate awards & honors suite featuring a Veo 3.1
+ * sapphire velvet wax-sealed envelope unsealing video gate and unified section architecture.
  */
 export default function AuraGrandGalaTemplate({ data }: { data: TemplateData }) {
   const isThumbnail = Boolean((data as any)?._isThumbnail);
@@ -83,8 +88,8 @@ export default function AuraGrandGalaTemplate({ data }: { data: TemplateData }) 
     defaultHeroPhoto: HERO_DEFAULT,
     defaultPreset: 'sapphire-aura',
     allowedPresets: GALA_ALLOWED_PRESETS,
-    revealDelayMs: 650,
-    occasionType: 'other',
+    revealDelayMs: 0,
+    occasionType: 'party',
     musicalScale: 'orchestral',
   });
 
@@ -92,18 +97,38 @@ export default function AuraGrandGalaTemplate({ data }: { data: TemplateData }) 
     GALA_PRESET_VARS['sapphire-aura']) as React.CSSProperties;
 
   const { t, heroCfg, p1, p2, coupleLine } = s;
-  const hostOrg = s.isNonEmpty(p1) ? p1 : 'Aura Grand Gala';
-  const galaEdition = s.isNonEmpty(p2) ? p2 : 'Honors Night 2027';
+  const galaTitle = s.isNonEmpty(p1) ? p1 : 'The Aurora Honors Gala';
+  const galaEdition = s.isNonEmpty(p2) ? p2 : 'Annual Corporate Edition';
   const tagline =
     heroCfg.tagline ||
     data.couple?.tagline ||
-    'An evening honoring distinction, timeless vision & shared human achievement';
+    'Crystal chandeliers, keynote conferral & black-tie banquet';
+
+  const gateProclamation = useMemo(
+    () =>
+      buildPartyProclamation(
+        s,
+        data,
+        heroCfg.blessing_line || 'BLACK TIE • ANNUAL HONORS GALA',
+        galaTitle,
+        galaEdition
+      ),
+    [data, galaEdition, galaTitle, heroCfg.blessing_line, s]
+  );
+
+  const handleGateStartAudio = useCallback(() => {
+    playCelebrationSfx('champagne_pop', s.soundEffectsEnabled);
+    const autoplay = Boolean(s.custom.settings?.music_autoplay || data.music?.autoplay);
+    if (autoplay && (s.safeAudioUrl || s.previewMode) && !s.musicPlaying) {
+      s.toggleMusic(true);
+    }
+  }, [data.music?.autoplay, s]);
 
   return (
     <div
       className="ih-stage-root"
       data-theme={s.themePreset}
-      data-occasion="other"
+      data-occasion="party"
       lang={s.lang}
       style={presetCss}
     >
@@ -115,21 +140,16 @@ export default function AuraGrandGalaTemplate({ data }: { data: TemplateData }) 
         </div>
       )}
 
-      {/* 3D Sapphire Crystal Monolith Portal */}
+      {/* Veo 3.1 Video Opening Gate — Sapphire Velvet Wax-Sealed Gala Envelope */}
       {!s.curtainOpen && !isThumbnail && (
-        <OccasionGate3D
-          gateStyle="crystal_monolith"
-          crestKind="sapphire_laurel"
+        <LazyHeritageGate
+          themeKey="aura-grand-gala"
+          proclamation={gateProclamation}
+          openCtaLabel="Unseal Gala Invitation"
           isOpening={s.isOpeningDoor}
-          onOpen={s.handleOpenInvitation}
-          eyebrow={heroCfg.blessing_line || 'BY DISTINGUISHED INVITATION • BLACK TIE'}
-          title={hostOrg}
-          subtitle={tagline}
-          metaLine={[galaEdition, s.formatFriendlyDate(s.weddingDate, s.lang), s.weddingCity]
-            .filter(s.isNonEmpty)
-            .join(' • ')}
-          ctaLabel="Accept Gala Invitation"
-          badgeEmoji="✨"
+          hasWatermark={Boolean(s.previewMode && data.previewWatermark !== '')}
+          onStartAudio={handleGateStartAudio}
+          onComplete={s.handleOpenInvitation}
         />
       )}
 
@@ -141,7 +161,7 @@ export default function AuraGrandGalaTemplate({ data }: { data: TemplateData }) 
               <OccasionCrestSvg kind="sapphire_laurel" className="w-7 h-7" />
             </span>
             <span className="ih-stage-display font-semibold text-sm sm:text-base tracking-wide text-[var(--occ-ink)] truncate">
-              {coupleLine || hostOrg}
+              {coupleLine || galaTitle}
             </span>
           </a>
 
@@ -157,15 +177,25 @@ export default function AuraGrandGalaTemplate({ data }: { data: TemplateData }) 
             ))}
           </div>
 
-          {s.hasRsvp && (
-            <a
-              href="#section-rsvp"
-              className="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shrink-0 shadow-md transition-transform hover:scale-105"
-              style={{ background: 'var(--occ-btn-bg)', color: 'var(--occ-btn-ink)' }}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={s.replayOpening}
+              title="Replay wax-sealed gala envelope video"
+              className="px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[var(--occ-border)] bg-[var(--occ-surface)] text-[var(--occ-ink)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
             >
-              {t('nav.rsvpBtn')}
-            </a>
-          )}
+              &#8635; <span className="hidden sm:inline">Replay Seal</span>
+            </button>
+            {s.hasRsvp && (
+              <a
+                href="#section-rsvp"
+                className="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shrink-0 shadow-md transition-transform hover:scale-105 whitespace-nowrap"
+                style={{ background: 'var(--occ-btn-bg)', color: 'var(--occ-btn-ink)' }}
+              >
+                {t('nav.rsvpBtn')}
+              </a>
+            )}
+          </div>
         </nav>
       )}
 
@@ -178,7 +208,7 @@ export default function AuraGrandGalaTemplate({ data }: { data: TemplateData }) 
           <div className="lg:col-span-7 text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[var(--occ-border)] bg-[var(--occ-card)] text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--occ-accent)] mb-5">
               <span>✨</span>
-              <span>{heroCfg.blessing_line || 'DISTINGUISHED HONORS & GALA'}</span>
+              <span>{heroCfg.blessing_line || 'BLACK TIE • ANNUAL HONORS GALA'}</span>
             </div>
 
             {s.isNonEmpty(heroCfg.intro_line) && (
@@ -188,7 +218,7 @@ export default function AuraGrandGalaTemplate({ data }: { data: TemplateData }) 
             )}
 
             <h1 className="ih-stage-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight text-[var(--occ-ink)] mb-4">
-              {hostOrg}
+              {galaTitle}
             </h1>
 
             {galaEdition && (
@@ -255,7 +285,7 @@ export default function AuraGrandGalaTemplate({ data }: { data: TemplateData }) 
               <div className="relative rounded-[1.5rem] overflow-hidden aspect-[4/4.6]">
                 <img
                   src={s.heroPhotoSrc}
-                  alt={hostOrg}
+                  alt={galaTitle}
                   className="w-full h-full object-cover"
                   style={{ objectPosition: s.heroPhotoPosition }}
                 />
@@ -340,10 +370,10 @@ export default function AuraGrandGalaTemplate({ data }: { data: TemplateData }) 
         isThumbnail={isThumbnail}
         audioLabel="Gala Symphony"
         labels={{
-          welcomeHeading: 'Proclamation of Welcome',
-          familyTitle: 'Honorees & Committee',
-          storyTitle: 'Legacy & Pillars',
-          eventsTitle: 'Gala Program & Agenda',
+          welcomeHeading: 'Chairman’s Protocol & Welcome',
+          familyTitle: 'Hosts & Featured Leadership',
+          storyTitle: 'Gala Highlights & Photo Gallery',
+          eventsTitle: 'Party Event',
           guestbookTitle: 'Patrons & Laureates Notes',
           closingQuote: 'Excellence Honored • By Distinguished Invitation ✨',
         }}

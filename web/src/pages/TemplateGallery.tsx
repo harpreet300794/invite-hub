@@ -39,17 +39,27 @@ const CARD_STAGE_BACKDROPS = ['#F7F4ED', '#F3F0FA', '#FCF0F2', '#EEF3F9'] as con
 
 const OCCASION_FILTERS = [
   { id: 'all', name: 'All', icon: '✨' },
-  { id: 'wedding', name: 'Wedding', icon: '💒' },
-  { id: 'engagement', name: 'Engagement', icon: '💍' },
-  { id: 'birthday', name: 'Birthday', icon: '🎂' },
-  { id: 'anniversary', name: 'Anniversary', icon: '💝' },
-  { id: 'baby_shower', name: 'Baby Shower', icon: '👶' },
+  { id: 'wedding', name: 'Weddings', icon: '💒' },
+  { id: 'engagement', name: 'Engagements', icon: '💍' },
+  { id: 'birthday', name: 'Birthdays', icon: '🎂' },
+  { id: 'anniversary', name: 'Anniversaries', icon: '💝' },
+  { id: 'baby_shower', name: 'Baby Showers', icon: '👶' },
   { id: 'housewarming', name: 'Housewarming', icon: '🏠' },
-  { id: 'party', name: 'Party', icon: '🎉' },
-  { id: 'religious', name: 'Religious', icon: '🙏' },
-  { id: 'family_celebration', name: 'Family Celebration', icon: '👨‍👩‍👧‍👦' },
-  { id: 'other', name: 'Other', icon: '🎊' },
+  { id: 'party', name: 'Parties & Events', icon: '🎉' },
+  { id: 'religious', name: 'Festivals & Puja', icon: '🙏' },
 ];
+
+function normalizeGalleryCategoryParam(raw: string | null): string {
+  const clean = (raw || '').toLowerCase().trim().replace(/[-\s]+/g, '_');
+  if (!clean || clean === 'all') return 'all';
+  if (clean === 'corporate' || clean === 'corporate_events' || clean === 'other' || clean === 'parties') {
+    return 'party';
+  }
+  if (clean === 'festival' || clean === 'festivals' || clean === 'puja' || clean === 'family_celebration') {
+    return 'religious';
+  }
+  return clean;
+}
 
 // Hardcoded templates matching our 3 existing frontend components
 // NOTE: Theme IDs are from actual database records (see seed.ts)
@@ -305,9 +315,9 @@ const AVAILABLE_TEMPLATES: Template[] = [
     id: 'midnight-soiree',
     name: 'Velvet Midnight Soirée',
     slug: 'midnight-soiree',
-    description: 'Ultra-modern rooftop cocktail soirée with ultraviolet neon glow, holographic VIP pass ticket reveal, and DJ line-up',
+    description: 'Rooftop cocktail soirée featuring a Veo 3.1 velvet VIP invitation box unboxing video gate, crystalline acoustics, and skyline style',
     category: 'party',
-    previewImageUrl: '/templates/midnight-soiree-preview.jpg',
+    previewImageUrl: '/images/party-templates/midnight-soiree/hero.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: true,
@@ -318,27 +328,14 @@ const AVAILABLE_TEMPLATES: Template[] = [
     id: 'divya-mandap',
     name: 'Divya Mandap',
     slug: 'divya-mandap',
-    description: 'Auspicious Vedic puja and satsang theme with sacred saffron vermillion, glowing ghee diyas, and Mahaprasad details',
+    description: 'Sunlit sandstone & marigold sacred puja suite with carved temple doors, glowing diyas, and Mahaprasad hospitality',
     category: 'religious',
-    previewImageUrl: '/templates/divya-mandap-preview.jpg',
+    previewImageUrl: '/images/religious-templates/divya-mandap/hero.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: true,
     templateComponent: 'DivyaMandapTemplate',
     themeId: 're110001-6666-7777-9999-d1vyamand101',
-  },
-  {
-    id: 'heritage-reunion',
-    name: 'Heritage Family Reunion',
-    slug: 'heritage-reunion',
-    description: 'Timeless ancestral celebration with royal emerald velvet, warm antique brass banyan crest, generational family tree, and banquet feast',
-    category: 'family_celebration',
-    previewImageUrl: '/templates/heritage-reunion-preview.jpg',
-    priceTier: 'premium',
-    priceAmount: 49900,
-    isFeatured: true,
-    templateComponent: 'HeritageReunionTemplate',
-    themeId: 'f4m10001-7777-8888-9999-fam1lyreun01',
   },
   {
     id: 'retro-synth-arcade',
@@ -771,11 +768,11 @@ const AVAILABLE_TEMPLATES: Template[] = [
   },
   {
     id: 'tropical-sunset-luau',
-    name: 'Tropical Sunset Luau',
+    name: 'Solstice Beach Luau',
     slug: 'tropical-sunset-luau',
-    description: 'Tiki sunset, neon flamingo, fire dancers, and tropical beach party',
+    description: 'Tiki sunset torches, coastal reef palette, barefoot shoreline beats, and direct-open party layout',
     category: 'party',
-    previewImageUrl: '/templates/tropical-sunset-luau-preview.jpg',
+    previewImageUrl: '/images/party-templates/tropical-sunset-luau/hero.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: true,
@@ -786,9 +783,9 @@ const AVAILABLE_TEMPLATES: Template[] = [
     id: 'studio54-disco-glam',
     name: 'Studio 54 Disco Glam',
     slug: 'studio54-disco-glam',
-    description: 'Spinning mirror ball, purple strobe, sequins, and non-stop disco groove',
+    description: 'Mirrorball prism flare, magenta velvet lounge, funk basslines, and direct-open party layout',
     category: 'party',
-    previewImageUrl: '/templates/studio54-disco-glam-preview.jpg',
+    previewImageUrl: '/images/party-templates/studio54-disco-glam/hero.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: true,
@@ -799,9 +796,9 @@ const AVAILABLE_TEMPLATES: Template[] = [
     id: 'speakeasy-roaring-twenties',
     name: 'Roaring 20s Speakeasy',
     slug: 'speakeasy-roaring-twenties',
-    description: 'Secret 1920s prohibition lounge, vintage jazz, and password entrance pass',
+    description: '1920s prohibition club with a Veo 3.1 inlaid Art Deco parlor doors video reveal, smoked coupes & jazz brass',
     category: 'party',
-    previewImageUrl: '/templates/speakeasy-roaring-twenties-preview.jpg',
+    previewImageUrl: '/images/party-templates/speakeasy-roaring-twenties/hero.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: true,
@@ -810,11 +807,11 @@ const AVAILABLE_TEMPLATES: Template[] = [
   },
   {
     id: 'poolside-sun-drenched-bash',
-    name: 'Palm Springs Poolside Bash',
+    name: 'Riviera Pool Club',
     slug: 'poolside-sun-drenched-bash',
-    description: 'Turquoise waters, cabana loungers, and deep house poolside party',
+    description: 'Bright daylight Mediterranean pool cabana palette with citrus parasols, spritzers, and direct-open hero',
     category: 'party',
-    previewImageUrl: '/templates/poolside-sun-drenched-bash-preview.jpg',
+    previewImageUrl: '/images/party-templates/poolside-sun-drenched-bash/hero.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: true,
@@ -822,12 +819,38 @@ const AVAILABLE_TEMPLATES: Template[] = [
     themeId: 'part0005-5555-6666-9999-poolsidebash',
   },
   {
+    id: 'aura-grand-gala',
+    name: 'Aura Grand Gala',
+    slug: 'aura-grand-gala',
+    description: 'Black-tie corporate honors gala with Veo 3.1 wax-sealed sapphire velvet envelope unsealing video gate and chandelier banquet styling',
+    category: 'party',
+    previewImageUrl: '/images/party-templates/aura-grand-gala/hero.jpg',
+    priceTier: 'premium',
+    priceAmount: 59900,
+    isFeatured: true,
+    templateComponent: 'AuraGrandGalaTemplate',
+    themeId: 'g41a0001-8888-9999-aaaa-auragala0001',
+  },
+  {
+    id: 'tech-summit-future-vision',
+    name: 'Nexus Executive Summit',
+    slug: 'tech-summit-future-vision',
+    description: 'Daylight architectural corporate summit & executive forum with marble atrium styling and direct-open editorial hero',
+    category: 'party',
+    previewImageUrl: '/images/party-templates/tech-summit-future-vision/hero.jpg',
+    priceTier: 'premium',
+    priceAmount: 49900,
+    isFeatured: true,
+    templateComponent: 'TechSummitFutureVisionTemplate',
+    themeId: 'g41a0004-8888-9999-aaaa-techsummit01',
+  },
+  {
     id: 'shree-ganesh-vandana',
     name: 'Shree Ganesh Sthapana',
     slug: 'shree-ganesh-vandana',
-    description: 'Modak, marigold yellow, and sacred Shankh Ganesh Sthapana with Vedic Om mantra',
+    description: 'Modak, kumkum crimson, and sacred Shankh Ganesh Sthapana with Vedic Om mantra',
     category: 'religious',
-    previewImageUrl: '/templates/shree-ganesh-vandana-preview.jpg',
+    previewImageUrl: '/images/religious-templates/shree-ganesh-vandana/hero.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: true,
@@ -838,9 +861,9 @@ const AVAILABLE_TEMPLATES: Template[] = [
     id: 'waheguru-anand-blessings',
     name: 'Akhand Path & Kirtan Darbar',
     slug: 'waheguru-anand-blessings',
-    description: 'Sri Akhand Path Sahib, classical raga kirtan darbar, and Guru Ka Langar',
+    description: 'Sri Akhand Path Sahib, classical raag kirtan darbar, and Guru Ka Langar',
     category: 'religious',
-    previewImageUrl: '/templates/waheguru-anand-blessings-preview.jpg',
+    previewImageUrl: '/images/religious-templates/waheguru-anand-blessings/hero.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: true,
@@ -851,9 +874,9 @@ const AVAILABLE_TEMPLATES: Template[] = [
     id: 'cathedral-grace-communion',
     name: 'Sacred Holy Communion',
     slug: 'cathedral-grace-communion',
-    description: 'Stained glass royal sapphire, holy dove seal, and cathedral communion mass',
+    description: 'Daylight limestone cathedral sanctuary, stained glass sunlight, white lilies, and communion fellowship',
     category: 'religious',
-    previewImageUrl: '/templates/cathedral-grace-communion-preview.jpg',
+    previewImageUrl: '/images/religious-templates/cathedral-grace-communion/hero.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: true,
@@ -864,9 +887,9 @@ const AVAILABLE_TEMPLATES: Template[] = [
     id: 'noor-e-mehfil-nikah-eid',
     name: 'Noor-e-Mehfil Islamic Gala',
     slug: 'noor-e-mehfil-nikah-eid',
-    description: 'Crescent moon, Islamic geometric arabesque, Naat recitation, and Dastarkhwan banquet',
+    description: 'Crescent moon, emerald lantern arabesque, Naat recitation, and Dastarkhwan banquet',
     category: 'religious',
-    previewImageUrl: '/templates/noor-e-mehfil-nikah-eid-preview.jpg',
+    previewImageUrl: '/images/religious-templates/noor-e-mehfil-nikah-eid/hero.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: true,
@@ -874,121 +897,17 @@ const AVAILABLE_TEMPLATES: Template[] = [
     themeId: 're110005-6666-7777-9999-nooremehfil1',
   },
   {
-    id: 'vintage-roots-family-archive',
-    name: 'Vintage Roots Family Archive',
-    slug: 'vintage-roots-family-archive',
-    description: 'Antique leatherbound family album, sepia memories, and centennial clan reunion',
-    category: 'family_celebration',
-    previewImageUrl: '/templates/vintage-roots-family-archive-preview.jpg',
-    priceTier: 'premium',
-    priceAmount: 49900,
-    isFeatured: true,
-    templateComponent: 'VintageRootsFamilyArchiveTemplate',
-    themeId: 'f4m10002-7777-8888-9999-vintageroots',
-  },
-  {
-    id: 'sunlit-picnic-carnival',
-    name: 'Sunlit Lawn Carnival',
-    slug: 'sunlit-picnic-carnival',
-    description: 'Gingham lawn games, barbecue smoke, tug-of-war, and family carnival day',
-    category: 'family_celebration',
-    previewImageUrl: '/templates/sunlit-picnic-carnival-preview.jpg',
-    priceTier: 'premium',
-    priceAmount: 49900,
-    isFeatured: true,
-    templateComponent: 'SunlitPicnicCarnivalTemplate',
-    themeId: 'f4m10003-7777-8888-9999-sunlitpicnic',
-  },
-  {
     id: 'festive-diwali-family-milan',
     name: 'Diwali Sneh Milan',
     slug: 'festive-diwali-family-milan',
-    description: 'A thousand golden diyas, sweets exchange, sparklers, and festive kinship banquet',
-    category: 'family_celebration',
-    previewImageUrl: '/templates/festive-diwali-family-milan-preview.jpg',
+    description: 'A thousand glowing earthen ghee diyas, Lakshmi Puja Aarti, mithai platters, and luminous festive kinship',
+    category: 'religious',
+    previewImageUrl: '/images/religious-templates/festive-diwali-family-milan/hero.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: true,
     templateComponent: 'FestiveDiwaliFamilyMilanTemplate',
     themeId: 'f4m10004-7777-8888-9999-diwalimilan1',
-  },
-  {
-    id: 'generations-anchored-reunion',
-    name: 'Nautical Generations Anchorage',
-    slug: 'generations-anchored-reunion',
-    description: 'Lakeside cottages, brass anchor crest, sunset boat rides, and generational bonfire',
-    category: 'family_celebration',
-    previewImageUrl: '/templates/generations-anchored-reunion-preview.jpg',
-    priceTier: 'premium',
-    priceAmount: 49900,
-    isFeatured: true,
-    templateComponent: 'GenerationsAnchoredReunionTemplate',
-    themeId: 'f4m10005-7777-8888-9999-anchordreun1',
-  },
-  {
-    id: 'commencement-excellence',
-    name: 'Commencement Academic Honors',
-    slug: 'commencement-excellence',
-    description: 'Academic mortarboard, navy and gold foil, and graduation conferral gala',
-    category: 'other',
-    previewImageUrl: '/templates/commencement-excellence-preview.jpg',
-    priceTier: 'premium',
-    priceAmount: 49900,
-    isFeatured: true,
-    templateComponent: 'CommencementExcellenceTemplate',
-    themeId: 'g41a0002-8888-9999-aaaa-gradcommence',
-  },
-  {
-    id: 'philanthropy-crystal-ball',
-    name: 'Crystal Philanthropy Ball',
-    slug: 'philanthropy-crystal-ball',
-    description: 'Emerald velvet, crystal chandelier gala, and benefactor charity auction',
-    category: 'other',
-    previewImageUrl: '/templates/philanthropy-crystal-ball-preview.jpg',
-    priceTier: 'premium',
-    priceAmount: 49900,
-    isFeatured: true,
-    templateComponent: 'PhilanthropyCrystalBallTemplate',
-    themeId: 'g41a0003-8888-9999-aaaa-crystalball1',
-  },
-  {
-    id: 'tech-summit-future-vision',
-    name: 'Executive Tech Vision Summit',
-    slug: 'tech-summit-future-vision',
-    description: 'Horizon 2030 closed-door executive summit on AI, robotics, and future technology',
-    category: 'other',
-    previewImageUrl: '/templates/tech-summit-future-vision-preview.jpg',
-    priceTier: 'premium',
-    priceAmount: 49900,
-    isFeatured: true,
-    templateComponent: 'TechSummitFutureVisionTemplate',
-    themeId: 'g41a0004-8888-9999-aaaa-techsummit01',
-  },
-  {
-    id: 'bon-voyage-wanderlust',
-    name: 'Bon Voyage & Wanderlust',
-    slug: 'bon-voyage-wanderlust',
-    description: 'Vintage atlas, compass medallion, and world sabbatical bon voyage toast',
-    category: 'other',
-    previewImageUrl: '/templates/bon-voyage-wanderlust-preview.jpg',
-    priceTier: 'premium',
-    priceAmount: 49900,
-    isFeatured: true,
-    templateComponent: 'BonVoyageWanderlustTemplate',
-    themeId: 'g41a0005-8888-9999-aaaa-bonvoyage001',
-  },
-  {
-    id: 'aura-grand-gala',
-    name: 'Aura Grand Gala',
-    slug: 'aura-grand-gala',
-    description: 'Opulent black-tie gala and honors night with sapphire starlight, champagne gold, VIP badge access, and red carpet reception',
-    category: 'other',
-    previewImageUrl: '/templates/aura-grand-gala-preview.jpg',
-    priceTier: 'premium',
-    priceAmount: 59900,
-    isFeatured: true,
-    templateComponent: 'AuraGrandGalaTemplate',
-    themeId: 'g41a0001-8888-9999-aaaa-auragala0001',
   },
 ];
 
@@ -1016,7 +935,9 @@ export default function TemplateGallery() {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
   const [initialCache] = useState(() => getCachedPublicThemesSnapshot());
-  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
+  const [selectedCategory, setSelectedCategory] = useState(
+    normalizeGalleryCategoryParam(searchParams.get('category'))
+  );
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
   const [dbTemplates, setDbTemplates] = useState<Template[]>(() =>
     initialCache ? mapPublicThemesPayload(initialCache.payload.themes) : []
@@ -1084,7 +1005,7 @@ export default function TemplateGallery() {
 
   useEffect(() => {
     const category = searchParams.get('category');
-    setSelectedCategory(category || 'all');
+    setSelectedCategory(normalizeGalleryCategoryParam(category));
     const q = searchParams.get('search');
     if (q !== null) {
       setSearchQuery(q);
@@ -1112,12 +1033,15 @@ export default function TemplateGallery() {
   // Authoritatively show DB-published themes once loaded so unpublished/hidden templates never appear or flash;
   // enrich with local metadata if present, and only use static fallback if the API fails.
   const allTemplates = (() => {
+    const activeSlugs = new Set(OCCASION_FILTERS.filter((f) => f.id !== 'all').map((f) => f.id));
     if (dbLoaded) {
       const staticBySlug = new Map<string, Template>(AVAILABLE_TEMPLATES.map((t) => [t.slug, t]));
-      return dbTemplates.map((t) => {
-        const fallbackMeta = staticBySlug.get(t.slug);
-        return fallbackMeta ? { ...fallbackMeta, ...t } : t;
-      });
+      return dbTemplates
+        .filter((t) => activeSlugs.has(t.category))
+        .map((t) => {
+          const fallbackMeta = staticBySlug.get(t.slug);
+          return fallbackMeta ? { ...fallbackMeta, ...t } : t;
+        });
     }
     if (apiFailed) {
       return AVAILABLE_TEMPLATES;
@@ -1239,7 +1163,10 @@ export default function TemplateGallery() {
               </span>
               <span>
                 Step 2 of 3: Choose a design for your{' '}
-                <strong className="capitalize text-[#B58E24]">{selectedCategory.replace('_', ' ')}</strong> invitation
+                <strong className="text-[#B58E24]">
+                  {OCCASION_FILTERS.find((f) => f.id === selectedCategory)?.name || selectedCategory.replace('_', ' ')}
+                </strong>{' '}
+                invitation
                 {pendingTitle && (
                   <span className="text-[#4A5B78]"> (Title: &ldquo;{pendingTitle}&rdquo;)</span>
                 )}
@@ -1293,7 +1220,7 @@ export default function TemplateGallery() {
                   }`}
                 >
                   <CategoryLineIcon
-                    category={filter.id === 'other' ? 'corporate' : filter.id}
+                    category={filter.id}
                     className={`w-4 h-4 ${isActive ? 'text-[#F3E5AB]' : 'text-[#D4AF37]'}`}
                   />
                   <span className="font-semibold text-xs sm:text-sm">{filter.name}</span>
@@ -1383,7 +1310,7 @@ export default function TemplateGallery() {
                     >
                       <span className="flex items-center gap-2 font-semibold">
                         <CategoryLineIcon
-                          category={cat.id === 'other' ? 'corporate' : cat.id}
+                          category={cat.id}
                           className="w-4 h-4 text-[#D4AF37]"
                         />
                         <span>{cat.label}</span>
@@ -1406,7 +1333,10 @@ export default function TemplateGallery() {
           <div className="mb-6 rounded-2xl bg-[#FFFDF9] border border-[#D4AF37]/45 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#0F2D56]">
             <span>
               No results in{' '}
-              <strong className="capitalize">{selectedCategory.replace(/_/g, ' ')}</strong> — showing{' '}
+              <strong>
+                {OCCASION_FILTERS.find((f) => f.id === selectedCategory)?.name || selectedCategory.replace(/_/g, ' ')}
+              </strong>{' '}
+              — showing{' '}
               <strong>{filteredTemplates.length}</strong> matching{' '}
               {filteredTemplates.length === 1 ? 'theme' : 'themes'} across all categories for &ldquo;
               {searchQuery.trim()}&rdquo;.

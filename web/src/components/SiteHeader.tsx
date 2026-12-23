@@ -188,7 +188,7 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
                   >
                     <span className="flex items-center gap-2.5 font-semibold">
                       <CategoryLineIcon
-                        category={cat.id === 'other' ? 'corporate' : cat.id}
+                        category={cat.id}
                         className="w-4 h-4 text-[#D4AF37] shrink-0"
                       />
                       <span>{cat.label}</span>

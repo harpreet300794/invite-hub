@@ -83,7 +83,10 @@ export function OccasionBodySections({
   const isAnniversary = s.occasion === 'anniversary';
   const isBabyShower = s.occasion === 'baby_shower';
   const isHousewarming = s.occasion === 'housewarming';
-  const hasMergedStoryGallery = isBirthday || isAnniversary || isBabyShower || isHousewarming;
+  const isParty = s.occasion === 'party';
+  const isReligious = s.occasion === 'religious';
+  const hasMergedStoryGallery =
+    isBirthday || isAnniversary || isBabyShower || isHousewarming || isParty || isReligious;
   const isComic = layoutVariant === 'comic';
   const isCouture = layoutVariant === 'couture';
   const cardSurfaceClass = isComic
@@ -384,7 +387,7 @@ export function OccasionBodySections({
           <div className="text-center mb-8">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--occ-accent)]">
               {labels.storyEyebrow ||
-                (isBirthday
+                (isBirthday || isParty
                   ? 'Highlights & Memories'
                   : isAnniversary
                   ? 'Years Together & Memories'
@@ -392,12 +395,14 @@ export function OccasionBodySections({
                   ? 'Bump to Cradle & Keepsakes'
                   : isHousewarming
                   ? 'Home Story & Keepsakes'
+                  : isReligious
+                  ? 'Tradition, Seva & Memories'
                   : t('story.eyebrow'))}
             </p>
             <h2 className="ih-stage-display text-3xl sm:text-4xl font-semibold text-[var(--occ-ink)] mt-1">
               {s.storyCfg.story_title ||
                 labels.storyTitle ||
-                (isBirthday
+                (isBirthday || isParty
                   ? 'Highlights & Photo Gallery'
                   : isAnniversary
                   ? 'Years Together & Photo Gallery'
@@ -405,6 +410,8 @@ export function OccasionBodySections({
                   ? 'Bump to Cradle & Photo Gallery'
                   : isHousewarming
                   ? 'Home Story & Photo Gallery'
+                  : isReligious
+                  ? 'Tradition, Seva & Photo Gallery'
                   : t('story.title'))}
             </h2>
             {(isNonEmpty(s.storyCfg.story_subtitle) ||
@@ -500,7 +507,15 @@ export function OccasionBodySections({
               {labels.eventsEyebrow || (isBirthday ? 'Celebration Timeline' : t('events.eyebrow'))}
             </p>
             <h2 className="ih-stage-display text-3xl sm:text-4xl font-semibold text-[var(--occ-ink)] mt-1">
-              {s.custom.events_section?.events_title || labels.eventsTitle || (isAnniversary ? 'Events' : t('events.title'))}
+              {s.custom.events_section?.events_title ||
+                labels.eventsTitle ||
+                (isAnniversary
+                  ? 'Events'
+                  : isParty
+                  ? 'Party Event'
+                  : isReligious
+                  ? 'Festival & Puja Program'
+                  : t('events.title'))}
             </h2>
             {isNonEmpty(s.custom.events_section?.events_subtitle) && (
               <p className="text-sm text-[var(--occ-muted)] mt-2">

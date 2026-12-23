@@ -44,16 +44,14 @@ const SAMPLE_STARTER_TEMPLATE = {
 };
 
 const CATEGORIES = [
-  { id: 'wedding', label: 'Wedding 💒' },
-  { id: 'engagement', label: 'Engagement 💍' },
-  { id: 'birthday', label: 'Birthday 🎂' },
-  { id: 'anniversary', label: 'Anniversary 💝' },
-  { id: 'baby_shower', label: 'Baby Shower 👶' },
+  { id: 'wedding', label: 'Weddings 💒' },
+  { id: 'engagement', label: 'Engagements 💍' },
+  { id: 'birthday', label: 'Birthdays 🎂' },
+  { id: 'anniversary', label: 'Anniversaries 💝' },
+  { id: 'baby_shower', label: 'Baby Showers 👶' },
   { id: 'housewarming', label: 'Housewarming 🏠' },
-  { id: 'party', label: 'Party 🎉' },
-  { id: 'religious', label: 'Religious 🙏' },
-  { id: 'family_celebration', label: 'Family Celebration 👨‍👩‍👧‍👦' },
-  { id: 'other', label: 'Other 🎊' },
+  { id: 'party', label: 'Parties & Events 🎉' },
+  { id: 'religious', label: 'Festivals & Puja 🙏' },
 ];
 
 const ARCHETYPES = [

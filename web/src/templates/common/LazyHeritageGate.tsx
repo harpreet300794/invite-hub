@@ -199,3 +199,26 @@ export function buildHousewarmingProclamation(
   };
 }
 
+/**
+ * Extracts party/event proclamation details keeping Event/Party Title primary (no couple ampersand).
+ */
+export function buildPartyProclamation(
+  s: any,
+  data: any,
+  defaultEyebrow: string,
+  defaultTitle = 'Signature Soiree',
+  defaultSubtitle = ''
+): HeritageProclamationInfo {
+  const base = buildMasterProclamation(s, data, defaultEyebrow);
+  const p1 = String(base.p1 || data?.title || defaultTitle || '').trim();
+  const p2 = String(base.p2 || (base.p1 ? '' : defaultSubtitle) || '').trim();
+  return {
+    ...base,
+    p1,
+    p2,
+    initial1: s.unicodeInitial(p1, 'P'),
+    initial2: '',
+    p2IsMilestone: Boolean(p2),
+  };
+}
+

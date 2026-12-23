@@ -17,6 +17,7 @@ import {
   getOccasionThemePresets,
   getUiStrings,
   isAdminRole,
+  normalizeOccasionKey,
   SUPPORT_WHATSAPP_SETTING_KEY,
   VISIBILITY_TO_TEMPLATE_MAP,
 } from '@invitehub/shared';
@@ -897,10 +898,13 @@ router.get('/themes', async (req: Request, res: Response, next: NextFunction) =>
     const where: any = {
       availability: TemplateAvailability.AVAILABLE,
       deletedAt: null,
+      primaryContentType: {
+        isActive: true,
+        ...(category && category !== 'all'
+          ? { slug: normalizeOccasionKey(String(category)) }
+          : {}),
+      },
     };
-    if (category && category !== 'all') {
-      where.primaryContentType = { slug: String(category) };
-    }
 
     const [themes, whatsappSetting] = await withDbRetry(() =>
       Promise.all([
@@ -949,7 +953,7 @@ router.get('/themes', async (req: Request, res: Response, next: NextFunction) =>
 
     const mappedThemes = themes.map((t) => {
       const pr = t.pricing[0];
-      const catSlug = t.primaryContentType?.slug || 'other';
+      const catSlug = normalizeOccasionKey(t.primaryContentType?.slug || 'party');
       const existingSample = (t.sampleContentJson && typeof t.sampleContentJson === 'object'
         ? t.sampleContentJson
         : {}) as Record<string, any>;

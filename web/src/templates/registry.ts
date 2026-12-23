@@ -301,7 +301,7 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     themeId: 'part0001-5555-6666-9999-m1dn1ghts001',
     name: 'Velvet Midnight Soirée',
     category: 'party',
-    description: 'Ultra-modern rooftop cocktail soirée with ultraviolet neon glow, holographic VIP pass ticket reveal, and DJ line-up',
+    description: 'Rooftop cocktail soirée featuring a Veo 3.1 velvet VIP invitation box unboxing video gate, crystalline acoustics, and skyline style',
     component: MidnightSoiree,
   },
   'divya-mandap': {
@@ -311,7 +311,7 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     themeId: 're110001-6666-7777-9999-d1vyamand101',
     name: 'Divya Mandap',
     category: 'religious',
-    description: 'Auspicious Vedic puja and satsang theme with sacred saffron vermillion, glowing ghee diyas, and Mahaprasad details',
+    description: 'Sunlit sandstone & marigold sacred puja suite with carved temple doors, glowing diyas, and Mahaprasad hospitality',
     component: DivyaMandap,
   },
   'heritage-reunion': {
@@ -330,8 +330,8 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     componentName: 'AuraGrandGalaTemplate',
     themeId: 'g41a0001-8888-9999-aaaa-auragala0001',
     name: 'Aura Grand Gala',
-    category: 'other',
-    description: 'Opulent black-tie gala and honors night with sapphire starlight, champagne gold, VIP badge access, and red carpet reception',
+    category: 'party',
+    description: 'Black-tie corporate honors gala with Veo 3.1 wax-sealed sapphire velvet envelope unsealing video gate and chandelier banquet styling',
     component: AuraGrandGala,
   },
 
@@ -721,8 +721,8 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     componentName: 'FestiveDiwaliFamilyMilanTemplate',
     themeId: 'f4m10004-7777-8888-9999-diwalimilan1',
     name: 'Diwali Sneh Milan',
-    category: 'family_celebration',
-    description: 'A thousand golden diyas, sweets exchange, sparklers, and festive kinship banquet',
+    category: 'religious',
+    description: 'A thousand glowing ghee diyas, Lakshmi Puja Aarti, mithai platters, and luminous festive kinship',
     component: Catalog.FestiveDiwaliFamilyMilan,
   },
   'generations-anchored-reunion': {
@@ -760,9 +760,9 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     slug: 'tech-summit-future-vision',
     componentName: 'TechSummitFutureVisionTemplate',
     themeId: 'g41a0004-8888-9999-aaaa-techsummit01',
-    name: 'Executive Tech Vision Summit',
-    category: 'other',
-    description: 'Horizon 2030 closed-door executive summit on AI, robotics, and future technology',
+    name: 'Nexus Executive Summit',
+    category: 'party',
+    description: 'Daylight architectural summit & executive forum with marble atrium styling and direct-open editorial hero',
     component: Catalog.TechSummitFutureVision,
   },
   'bon-voyage-wanderlust': {
@@ -882,8 +882,8 @@ export const OCCASION_DEFAULT_TEMPLATES: Record<string, string> = {
   housewarming: 'hearth-heritage',
   party: 'midnight-soiree',
   religious: 'divya-mandap',
-  family_celebration: 'heritage-reunion',
-  other: 'aura-grand-gala',
+  family_celebration: 'divya-mandap',
+  other: 'midnight-soiree',
 };
 
 export function resolveDefaultTemplateForCategory(category?: string | null): string {

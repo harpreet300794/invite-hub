@@ -90,14 +90,13 @@ export default function CategoryLineIcon({
     );
   }
 
-  // Corporate Events: Sleek briefcase / invitation card fold
-  if (key.includes('corporate')) {
+  // Parties & Corporate Events: Sparkle toast & celebration glass crest
+  if (key.includes('party') || key.includes('corporate')) {
     return (
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.65" className={className} aria-hidden="true">
-        <rect x="5" y="10" width="22" height="15" rx="2.5" />
-        <path d="M12 10V7.5A1.5 1.5 0 0 1 13.5 6h5A1.5 1.5 0 0 1 20 7.5V10" />
-        <path d="M5.5 16.5h21" />
-        <circle cx="16" cy="16.5" r="1.5" fill="currentColor" />
+        <path d="M9.5 6.5h13l-1.5 7.2a5 5 0 0 1-10 0L9.5 6.5Z" strokeLinejoin="round" />
+        <path d="M16 17.8v7.2M11.5 25h9" strokeLinecap="round" />
+        <path d="M6.5 9.5l1.5 1.5M25.5 9.5L24 11M16 3v1.5" strokeLinecap="round" />
       </svg>
     );
   }

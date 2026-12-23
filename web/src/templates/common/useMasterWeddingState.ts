@@ -6,6 +6,8 @@ import {
   BIRTHDAY_MAX_EVENTS,
   HOUSEWARMING_MAX_EVENTS,
   INVITATION_SECTION_CONFIG,
+  PARTY_MAX_EVENTS,
+  RELIGIOUS_MAX_EVENTS,
 } from '@invitehub/shared';
 import api from '../../lib/api';
 import type { TemplateData } from '../adapter';
@@ -97,6 +99,8 @@ export interface UseMasterWeddingOptions {
   revealDelayMs?: number;
   occasionType?: string;
   musicalScale?: 'royal' | 'celebration' | 'lullaby' | 'devotional' | 'groovy' | 'jazz' | 'orchestral';
+  /** Skip intro gate on initial load (used for non-gated direct-open party templates). */
+  defaultCurtainOpen?: boolean;
 }
 
 /**
@@ -117,7 +121,10 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   const isAnniversary = occasion === 'anniversary';
   const isBabyShower = occasion === 'baby_shower';
   const isHousewarming = occasion === 'housewarming';
-  const hasMergedStoryGallery = isBirthday || isAnniversary || isBabyShower || isHousewarming;
+  const isParty = occasion === 'party';
+  const isReligious = occasion === 'religious';
+  const hasMergedStoryGallery =
+    isBirthday || isAnniversary || isBabyShower || isHousewarming || isParty || isReligious;
   const isMinimalRsvpOccasion = isBirthday || isAnniversary || isBabyShower || isHousewarming;
   const isPairOccasion =
     occasion === 'wedding' ||
@@ -125,7 +132,10 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
     occasion === 'anniversary' ||
     occasion === 'baby_shower';
   const heroCfg = (custom.hero || {}) as Record<string, any>;
-  const p1 = (isNonEmpty(heroCfg.partner1_name) ? heroCfg.partner1_name : data.couple?.groom) || '';
+  const p1 =
+    (isNonEmpty(heroCfg.partner1_name)
+      ? heroCfg.partner1_name
+      : data.couple?.groom || (isParty ? data.title : '')) || '';
   const p2 = (isNonEmpty(heroCfg.partner2_name) ? heroCfg.partner2_name : data.couple?.bride) || '';
   const coupleLine = isPairOccasion
     ? [p1, p2].filter(isNonEmpty).join(' & ')
@@ -281,7 +291,9 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   );
 
   // Gate / Cover state
-  const [curtainOpen, setCurtainOpen] = useState(() => Boolean(data.previewOpened || data.options?.intro === false));
+  const [curtainOpen, setCurtainOpen] = useState(() =>
+    Boolean(data.previewOpened || opts.defaultCurtainOpen || data.options?.intro === false)
+  );
   const [isOpeningDoor, setIsOpeningDoor] = useState(false);
   const openTimerRef = useRef<number | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -289,9 +301,9 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
   useEffect(() => {
     if (data.previewOpened !== undefined) {
       setIsOpeningDoor(false);
-      setCurtainOpen(Boolean(data.previewOpened || data.options?.intro === false));
+      setCurtainOpen(Boolean(data.previewOpened || opts.defaultCurtainOpen || data.options?.intro === false));
     }
-  }, [data.previewOpened, data.options?.intro]);
+  }, [data.previewOpened, data.options?.intro, opts.defaultCurtainOpen]);
 
   useEffect(() => {
     return () => {
@@ -432,9 +444,13 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
       ? BABY_SHOWER_MAX_EVENTS
       : isHousewarming
       ? HOUSEWARMING_MAX_EVENTS
+      : isParty
+      ? PARTY_MAX_EVENTS
+      : isReligious
+      ? RELIGIOUS_MAX_EVENTS
       : null;
     return maxAllowedEvents !== null ? filtered.slice(0, maxAllowedEvents) : filtered;
-  }, [data.events, isBirthday, isAnniversary, isBabyShower, isHousewarming]);
+  }, [data.events, isBirthday, isAnniversary, isBabyShower, isHousewarming, isParty, isReligious]);
   const hasEvents = isSectionToggleEnabled('events') && visibleEvents.length > 0;
   const weddingDate = heroCfg.wedding_date || visibleEvents[0]?.eventDate || '';
   const weddingCity = heroCfg.wedding_city || visibleEvents[0]?.venueCity || '';
@@ -822,7 +838,7 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
           key: 'story',
           id: 'section-story',
           label:
-            isBirthday && lang === 'en'
+            (isBirthday || isParty) && lang === 'en'
               ? 'Highlights'
               : isAnniversary && lang === 'en'
               ? 'Years Together'
@@ -830,6 +846,8 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
               ? 'Bump to Cradle'
               : isHousewarming && lang === 'en'
               ? 'Home Story'
+              : isReligious && lang === 'en'
+              ? 'Tradition'
               : t('nav.story'),
         }
       : null,
@@ -837,7 +855,16 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
       ? {
           key: 'events',
           id: 'section-events',
-          label: isBirthday && lang === 'en' ? 'Program' : isAnniversary && lang === 'en' ? 'Events' : t('nav.events'),
+          label:
+            isBirthday || isReligious
+              ? lang === 'en'
+                ? 'Program'
+                : t('nav.events')
+              : isAnniversary && lang === 'en'
+              ? 'Events'
+              : isParty && lang === 'en'
+              ? 'Event'
+              : t('nav.events'),
         }
       : null,
     hasGallery ? { key: 'gallery', id: 'section-gallery', label: t('nav.gallery') } : null,

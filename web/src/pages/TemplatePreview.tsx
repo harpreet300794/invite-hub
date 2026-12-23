@@ -1004,65 +1004,45 @@ export const DEMO_DATA: Record<string, any> = {
   },
   'midnight-soiree': {
     couple: {
-      groom: 'Karan Singhania',
-      bride: '',
-      tagline: 'An Exclusive Rooftop Evening of Artisanal Cocktails, Vinyl Beats & Starry Nights',
+      groom: 'Midnight Velvet Soirée',
+      bride: 'Rooftop Cocktail Edition',
+      tagline: 'Skyline lights, crystal coupes, deep house beats & pure midnight electricity',
     },
     events: [
       {
         key: 'sundowner',
-        title: 'Sundowner Cocktails & Tapas',
+        title: 'Skyline Cocktails, DJ Set & Midnight Toast',
         date: '2027-06-25',
-        time: '6:30 PM',
-        venue: 'The Amber Sky Lounge',
-        address: 'Level 28, Zenith Tower, Worli, Mumbai',
+        time: '8:00 PM',
+        venue: 'The Amber Skydeck Lounge',
+        address: '19th Floor, Pali Crest, Bandra West, Mumbai',
         mapUrl: 'https://maps.google.com',
-        description: 'Signature mixology drinks, wood-fired bites, and deep house music against the skyline sunset.'
+        description: 'Signature gourmet grazing table, artisanal cocktails, and live DJ dancefloor until late.'
       },
-      {
-        key: 'dance',
-        title: 'Midnight DJ Set & Dance Floor',
-        date: '2027-06-25',
-        time: '9:30 PM Till Late',
-        venue: 'The Obsidian Room',
-        address: 'Level 28, Zenith Tower, Worli, Mumbai',
-        mapUrl: 'https://maps.google.com',
-        description: 'Live percussionist, guest DJ, craft cocktail station, and non-stop celebration.'
-      }
     ],
     gallery: [],
-    message: 'Leave the routine behind and step into the high-altitude skyline for an electric night of signature cocktails, vinyl beats, and great company.'
+    message: 'Step past the velvet rope for an unforgettable night of signature mixology, curated soundscapes, and skyline views.'
   },
   'divya-mandap': {
     couple: {
       groom: 'The Gupta Family',
-      bride: '',
+      bride: 'Shree Satyanarayan Pooja',
       tagline: 'वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ • निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा',
     },
     events: [
       {
         key: 'puja',
-        title: 'Shree Ganesh Sthapana & Maha Havan',
+        title: 'Ganesh Puja, Satyanarayan Katha & Mahaprasad Feast',
         date: '2027-05-05',
         time: '9:30 AM',
-        venue: 'Shree Krishna Mandir Hall',
-        address: 'Temple Road, Malleshwaram, Bangalore',
+        venue: 'Shree Divya Mandap Sanctuary Hall',
+        address: '14 Heritage Temple Road, Bapu Nagar, Jaipur',
         mapUrl: 'https://maps.google.com',
-        description: 'Auspicious Vedic chants, sacred fire ritual (Havan), and divine blessings for peace and prosperity.'
+        description: 'Traditional morning Sankalp prayers and musical recitation followed by Maha Aarti and seated Mahaprasad lunch.'
       },
-      {
-        key: 'prasad',
-        title: 'Bhajan Sandhya, Maha Aarti & Prasad',
-        date: '2027-05-05',
-        time: '12:00 PM',
-        venue: 'Anand Mandap Dining Hall',
-        address: 'Temple Road, Malleshwaram, Bangalore',
-        mapUrl: 'https://maps.google.com',
-        description: 'Soulful devotional bhajans, grand Maha Aarti, followed by traditional Mahaprasad feast.'
-      }
     ],
     gallery: [],
-    message: 'With divine grace and blessings of our elders, we cordially request you and your family to join us in prayers, seek blessings, and partake in Mahaprasad.'
+    message: 'With divine grace and blessings of our elders, we cordially request you and your family to join us in prayers and partake in Mahaprasad.'
   },
   'heritage-reunion': {
     couple: {
@@ -1443,39 +1423,39 @@ export const DEMO_DATA: Record<string, any> = {
   },
   'tropical-sunset-luau': {
     couple: {
-      groom: 'Summer Sundowner',
-      bride: 'Tiki Island',
-      tagline: 'When the sun dips low, the tiki torches blaze and the party begins'
+      groom: 'Solstice Beach Luau',
+      bride: 'Sunset Reef Edition',
+      tagline: 'Barefoot shoreline beats, grilled seafood & fiery golden-hour horizons'
     },
     events: [
       {
         key: 'celebration-event',
-        title: 'Tropical Sunset Luau',
-        date: '2027-08-15',
-        time: '6:30 PM',
-        venue: 'The Grand Celebration Pavilion',
-        address: 'Palace Road, Mumbai',
+        title: 'Sunset Bonfire, Tiki Bar & Barefoot Shoreline Set',
+        date: '2027-06-25',
+        time: '5:30 PM',
+        venue: 'Cove Palm Strand',
+        address: 'Cliffside Trail, Anjuna, North Goa',
         mapUrl: 'https://maps.google.com',
-        description: 'Tiki sunset, neon flamingo, fire dancers, and tropical beach party'
+        description: 'Tiki torches, coconut shell cocktails, and barefoot golden-hour music.'
       }
     ],
     gallery: [],
-    message: 'Tiki sunset, neon flamingo, fire dancers, and tropical beach party'
+    message: 'Barefoot shoreline beats, grilled seafood & fiery golden-hour horizons'
   },
   'studio54-disco-glam': {
     couple: {
-      groom: 'The Disco Soirée',
-      bride: 'VIP Night',
-      tagline: 'Dust off your sequins and platform shoes for an unforgettable night beneath the mirror ball'
+      groom: 'Mirrorball Fever Night',
+      bride: 'Studio 54 Edition',
+      tagline: 'Sequins catching prism light, funk basslines & unapologetic joy'
     },
     events: [
       {
         key: 'celebration-event',
-        title: 'Studio 54 Disco Glam',
-        date: '2027-08-15',
-        time: '6:30 PM',
-        venue: 'The Grand Celebration Pavilion',
-        address: 'Palace Road, Mumbai',
+        title: 'Live Funk Horn Set, Disco Vinyls & Late Night Dancefloor',
+        date: '2027-06-25',
+        time: '9:00 PM',
+        venue: 'Chrome Mirrorball Stage',
+        address: 'Shakti Mills Compound, Worli, Mumbai',
         mapUrl: 'https://maps.google.com',
         description: 'Spinning mirror ball, purple strobe, sequins, and non-stop disco groove'
       }
@@ -1485,45 +1465,45 @@ export const DEMO_DATA: Record<string, any> = {
   },
   'speakeasy-roaring-twenties': {
     couple: {
-      groom: 'The Midnight Syndicate',
-      bride: '',
-      tagline: 'Slip through the hidden door into a world of craft prohibition cocktails'
+      groom: 'The Gilded Coupe Club',
+      bride: '1920s Speakeasy Night',
+      tagline: 'Art-deco brass, smoked coupes & Charleston rhythms until two AM'
     },
     events: [
       {
         key: 'celebration-event',
-        title: 'Roaring 20s Speakeasy',
-        date: '2027-08-15',
-        time: '6:30 PM',
-        venue: 'The Grand Celebration Pavilion',
-        address: 'Palace Road, Mumbai',
+        title: 'Jazz Quartet, Smoked Coupes & Midnight Charleston',
+        date: '2027-06-25',
+        time: '8:30 PM',
+        venue: 'The Brass Room Speakeasy',
+        address: '9 Mint Road, Ballard Estate, Mumbai',
         mapUrl: 'https://maps.google.com',
-        description: 'Secret 1920s prohibition lounge, vintage jazz, and password entrance pass'
+        description: 'Secret 1920s prohibition lounge, vintage jazz, and Art Deco parlor doors'
       }
     ],
     gallery: [],
-    message: 'Secret 1920s prohibition lounge, vintage jazz, and password entrance pass'
+    message: 'Secret 1920s prohibition lounge, vintage jazz, and Art Deco parlor doors'
   },
   'poolside-sun-drenched-bash': {
     couple: {
-      groom: 'Summer Splash',
-      bride: 'Infinity Pool',
-      tagline: 'Cool water, warm sun, chilled Aperol spritzers, and sunset beats'
+      groom: 'Riviera Pool Club',
+      bride: 'Lemonade & Lounge Day',
+      tagline: 'Turquoise water, frozen citrus sorbets & sunlit Balearic grooves'
     },
     events: [
       {
         key: 'celebration-event',
-        title: 'Palm Springs Poolside Bash',
-        date: '2027-08-15',
-        time: '6:30 PM',
-        venue: 'The Grand Celebration Pavilion',
-        address: 'Palace Road, Mumbai',
+        title: 'Sunlit Cabana Brunch, Gelato Cart & Golden Hour Dip',
+        date: '2027-07-10',
+        time: '1:00 PM',
+        venue: 'Villa Solis Infinity Pool',
+        address: 'Mandwa Jetty Coast Road, Alibaug',
         mapUrl: 'https://maps.google.com',
-        description: 'Turquoise waters, cabana loungers, and deep house poolside party'
+        description: 'Daylight Mediterranean infinity pool, citrus cabanas, and vinyl beats'
       }
     ],
     gallery: [],
-    message: 'Turquoise waters, cabana loungers, and deep house poolside party'
+    message: 'Daylight Mediterranean infinity pool, citrus cabanas, and vinyl beats'
   },
   'shree-ganesh-vandana': {
     couple: {
@@ -1653,24 +1633,24 @@ export const DEMO_DATA: Record<string, any> = {
   },
   'festive-diwali-family-milan': {
     couple: {
-      groom: 'The Aggarwal Parivaar',
-      bride: 'Diwali Sneh Milan',
-      tagline: 'Lighting a thousand lamps together, celebrating the triumph of love and light'
+      groom: 'The Agarwal Family',
+      bride: 'Diwali Milan',
+      tagline: 'Ghee diyas, Lakshmi Puja Aarti, mithai thalis & luminous family bonds'
     },
     events: [
       {
-        key: 'celebration-event',
-        title: 'Diwali Sneh Milan',
-        date: '2027-08-15',
+        key: 'lakshmi-puja',
+        title: 'Shubh Lakshmi Aarti, Courtyard Diya Lighting & Festive Feast',
+        date: '2027-10-29',
         time: '6:30 PM',
-        venue: 'The Grand Celebration Pavilion',
-        address: 'Palace Road, Mumbai',
+        venue: 'Shantiniketan Haveli Courtyard',
+        address: '21 Civil Lines, Jaipur',
         mapUrl: 'https://maps.google.com',
-        description: 'A thousand golden diyas, sweets exchange, sparklers, and festive kinship banquet'
+        description: 'A thousand golden diyas, Lakshmi Puja Aarti, sweets exchange, and festive dinner'
       }
     ],
     gallery: [],
-    message: 'A thousand golden diyas, sweets exchange, sparklers, and festive kinship banquet'
+    message: 'A thousand golden diyas, Lakshmi Puja Aarti, sweets exchange, and festive dinner'
   },
   'generations-anchored-reunion': {
     couple: {
@@ -1737,24 +1717,24 @@ export const DEMO_DATA: Record<string, any> = {
   },
   'tech-summit-future-vision': {
     couple: {
-      groom: 'Global Tech Visionaries',
-      bride: 'Horizon 2030',
-      tagline: 'Convening the world\'s most ambitious founders and technology leaders'
+      groom: 'Nexus Product Summit',
+      bride: '2027 Executive Forum',
+      tagline: 'Daylight keynotes, live product showcases & founder roundtable lunch'
     },
     events: [
       {
         key: 'celebration-event',
-        title: 'Executive Tech Vision Summit',
-        date: '2027-08-15',
-        time: '6:30 PM',
-        venue: 'The Grand Celebration Pavilion',
-        address: 'Palace Road, Mumbai',
+        title: 'Opening Keynote, Product Salon & Founders Lunch',
+        date: '2027-09-18',
+        time: '9:30 AM',
+        venue: 'Glass Atrium Forum, UB City',
+        address: '24 Vittal Mallya Road, Bengaluru',
         mapUrl: 'https://maps.google.com',
-        description: 'Horizon 2030 closed-door executive summit on AI, robotics, and future technology'
+        description: 'Daylight corporate executive summit in a marble glass atrium'
       }
     ],
     gallery: [],
-    message: 'Horizon 2030 closed-door executive summit on AI, robotics, and future technology'
+    message: 'Daylight corporate executive summit in a marble glass atrium'
   },
   'bon-voyage-wanderlust': {
     couple: {
@@ -1779,44 +1759,24 @@ export const DEMO_DATA: Record<string, any> = {
   },
   'aura-grand-gala': {
     couple: {
-      groom: 'The Grand Aura Gala & Honors',
-      bride: 'Horizon Foundation & Global Guild',
-      tagline: 'An Evening of Distinction, Global Leadership & Vision',
+      groom: 'The Aurora Honors Gala',
+      bride: 'Annual Corporate Edition',
+      tagline: 'Crystal chandeliers, keynote conferral & black-tie banquet',
     },
     events: [
       {
-        key: 'red-carpet',
-        title: 'Red Carpet Arrivals & Champagne Reception',
-        date: '2027-12-12',
-        time: '6:30 PM',
-        venue: 'The Grand Rotunda & Foyer',
-        address: 'The St. Regis Hotel, Lower Parel, Mumbai',
-        mapUrl: 'https://maps.google.com',
-        description: 'Step into the spotlight with media photo-calls, craft cocktail aperitifs, and live string quartet.'
-      },
-      {
         key: 'keynote-awards',
-        title: 'Keynote Address & Annual Honors Ceremony',
+        title: 'Annual Honors Conferral & Plated Gala Banquet',
         date: '2027-12-12',
-        time: '7:45 PM',
-        venue: 'The Imperial Ballroom',
-        address: 'The St. Regis Hotel, Lower Parel, Mumbai',
+        time: '7:00 PM',
+        venue: 'Imperial Ballroom, The St. Regis',
+        address: '462 Senapati Bapat Marg, Lower Parel, Mumbai',
         mapUrl: 'https://maps.google.com',
-        description: 'Inspiring keynote address followed by the presentation of the Global Visionary & Lifetime Excellence Awards.'
+        description: 'Red carpet champagne arrival, keynote address, honors presentation, and four-course gala banquet.'
       },
-      {
-        key: 'gala-banquet',
-        title: '5-Course Chef Tasting Dinner & Soirée',
-        date: '2027-12-12',
-        time: '9:15 PM',
-        venue: 'The Astor Pavilion',
-        address: 'The St. Regis Hotel, Lower Parel, Mumbai',
-        mapUrl: 'https://maps.google.com',
-        description: 'Artisan culinary experience paired with fine reserves, followed by live jazz ensemble and midnight lounge.'
-      }
     ],
     gallery: [],
-    message: 'You are cordially invited to celebrate excellence, visionary leadership, and milestone achievements alongside global leaders, innovators, and distinguished guests.'
+    message: 'Join executives, fellows, and patrons for an evening honoring excellence, innovation, and enduring leadership.'
   },
   'velvet-ring-exchange': {
     couple: {
@@ -2300,8 +2260,8 @@ const TEMPLATE_INFO: Record<string, any> = {
   },
   'festive-diwali-family-milan': {
     name: 'Diwali Sneh Milan',
-    description: 'A thousand golden diyas, sweets exchange, sparklers, and festive kinship banquet',
-    category: 'family_celebration',
+    description: 'A thousand glowing ghee diyas, Lakshmi Puja Aarti, mithai platters, and luminous festive kinship',
+    category: 'religious',
     themeId: 'f4m10004-7777-8888-9999-diwalimilan1'
   },
   'generations-anchored-reunion': {
@@ -2323,9 +2283,9 @@ const TEMPLATE_INFO: Record<string, any> = {
     themeId: 'g41a0003-8888-9999-aaaa-crystalball1'
   },
   'tech-summit-future-vision': {
-    name: 'Executive Tech Vision Summit',
-    description: 'Horizon 2030 closed-door executive summit on AI, robotics, and future technology',
-    category: 'other',
+    name: 'Nexus Executive Summit',
+    description: 'Daylight architectural summit & executive forum with marble atrium styling and direct-open editorial hero',
+    category: 'party',
     themeId: 'g41a0004-8888-9999-aaaa-techsummit01'
   },
   'bon-voyage-wanderlust': {
@@ -2336,8 +2296,8 @@ const TEMPLATE_INFO: Record<string, any> = {
   },
   'aura-grand-gala': {
     name: 'Aura Grand Gala',
-    description: 'Opulent black-tie gala and honors night with sapphire starlight, champagne gold, VIP badge access, and red carpet reception',
-    category: 'other',
+    description: 'Black-tie corporate honors gala with Veo 3.1 wax-sealed sapphire velvet envelope unsealing video gate and chandelier banquet styling',
+    category: 'party',
     themeId: 'g41a0001-8888-9999-aaaa-auragala0001'
   }
 };
@@ -2721,13 +2681,24 @@ export default function TemplatePreview() {
     );
 
   const isDesktopMode = viewMode === 'desktop';
+  const CATEGORY_DISPLAY_NAMES: Record<string, string> = {
+    wedding: 'Weddings',
+    engagement: 'Engagements',
+    birthday: 'Birthdays',
+    anniversary: 'Anniversaries',
+    baby_shower: 'Baby Showers',
+    housewarming: 'Housewarming',
+    party: 'Parties & Events',
+    religious: 'Festivals & Puja',
+  };
   const rawCategory =
     searchParams.get('category') ||
     (typeof window !== 'undefined' ? sessionStorage.getItem('ih_breadcrumb_category') : null) ||
     templateInfo.category;
   const breadcrumbCategory = rawCategory && rawCategory !== 'all' ? String(rawCategory) : '';
   const breadcrumbCategoryLabel = breadcrumbCategory
-    ? breadcrumbCategory
+    ? CATEGORY_DISPLAY_NAMES[breadcrumbCategory] ||
+      breadcrumbCategory
         .split('_')
         .map((w: string) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(' ')

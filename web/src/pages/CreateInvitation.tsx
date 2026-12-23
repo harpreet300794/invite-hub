@@ -1,20 +1,19 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { normalizeOccasionKey } from '@invitehub/shared';
 import api from '../lib/api';
 import BrandLogo from '../components/BrandLogo';
 import CategoryLineIcon from '../components/CategoryLineIcon';
 
 const OCCASION_TYPES = [
-  { value: 'wedding', label: 'Wedding', icon: '💒', desc: 'Luxury multi-event wedding suites & traditions' },
-  { value: 'engagement', label: 'Engagement', icon: '💍', desc: 'Ring ceremonies, Roka, Sagai & proposal soirées' },
-  { value: 'birthday', label: 'Birthday', icon: '🎂', desc: 'Milestone celebrations, kids parties & soirées' },
-  { value: 'anniversary', label: 'Anniversary', icon: '💝', desc: 'Silver, golden & romantic milestones' },
-  { value: 'baby_shower', label: 'Baby Shower', icon: '👶', desc: 'Warm blessings & starlight lullabies' },
+  { value: 'wedding', label: 'Weddings', icon: '💒', desc: 'Luxury multi-event wedding suites & traditions' },
+  { value: 'engagement', label: 'Engagements', icon: '💍', desc: 'Ring ceremonies, Roka, Sagai & proposal soirées' },
+  { value: 'birthday', label: 'Birthdays', icon: '🎂', desc: 'Milestone celebrations, kids parties & soirées' },
+  { value: 'anniversary', label: 'Anniversaries', icon: '💝', desc: 'Silver, golden & romantic milestones' },
+  { value: 'baby_shower', label: 'Baby Showers', icon: '👶', desc: 'Warm blessings & starlight lullabies' },
   { value: 'housewarming', label: 'Housewarming', icon: '🏠', desc: 'Griha Pravesh & new home celebrations' },
-  { value: 'party', label: 'Party', icon: '🎉', desc: 'Cocktail evenings, retro disco & VIP bashes' },
-  { value: 'religious', label: 'Religious Celebration', icon: '🙏', desc: 'Poojas, Kirtans, Communions & Eid Galas' },
-  { value: 'family_celebration', label: 'Family Celebration', icon: '👨‍👩‍👧‍👦', desc: 'Reunions, picnics & Diwali Milan' },
-  { value: 'other', label: 'Other', icon: '✨', desc: 'Galas, summits, honors & special gatherings' },
+  { value: 'party', label: 'Parties & Events', icon: '🎉', desc: 'Cocktail soirées, discos, corporate galas & summits' },
+  { value: 'religious', label: 'Festivals & Puja', icon: '🙏', desc: 'Poojas, Diwali Milan, Kirtans, Communions & Eid' },
 ];
 
 const TEMPLATE_NAMES: Record<string, string> = {
@@ -76,30 +75,21 @@ const TEMPLATE_NAMES: Record<string, string> = {
   'rajasthani-jharokha-griha': 'Swarnim Haveli — Jharokha Griha',
   'urban-terrace-soiree': 'Urban Skyline Penthouse',
   'coastal-breeze-home': 'Villa Grace — Christian Home Blessing',
-  // Party
+  // Parties & Events
   'midnight-soiree': 'Velvet Midnight Soirée',
-  'tropical-sunset-luau': 'Tropical Sunset Luau',
-  'studio54-disco-glam': 'Studio 54 Disco Glam',
+  'aura-grand-gala': 'Aura Grand Gala',
   'speakeasy-roaring-twenties': 'Roaring 20s Speakeasy',
-  'poolside-sun-drenched-bash': 'Palm Springs Poolside Bash',
-  // Religious
+  'tech-summit-future-vision': 'Nexus Executive Summit',
+  'tropical-sunset-luau': 'Solstice Beach Luau',
+  'poolside-sun-drenched-bash': 'Riviera Pool Club',
+  'studio54-disco-glam': 'Studio 54 Disco Glam',
+  // Festivals & Puja
   'divya-mandap': 'Divya Mandap',
   'shree-ganesh-vandana': 'Shree Ganesh Sthapana',
   'waheguru-anand-blessings': 'Akhand Path & Kirtan Darbar',
   'cathedral-grace-communion': 'Sacred Holy Communion',
   'noor-e-mehfil-nikah-eid': 'Noor-e-Mehfil Islamic Gala',
-  // Family Celebration
-  'heritage-reunion': 'Heritage Family Reunion',
-  'vintage-roots-family-archive': 'Vintage Roots Family Archive',
-  'sunlit-picnic-carnival': 'Sunlit Lawn Carnival',
   'festive-diwali-family-milan': 'Diwali Sneh Milan',
-  'generations-anchored-reunion': 'Nautical Generations Anchorage',
-  // Other
-  'aura-grand-gala': 'Aura Grand Gala',
-  'commencement-excellence': 'Commencement Academic Honors',
-  'philanthropy-crystal-ball': 'Crystal Philanthropy Ball',
-  'tech-summit-future-vision': 'Executive Tech Vision Summit',
-  'bon-voyage-wanderlust': 'Bon Voyage & Wanderlust',
   // Legacy
   'royal-maroon': 'Imperial Burgundy (Legacy)',
   'modern-floral': 'Botanical Romance (Legacy)',
@@ -127,7 +117,7 @@ export default function CreateInvitation() {
     }
 
     if (preselectedOccasion) {
-      setOccasionType(preselectedOccasion);
+      setOccasionType(normalizeOccasionKey(preselectedOccasion));
     }
 
     if (preselectedThemeId) {

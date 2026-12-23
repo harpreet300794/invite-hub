@@ -12,6 +12,22 @@ import {
 import '../common/occasionStage.css';
 
 const RELIGIOUS_PRESET_VARS: Record<string, Record<string, string>> = {
+  'sandstone-marigold': {
+    '--occ-bg': '#FCF6EA',
+    '--occ-surface': '#F4E6CE',
+    '--occ-card': 'rgba(255, 252, 246, 0.96)',
+    '--occ-ink': '#5E1B12',
+    '--occ-muted': '#7B462B',
+    '--occ-accent': '#C98212',
+    '--occ-accent-2': '#B8431B',
+    '--occ-border': 'rgba(201, 130, 18, 0.36)',
+    '--occ-btn-bg': 'linear-gradient(135deg, #8F2217 0%, #6D170E 100%)',
+    '--occ-btn-ink': '#FFF9ED',
+    '--occ-glass': 'rgba(94, 27, 18, 0.05)',
+    '--occ-hairline': 'rgba(94, 27, 18, 0.14)',
+    '--occ-badge-bg': 'rgba(255, 252, 246, 0.95)',
+    '--occ-badge-ink': '#5E1B12',
+  },
   'saffron-kumkum': {
     '--occ-bg': '#380e08',
     '--occ-surface': '#51160d',
@@ -60,21 +76,34 @@ const RELIGIOUS_PRESET_VARS: Record<string, Record<string, string>> = {
     '--occ-btn-bg': 'linear-gradient(135deg, #e6c27a 0%, #c0913d 100%)',
     '--occ-btn-ink': '#08241c',
   },
+  'diwali-plum-gold': {
+    '--occ-bg': '#2A091F',
+    '--occ-surface': '#421030',
+    '--occ-card': 'rgba(66, 16, 48, 0.90)',
+    '--occ-ink': '#FFFBEB',
+    '--occ-muted': '#FDE68A',
+    '--occ-accent': '#F59E0B',
+    '--occ-accent-2': '#FB7185',
+    '--occ-border': 'rgba(245, 158, 11, 0.42)',
+    '--occ-btn-bg': 'linear-gradient(135deg, #FBBF24 0%, #D97706 100%)',
+    '--occ-btn-ink': '#2A091F',
+  },
 };
 
 const RELIGIOUS_ALLOWED_PRESETS = [
+  'sandstone-marigold',
   'saffron-kumkum',
   'darbar-kesari',
   'cathedral-sapphire',
   'noor-emerald',
+  'diwali-plum-gold',
 ] as const;
 
-const HERO_DEFAULT = '/images/occasions/religious-hero.jpg';
+const HERO_DEFAULT = '/images/religious-templates/divya-mandap/hero.jpg';
 
 /**
- * Divya Mandap — Flagship 3D animated sacred prayer & satsang invitation suite
- * with carved temple doors portal, interactive Aarti lamp offering, and full
- * 14-section InviteHub platform support.
+ * Divya Mandap — Daylight sandstone & marigold sacred prayer & satsang invitation suite
+ * with carved temple doors portal, interactive Aarti lamp offering, and unified story/gallery.
  */
 export default function DivyaMandapTemplate({ data }: { data: TemplateData }) {
   const isThumbnail = Boolean((data as any)?._isThumbnail);
@@ -82,7 +111,7 @@ export default function DivyaMandapTemplate({ data }: { data: TemplateData }) {
 
   const s = useCelebrationState(data, {
     defaultHeroPhoto: HERO_DEFAULT,
-    defaultPreset: 'saffron-kumkum',
+    defaultPreset: 'sandstone-marigold',
     allowedPresets: RELIGIOUS_ALLOWED_PRESETS,
     revealDelayMs: 680,
     occasionType: 'religious',
@@ -90,7 +119,7 @@ export default function DivyaMandapTemplate({ data }: { data: TemplateData }) {
   });
 
   const presetCss = (RELIGIOUS_PRESET_VARS[s.themePreset] ||
-    RELIGIOUS_PRESET_VARS['saffron-kumkum']) as React.CSSProperties;
+    RELIGIOUS_PRESET_VARS['sandstone-marigold']) as React.CSSProperties;
 
   const { t, heroCfg, p1, p2, coupleLine } = s;
   const devoteeFamily = s.isNonEmpty(p1) ? p1 : 'The Gupta Family';
@@ -347,8 +376,8 @@ export default function DivyaMandapTemplate({ data }: { data: TemplateData }) {
         labels={{
           welcomeHeading: 'With Humble Devotion',
           familyTitle: 'Host Family & Elders',
-          storyTitle: 'Sacred Significance',
-          eventsTitle: 'Ceremony & Mahaprasad Schedule',
+          storyTitle: 'Tradition, Seva & Photo Gallery',
+          eventsTitle: 'Festival & Puja Program',
           guestbookTitle: 'Pranam & Prayer Wall',
           closingQuote: 'Sarve Bhavantu Sukhinah • Peace & Blessings to All 🙏',
         }}

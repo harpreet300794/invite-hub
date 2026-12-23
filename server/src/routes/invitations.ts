@@ -103,7 +103,7 @@ function formatInvitationSummary(inv: any) {
     title: inv.title,
     slug: inv.slug,
     status: inv.status,
-    occasionType: inv.contentType?.slug || 'other',
+    occasionType: inv.contentType?.slug || 'party',
     themeId: inv.draftThemeId,
     draftThemeId: inv.draftThemeId,
     publishedThemeId: inv.publishedThemeId,
@@ -133,7 +133,7 @@ function formatInvitationSummary(inv: any) {
           id: activeTheme.id,
           name: activeTheme.name,
           slug: activeTheme.slug,
-          category: inv.contentType?.slug || 'other',
+          category: inv.contentType?.slug || 'party',
           templateComponent: activeTheme.archetype?.componentKey,
           previewImageUrl: activeTheme.previewImageUrl,
           archetypeTokenPresetsJson: {
@@ -153,9 +153,10 @@ router.post('/', requireHostAccess, async (req: Request, res: Response, next: Ne
     const { title, occasionType, themeId } = validateRequest(createInvitationSchema, req.body);
     const userId = req.user!.userId;
 
+    const requestedSlug = normalizeOccasionKey(occasionType);
     const contentType =
-      (await prisma.contentType.findUnique({ where: { slug: occasionType } })) ||
-      (await prisma.contentType.findUnique({ where: { slug: 'other' } }));
+      (await prisma.contentType.findUnique({ where: { slug: requestedSlug } })) ||
+      (await prisma.contentType.findUnique({ where: { slug: 'party' } }));
     if (!contentType) {
       throw new DomainError(500, 'CONTENT_TYPE_MISSING', 'Catalog content types are not seeded');
     }
@@ -206,6 +207,15 @@ router.post('/', requireHostAccess, async (req: Request, res: Response, next: Ne
       ...starter.customFields,
       ...(starter.customFields.settings?.music_url
         ? { musicUrl: starter.customFields.settings.music_url }
+        : {}),
+      ...(occasionKey === 'party'
+        ? {
+            groomName: title.trim(),
+            hero: {
+              ...(starter.customFields.hero || {}),
+              partner1_name: title.trim(),
+            },
+          }
         : {}),
       settings: {
         ...(starter.customFields.settings || {}),

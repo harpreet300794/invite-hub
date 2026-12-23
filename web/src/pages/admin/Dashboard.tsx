@@ -933,10 +933,8 @@ export default function AdminDashboard() {
                             <option value="anniversary">Anniversary</option>
                             <option value="baby_shower">Baby Shower</option>
                             <option value="housewarming">Housewarming</option>
-                            <option value="party">Party</option>
-                            <option value="religious">Religious</option>
-                            <option value="family_celebration">Family Celebration</option>
-                            <option value="other">Other</option>
+                            <option value="party">Parties &amp; Events</option>
+                            <option value="religious">Festivals &amp; Puja</option>
                           </select>
 
                           <select
@@ -1100,32 +1098,30 @@ export default function AdminDashboard() {
 
                         <div className="flex gap-2 w-full lg:w-auto overflow-x-auto pb-1 lg:pb-0">
                           {[
-                            'all',
-                            'wedding',
-                            'engagement',
-                            'birthday',
-                            'anniversary',
-                            'baby_shower',
-                            'housewarming',
-                            'party',
-                            'religious',
-                            'family_celebration',
-                            'other',
+                            { id: 'all', label: 'All' },
+                            { id: 'wedding', label: 'Weddings' },
+                            { id: 'engagement', label: 'Engagements' },
+                            { id: 'birthday', label: 'Birthdays' },
+                            { id: 'anniversary', label: 'Anniversaries' },
+                            { id: 'baby_shower', label: 'Baby Showers' },
+                            { id: 'housewarming', label: 'Housewarming' },
+                            { id: 'party', label: 'Parties & Events' },
+                            { id: 'religious', label: 'Festivals & Puja' },
                           ].map((cat) => (
                             <button
-                              key={cat}
+                              key={cat.id}
                               type="button"
                               onClick={() => {
-                                setThemeCategoryFilter(cat);
-                                void fetchThemes(cat);
+                                setThemeCategoryFilter(cat.id);
+                                void fetchThemes(cat.id);
                               }}
-                              className={`px-3 py-1.5 rounded-full text-xs font-semibold capitalize whitespace-nowrap transition cursor-pointer ${
-                                themeCategoryFilter === cat
+                              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+                                themeCategoryFilter === cat.id
                                   ? 'bg-[#0F2D56] text-[#F3E5AB] shadow-xs'
                                   : 'bg-[#FAF9F6] text-[#4A5B78] hover:text-[#0F2D56] border border-[#D4AF37]/30'
                               }`}
                             >
-                              {cat.replace('_', ' ')}
+                              {cat.label}
                             </button>
                           ))}
                         </div>

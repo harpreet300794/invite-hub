@@ -130,7 +130,8 @@ const CAMPAIGN_TARGETS = [
   { id: 'anniversary', label: 'Anniversary Suites', path: '/templates?category=anniversary' },
   { id: 'baby_shower', label: 'Baby Showers', path: '/templates?category=baby_shower' },
   { id: 'housewarming', label: 'Housewarming', path: '/templates?category=housewarming' },
-  { id: 'other', label: 'Corporate & Galas', path: '/templates?category=other' },
+  { id: 'party', label: 'Parties & Events', path: '/templates?category=party' },
+  { id: 'religious', label: 'Festivals & Puja', path: '/templates?category=religious' },
 ] as const;
 
 export default function PartnerDashboard() {

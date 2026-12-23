@@ -247,7 +247,10 @@ export default function InvitationEditorV2() {
   const isAnniversary = occasionType === 'anniversary';
   const isBabyShower = occasionType === 'baby_shower';
   const isHousewarming = occasionType === 'housewarming';
-  const hasMergedStoryGallery = isBirthday || isAnniversary || isBabyShower || isHousewarming;
+  const isParty = occasionType === 'party';
+  const isReligious = occasionType === 'religious';
+  const hasMergedStoryGallery =
+    isBirthday || isAnniversary || isBabyShower || isHousewarming || isParty || isReligious;
   const isMinimalRsvpOccasion = isBirthday || isAnniversary || isBabyShower || isHousewarming;
   const effectiveQuotas = useMemo(
     () => getEffectiveQuotasForOccasion(quotas, occasionType),
@@ -1428,6 +1431,10 @@ export default function InvitationEditorV2() {
                     ? `Baby Shower invitations support up to ${effectiveQuotas.maxEvents} events.`
                     : isHousewarming
                     ? `Housewarming invitations support up to ${effectiveQuotas.maxEvents} events.`
+                    : isParty
+                    ? `Parties & Events invitations support ${effectiveQuotas.maxEvents} main event.`
+                    : isReligious
+                    ? `Festivals & Puja invitations support ${effectiveQuotas.maxEvents} main event.`
                     : isBirthday
                     ? `Birthday invitations support up to ${effectiveQuotas.maxEvents} party program events.`
                     : `This invitation supports up to ${effectiveQuotas.maxEvents} events.`}{' '}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { TemplateData } from '../adapter';
 import { useCelebrationState } from '../common/useMasterWeddingState';
@@ -7,8 +7,9 @@ import {
   AmbientCelebrationParticles,
   CelebrationTiltCard3D,
   OccasionCrestSvg,
-  OccasionGate3D,
 } from '../common/OccasionStagePrimitives';
+import { LazyHeritageGate, buildPartyProclamation } from '../common/LazyHeritageGate';
+import { playCelebrationSfx } from '../common/audio';
 import '../common/occasionStage.css';
 
 const PARTY_PRESET_VARS: Record<string, Record<string, string>> = {
@@ -23,6 +24,18 @@ const PARTY_PRESET_VARS: Record<string, Record<string, string>> = {
     '--occ-border': 'rgba(217, 70, 239, 0.42)',
     '--occ-btn-bg': 'linear-gradient(135deg, #d946ef 0%, #22d3ee 100%)',
     '--occ-btn-ink': '#ffffff',
+  },
+  'sapphire-aura': {
+    '--occ-bg': '#081128',
+    '--occ-surface': '#101f44',
+    '--occ-card': 'rgba(16, 31, 68, 0.88)',
+    '--occ-ink': '#f8fafc',
+    '--occ-muted': '#dbeafe',
+    '--occ-accent': '#e0b96b',
+    '--occ-accent-2': '#60a5fa',
+    '--occ-border': 'rgba(224, 185, 107, 0.36)',
+    '--occ-btn-bg': 'linear-gradient(135deg, #e0b96b 0%, #b88b37 100%)',
+    '--occ-btn-ink': '#081128',
   },
   'disco-chrome': {
     '--occ-bg': '#130b20',
@@ -64,16 +77,17 @@ const PARTY_PRESET_VARS: Record<string, Record<string, string>> = {
 
 const PARTY_ALLOWED_PRESETS = [
   'ultraviolet-night',
-  'disco-chrome',
+  'sapphire-aura',
   'speakeasy-amber',
+  'disco-chrome',
   'poolside-aqua',
 ] as const;
 
-const HERO_DEFAULT = '/images/occasions/party-hero.jpg';
+const HERO_DEFAULT = '/images/party-templates/midnight-soiree/hero.jpg';
 
 /**
- * Velvet Midnight Soirée — Flagship 3D animated party suite with prismatic mirrorball
- * shutter reveal, interactive equalizer groove floor boost, and full 14-section parity.
+ * Velvet Midnight Soirée — Flagship party suite featuring Veo 3.1 velvet VIP invitation
+ * box video gate, interactive equalizer floor boost, and unified story/gallery section.
  */
 export default function MidnightSoireeTemplate({ data }: { data: TemplateData }) {
   const isThumbnail = Boolean((data as any)?._isThumbnail);
@@ -83,7 +97,7 @@ export default function MidnightSoireeTemplate({ data }: { data: TemplateData })
     defaultHeroPhoto: HERO_DEFAULT,
     defaultPreset: 'ultraviolet-night',
     allowedPresets: PARTY_ALLOWED_PRESETS,
-    revealDelayMs: 620,
+    revealDelayMs: 0,
     occasionType: 'party',
     musicalScale: 'groovy',
   });
@@ -92,12 +106,32 @@ export default function MidnightSoireeTemplate({ data }: { data: TemplateData })
     PARTY_PRESET_VARS['ultraviolet-night']) as React.CSSProperties;
 
   const { t, heroCfg, p1, p2, coupleLine } = s;
-  const hostName = s.isNonEmpty(p1) ? p1 : 'Karan & Crew';
-  const partyEdition = s.isNonEmpty(p2) ? p2 : 'Midnight Edition';
+  const partyTitle = s.isNonEmpty(p1) ? p1 : 'Midnight Velvet Soirée';
+  const partyEdition = s.isNonEmpty(p2) ? p2 : 'Rooftop Cocktail Edition';
   const tagline =
     heroCfg.tagline ||
     data.couple?.tagline ||
-    'Skyline lights, crystal cocktails, deep house beats & pure electric joy';
+    'Skyline lights, crystal coupes, deep house beats & pure midnight electricity';
+
+  const gateProclamation = useMemo(
+    () =>
+      buildPartyProclamation(
+        s,
+        data,
+        heroCfg.blessing_line || 'VIP ACCESS • ROOFTOP COCKTAIL EDITION',
+        partyTitle,
+        partyEdition
+      ),
+    [data, heroCfg.blessing_line, partyEdition, partyTitle, s]
+  );
+
+  const handleGateStartAudio = useCallback(() => {
+    playCelebrationSfx('champagne_pop', s.soundEffectsEnabled);
+    const autoplay = Boolean(s.custom.settings?.music_autoplay || data.music?.autoplay);
+    if (autoplay && (s.safeAudioUrl || s.previewMode) && !s.musicPlaying) {
+      s.toggleMusic(true);
+    }
+  }, [data.music?.autoplay, s]);
 
   return (
     <div
@@ -115,21 +149,16 @@ export default function MidnightSoireeTemplate({ data }: { data: TemplateData })
         </div>
       )}
 
-      {/* 3D Neon Mirrorball Shutter Portal */}
+      {/* Veo 3.1 Video Opening Gate — Velvet VIP Invitation Box */}
       {!s.curtainOpen && !isThumbnail && (
-        <OccasionGate3D
-          gateStyle="neon_shutter"
-          crestKind="disco_mirrorball"
+        <LazyHeritageGate
+          themeKey="midnight-soiree"
+          proclamation={gateProclamation}
+          openCtaLabel="Unbox VIP Invitation"
           isOpening={s.isOpeningDoor}
-          onOpen={s.handleOpenInvitation}
-          eyebrow={heroCfg.blessing_line || 'VIP ACCESS • ROOFTOP EDITION'}
-          title={hostName}
-          subtitle={tagline}
-          metaLine={[partyEdition, s.formatFriendlyDate(s.weddingDate, s.lang), s.weddingCity]
-            .filter(s.isNonEmpty)
-            .join(' • ')}
-          ctaLabel="Activate VIP Pass"
-          badgeEmoji="🪩"
+          hasWatermark={Boolean(s.previewMode && data.previewWatermark !== '')}
+          onStartAudio={handleGateStartAudio}
+          onComplete={s.handleOpenInvitation}
         />
       )}
 
@@ -141,7 +170,7 @@ export default function MidnightSoireeTemplate({ data }: { data: TemplateData })
               <OccasionCrestSvg kind="disco_mirrorball" className="w-7 h-7" />
             </span>
             <span className="ih-stage-display font-semibold text-sm sm:text-base tracking-wide text-[var(--occ-ink)] truncate">
-              {coupleLine || hostName}
+              {coupleLine || partyTitle}
             </span>
           </a>
 
@@ -157,15 +186,25 @@ export default function MidnightSoireeTemplate({ data }: { data: TemplateData })
             ))}
           </div>
 
-          {s.hasRsvp && (
-            <a
-              href="#section-rsvp"
-              className="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shrink-0 shadow-md transition-transform hover:scale-105"
-              style={{ background: 'var(--occ-btn-bg)', color: 'var(--occ-btn-ink)' }}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={s.replayOpening}
+              title="Replay VIP box opening video"
+              className="px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[var(--occ-border)] bg-[var(--occ-surface)] text-[var(--occ-ink)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
             >
-              {t('nav.rsvpBtn')}
-            </a>
-          )}
+              &#8635; <span className="hidden sm:inline">Replay Box</span>
+            </button>
+            {s.hasRsvp && (
+              <a
+                href="#section-rsvp"
+                className="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shrink-0 shadow-md transition-transform hover:scale-105 whitespace-nowrap"
+                style={{ background: 'var(--occ-btn-bg)', color: 'var(--occ-btn-ink)' }}
+              >
+                {t('nav.rsvpBtn')}
+              </a>
+            )}
+          </div>
         </nav>
       )}
 
@@ -178,7 +217,7 @@ export default function MidnightSoireeTemplate({ data }: { data: TemplateData })
           <div className="lg:col-span-7 text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[var(--occ-border)] bg-[var(--occ-card)] text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--occ-accent)] mb-5">
               <span>🪩</span>
-              <span>{heroCfg.blessing_line || 'VIP ROOFTOP SOIRÉE'}</span>
+              <span>{heroCfg.blessing_line || 'VIP ACCESS • ROOFTOP COCKTAIL EDITION'}</span>
             </div>
 
             {s.isNonEmpty(heroCfg.intro_line) && (
@@ -188,7 +227,7 @@ export default function MidnightSoireeTemplate({ data }: { data: TemplateData })
             )}
 
             <h1 className="ih-stage-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight text-[var(--occ-ink)] mb-4">
-              {hostName}
+              {partyTitle}
             </h1>
 
             {partyEdition && (
@@ -352,10 +391,10 @@ export default function MidnightSoireeTemplate({ data }: { data: TemplateData })
         isThumbnail={isThumbnail}
         audioLabel="Midnight Grooves"
         labels={{
-          welcomeHeading: 'VIP Velvet Pass',
-          familyTitle: 'Party Producers & Lineup',
-          storyTitle: 'Tonight After Dusk',
-          eventsTitle: 'Setlist & Zones',
+          welcomeHeading: 'Event Welcome & Experience',
+          familyTitle: 'Hosts & Featured Talent',
+          storyTitle: 'Highlights & Photo Gallery',
+          eventsTitle: 'Party Event',
           guestbookTitle: 'Track Requests & Shoutouts',
           closingQuote: 'High above the skyline • Good energy only 🪩',
         }}

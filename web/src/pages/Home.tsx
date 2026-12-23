@@ -47,8 +47,8 @@ const HERO_SHOWCASE_TEMPLATES = [
   {
     slug: 'aura-grand-gala',
     name: 'Aura Grand Gala',
-    tagline: 'Executive Evening & Honors',
-    category: 'other',
+    tagline: 'Black-Tie Honors & Corporate Gala',
+    category: 'party',
     templateComponent: 'AuraGrandGalaTemplate',
   },
 ] as const;
@@ -63,7 +63,7 @@ const STUDIO_CATEGORIES = [
     to: '/templates?category=wedding',
   },
   {
-    id: 'engagements',
+    id: 'engagement',
     title: 'Engagements',
     subtitle: 'Romantic Gold Detailing',
     image: '/assets/categories/engagements.jpg',
@@ -95,30 +95,6 @@ const STUDIO_CATEGORIES = [
     to: '/templates?category=baby_shower',
   },
   {
-    id: 'bridal_shower',
-    title: 'Bridal Showers',
-    subtitle: 'Soft Roses & Champagne Soirées',
-    image: '/assets/categories/bridal-showers.jpg',
-    tint: 'bg-[#FCEEF1] border-[#F7CBD3]',
-    to: '/templates?category=party',
-  },
-  {
-    id: 'corporate',
-    title: 'Corporate Events',
-    subtitle: 'Minimal Midnight Navy & Gold',
-    image: '/assets/categories/corporate.jpg',
-    tint: 'bg-[#E9EEF6] border-[#0F2D56]/25',
-    to: '/templates?category=other',
-  },
-  {
-    id: 'religious',
-    title: 'Festivals & Puja',
-    subtitle: 'Sacred Glow & Heritage Joy',
-    image: '/assets/categories/festivals.jpg',
-    tint: 'bg-[#FBF7E9] border-[#D4AF37]/45',
-    to: '/templates?category=religious',
-  },
-  {
     id: 'housewarming',
     title: 'Housewarming',
     subtitle: 'Warm Haven & Courtyard Invites',
@@ -127,12 +103,20 @@ const STUDIO_CATEGORIES = [
     to: '/templates?category=housewarming',
   },
   {
-    id: 'family_celebration',
-    title: 'Family & More',
-    subtitle: 'Reunions & Generational Galas',
-    image: '/assets/categories/family.jpg',
-    tint: 'bg-[#FBF7E9] border-[#D4AF37]/40',
-    to: '/templates?category=family_celebration',
+    id: 'party',
+    title: 'Parties & Events',
+    subtitle: 'Cocktails, Corporate Galas & Summits',
+    image: '/assets/categories/parties-events.jpg',
+    tint: 'bg-[#E9EEF6] border-[#0F2D56]/25',
+    to: '/templates?category=party',
+  },
+  {
+    id: 'religious',
+    title: 'Festivals & Puja',
+    subtitle: 'Sacred Glow, Puja & Festive Milan',
+    image: '/assets/categories/festivals.jpg',
+    tint: 'bg-[#FBF7E9] border-[#D4AF37]/45',
+    to: '/templates?category=religious',
   },
 ] as const;
 
@@ -309,7 +293,7 @@ export default function Home() {
                     <div className="text-[11px] text-[#4A5B78] font-medium">Events Celebrated</div>
                   </div>
                   <div>
-                    <div className="font-serif text-xl sm:text-2xl font-bold text-[#B58E24]">10</div>
+                    <div className="font-serif text-xl sm:text-2xl font-bold text-[#B58E24]">8</div>
                     <div className="text-[11px] text-[#4A5B78] font-medium">Occasion Worlds</div>
                   </div>
                   <div>
@@ -421,7 +405,7 @@ export default function Home() {
                 Every Occasion Has Its Own Aesthetic
               </h2>
               <p className="text-sm sm:text-base text-[#4A5B78] mt-1.5 max-w-2xl">
-                Curated personalities across weddings, playful kids &amp; milestone birthdays, serene baby showers, anniversaries, festivals, and corporate galas.
+                Curated personalities across weddings, engagements, milestone birthdays, anniversaries, baby showers, housewarmings, parties &amp; corporate events, and festivals &amp; puja.
               </p>
             </div>
             <Link
@@ -433,7 +417,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {STUDIO_CATEGORIES.map((cat) => (
               <Link
                 key={cat.id}

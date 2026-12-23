@@ -43,10 +43,12 @@ export const BIRTHDAY_MAX_DRESS_CODES = 2;
 export const ANNIVERSARY_MAX_EVENTS = 2;
 export const BABY_SHOWER_MAX_EVENTS = 2;
 export const HOUSEWARMING_MAX_EVENTS = 2;
+export const PARTY_MAX_EVENTS = 1;
+export const RELIGIOUS_MAX_EVENTS = 1;
 
 /**
  * Derive effective invitation quotas after applying occasion-specific limits
- * (e.g., birthday, anniversary, baby shower, and housewarming templates allow at most 2 events).
+ * (e.g., birthday/anniversary/baby_shower/housewarming allow <=2 events; party/religious allow 1 event max).
  */
 export function getEffectiveQuotasForOccasion(
   baseQuotas: InvitationQuotas,
@@ -75,6 +77,30 @@ export function getEffectiveQuotasForOccasion(
     return {
       ...baseQuotas,
       maxEvents: Math.min(baseQuotas.maxEvents, HOUSEWARMING_MAX_EVENTS),
+    };
+  }
+  if (
+    normalized === 'party' ||
+    normalized === 'corporate' ||
+    normalized === 'corporate_events' ||
+    normalized === 'parties_events' ||
+    normalized === 'other'
+  ) {
+    return {
+      ...baseQuotas,
+      maxEvents: Math.min(baseQuotas.maxEvents, PARTY_MAX_EVENTS),
+    };
+  }
+  if (
+    normalized === 'religious' ||
+    normalized === 'festival' ||
+    normalized === 'festivals' ||
+    normalized === 'puja' ||
+    normalized === 'festivals_puja'
+  ) {
+    return {
+      ...baseQuotas,
+      maxEvents: Math.min(baseQuotas.maxEvents, RELIGIOUS_MAX_EVENTS),
     };
   }
   return baseQuotas;
