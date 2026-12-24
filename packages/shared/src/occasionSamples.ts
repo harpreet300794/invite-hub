@@ -3671,8 +3671,14 @@ const THEME_SAMPLE_PATCHES: Record<
       partner1_name: 'Mahendra',
       partner2_name: 'Gayatri',
       tagline: 'Half a century of laughter, resilience & unwavering devotion',
+      wedding_date: '2027-08-14',
+      wedding_city: 'Colaba, Mumbai',
       hashtag: '#GoldenJubilee50',
     },
+    events: [
+      { name: 'Golden Vow Renewal Ceremony', subtitle: 'Exchanging Golden Garlands & Family Blessings', eventDate: '2027-08-14', startTime: '11:00', endTime: '13:00', venueName: 'The Grand Ballroom', venueCity: 'Mumbai', venueAddress: 'Taj Mahal Palace, Colaba, Mumbai' },
+      { name: 'Royal Jubilee Banquet & Sangeet', subtitle: 'Multi-Course Royal Dinner & Musical Tribute', eventDate: '2027-08-14', startTime: '19:30', endTime: '23:00', venueName: 'Crystal Palace Hall', venueCity: 'Mumbai', venueAddress: 'Taj Mahal Palace, Colaba, Mumbai' },
+    ],
   },
   'ruby-romance-40th': {
     settings: { theme_color: 'ruby-velvet', music_title: 'Ruby Romance Strings' },
@@ -3682,8 +3688,14 @@ const THEME_SAMPLE_PATCHES: Record<
       partner1_name: 'Arvind',
       partner2_name: 'Meenakshi',
       tagline: 'Forty years deeper in love — toasted with ruby velvet and candlelight',
+      wedding_date: '2027-09-18',
+      wedding_city: 'Guindy, Chennai',
       hashtag: '#RubyRomance40',
     },
+    events: [
+      { name: 'Ruby Toast & Gala Dinner', subtitle: 'Champagne Toast, Vintage Slideshow & Dinner', eventDate: '2027-09-18', startTime: '19:00', endTime: '22:30', venueName: 'The Red Velvet Pavilion', venueCity: 'Chennai', venueAddress: 'ITC Grand Chola, Guindy, Chennai' },
+      { name: 'Midnight Dessert & Acoustic Waltz', subtitle: 'Tiered Cake Cutting & Live Strings', eventDate: '2027-09-18', startTime: '22:30', endTime: '23:55', venueName: 'The Rose Lounge', venueCity: 'Chennai', venueAddress: 'ITC Grand Chola, Guindy, Chennai' },
+    ],
   },
   'boho-sunset-vows': {
     settings: { theme_color: 'boho-terracotta', music_title: 'Acoustic Sunset Guitar' },

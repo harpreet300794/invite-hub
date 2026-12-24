@@ -268,3 +268,26 @@ export function buildEngagementProclamation(
   };
 }
 
+/**
+ * Extracts anniversary proclamation details keeping both partner names paired on the crest line.
+ */
+export function buildAnniversaryProclamation(
+  s: any,
+  data: any,
+  defaultEyebrow: string,
+  defaultName1 = 'Rajesh',
+  defaultName2 = 'Sunita'
+): HeritageProclamationInfo {
+  const base = buildMasterProclamation(s, data, defaultEyebrow);
+  const p1 = base.p1 || defaultName1;
+  const p2 = base.p2 || (base.p1 ? '' : defaultName2);
+  return {
+    ...base,
+    p1,
+    p2,
+    initial1: s.unicodeInitial(p1, 'R'),
+    initial2: p2 ? s.unicodeInitial(p2, 'S') : '',
+    p2IsMilestone: false,
+  };
+}
+

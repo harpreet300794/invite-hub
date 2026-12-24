@@ -613,6 +613,8 @@ export const goldenJubilee50thConfig: ThemedTemplateConfig = {
   slug: 'golden-jubilee-50th',
   gateTheme: 'metallic_gold',
   gateStyle: 'velvet_locket',
+  heritageGateKey: 'golden-jubilee-50th',
+  replayGateLabel: 'Replay Doors',
   crestKind: 'jubilee_rings',
   particleMood: 'petals_champagne',
   musicalScale: 'jazz',
@@ -643,7 +645,7 @@ export const goldenJubilee50thConfig: ThemedTemplateConfig = {
     eyebrow: 'Golden Jubilee • 1977 - 2027',
     title: 'Fifty Years of Sacred Love',
     subtitle: 'Golden Memories, Timeless Devotion',
-    actionText: 'Enter Gala',
+    actionText: 'Open Golden Doors',
     iconSvg: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-8 h-8">
         <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -689,6 +691,8 @@ export const rubyRomance40thConfig: ThemedTemplateConfig = {
   slug: 'ruby-romance-40th',
   gateTheme: 'ruby_gem',
   gateStyle: 'velvet_locket',
+  heritageGateKey: 'ruby-romance-40th',
+  replayGateLabel: 'Replay Box',
   crestKind: 'ruby_gem',
   particleMood: 'petals_champagne',
   musicalScale: 'orchestral',
@@ -719,7 +723,7 @@ export const rubyRomance40thConfig: ThemedTemplateConfig = {
     eyebrow: 'Ruby Anniversary • 40 Blessed Years',
     title: 'The Ruby Celebration',
     subtitle: 'A Love That Burns Brighter Each Year',
-    actionText: 'Unveil Love',
+    actionText: 'Open Ruby Keepsake',
     iconSvg: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-8 h-8">
         <path d="M6 3h12l4 6-10 12L2 9l4-6z" />

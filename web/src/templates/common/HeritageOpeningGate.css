@@ -1107,3 +1107,37 @@
     transition-delay: 0s !important;
   }
 }
+
+/* Compact typography fit for the Silver Jubilee cream envelope insert */
+.hg-gate[data-hg-theme='silver-jubilee'] .hg-alcove-blessing {
+  font-size: clamp(7.5px, calc(var(--hg-stage-w, 400px) * 0.019), 9.5px);
+  margin: 0 0 calc(var(--hg-stage-w, 400px) * 0.004);
+  line-height: 1.18;
+}
+.hg-gate[data-hg-theme='silver-jubilee'] .hg-alcove-eyebrow {
+  font-size: clamp(5.5px, calc(var(--hg-stage-w, 400px) * 0.0125), 6.8px);
+  letter-spacing: 0.09em;
+  margin: 0 0 calc(var(--hg-stage-w, 400px) * 0.008);
+  line-height: 1.24;
+}
+.hg-gate[data-hg-theme='silver-jubilee'] .hg-alcove-names {
+  font-size: clamp(13px, calc(var(--hg-stage-w, 400px) * 0.039), 18.5px);
+  line-height: 1.08;
+}
+.hg-gate[data-hg-theme='silver-jubilee'] .hg-alcove-rule {
+  margin: calc(var(--hg-stage-w, 400px) * 0.012) auto;
+}
+.hg-gate[data-hg-theme='silver-jubilee'] .hg-alcove-details {
+  gap: calc(var(--hg-stage-w, 400px) * 0.004);
+}
+.hg-gate[data-hg-theme='silver-jubilee'] .hg-alcove-date {
+  font-size: clamp(8.5px, calc(var(--hg-stage-w, 400px) * 0.022), 11px);
+  line-height: 1.2;
+}
+.hg-gate[data-hg-theme='silver-jubilee'] .hg-alcove-time {
+  font-size: clamp(7.5px, calc(var(--hg-stage-w, 400px) * 0.018), 9px);
+}
+.hg-gate[data-hg-theme='silver-jubilee'] .hg-alcove-venue {
+  font-size: clamp(8px, calc(var(--hg-stage-w, 400px) * 0.021), 10.5px);
+  line-height: 1.18;
+}

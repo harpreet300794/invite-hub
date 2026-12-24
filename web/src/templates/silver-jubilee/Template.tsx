@@ -7,8 +7,12 @@ import {
   AmbientCelebrationParticles,
   CelebrationTiltCard3D,
   OccasionCrestSvg,
-  OccasionGate3D,
 } from '../common/OccasionStagePrimitives';
+import {
+  LazyHeritageGate,
+  buildAnniversaryProclamation,
+} from '../common/LazyHeritageGate';
+import { playCelebrationSfx } from '../common/audio';
 import '../common/occasionStage.css';
 
 const ANNIVERSARY_PRESET_VARS: Record<string, Record<string, string>> = {
@@ -84,7 +88,7 @@ export default function SilverJubileeTemplate({ data }: { data: TemplateData }) 
     defaultHeroPhoto: HERO_DEFAULT,
     defaultPreset: 'sterling-navy',
     allowedPresets: ANNIVERSARY_ALLOWED_PRESETS,
-    revealDelayMs: 680,
+    revealDelayMs: 0,
     occasionType: 'anniversary',
     musicalScale: 'jazz',
   });
@@ -116,21 +120,30 @@ export default function SilverJubileeTemplate({ data }: { data: TemplateData }) 
         </div>
       )}
 
-      {/* 3D Velvet Keepsake Locket Portal */}
+      {/* Veo 3 Sterling Silver Wax-Sealed Envelope Gate */}
       {!s.curtainOpen && !isThumbnail && (
-        <OccasionGate3D
-          gateStyle="velvet_locket"
-          crestKind="jubilee_rings"
+        <LazyHeritageGate
+          themeKey="silver-jubilee"
+          proclamation={buildAnniversaryProclamation(
+            s,
+            data,
+            heroCfg.blessing_line || 'SILVER JUBILEE • 25 YEARS',
+            partner1,
+            partner2
+          )}
+          openCtaLabel="Unseal Silver Keepsake"
           isOpening={s.isOpeningDoor}
-          onOpen={s.handleOpenInvitation}
-          eyebrow={heroCfg.blessing_line || 'SILVER JUBILEE • 25 YEARS'}
-          title={`${partner1} & ${partner2}`}
-          subtitle={tagline}
-          metaLine={[s.formatFriendlyDate(s.weddingDate, s.lang), s.weddingCity]
-            .filter(s.isNonEmpty)
-            .join(' • ')}
-          ctaLabel="Open Silver Keepsake"
-          badgeEmoji="🥂"
+          hasWatermark={Boolean(s.previewMode && data.previewWatermark !== '')}
+          onStartAudio={() => {
+            playCelebrationSfx('magic_sparkle', s.soundEffectsEnabled);
+            const autoplay = Boolean(
+              s.custom.settings?.music_autoplay || data.music?.autoplay
+            );
+            if (autoplay && (s.safeAudioUrl || s.previewMode) && !s.musicPlaying) {
+              s.toggleMusic(true);
+            }
+          }}
+          onComplete={s.handleOpenInvitation}
         />
       )}
 
@@ -158,15 +171,25 @@ export default function SilverJubileeTemplate({ data }: { data: TemplateData }) 
             ))}
           </div>
 
-          {s.hasRsvp && (
-            <a
-              href="#section-rsvp"
-              className="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shrink-0 shadow-md transition-transform hover:scale-105"
-              style={{ background: 'var(--occ-btn-bg)', color: 'var(--occ-btn-ink)' }}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={s.replayOpening}
+              title="Replay opening envelope"
+              className="px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[var(--occ-border)] bg-[var(--occ-surface)] text-[var(--occ-ink)] hover:brightness-110 transition cursor-pointer whitespace-nowrap"
             >
-              {t('nav.rsvpBtn')}
-            </a>
-          )}
+              &#8635; <span className="hidden sm:inline">Replay Seal</span>
+            </button>
+            {s.hasRsvp && (
+              <a
+                href="#section-rsvp"
+                className="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shrink-0 shadow-md transition-transform hover:scale-105"
+                style={{ background: 'var(--occ-btn-bg)', color: 'var(--occ-btn-ink)' }}
+              >
+                {t('nav.rsvpBtn')}
+              </a>
+            )}
+          </div>
         </nav>
       )}
 

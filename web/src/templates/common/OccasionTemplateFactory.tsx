@@ -24,6 +24,7 @@ import {
 import { OCCASION_HERO_IMAGES, getOccasionSampleData, normalizeOccasionKey } from '@invitehub/shared';
 import {
   LazyHeritageGate,
+  buildAnniversaryProclamation,
   buildEngagementProclamation,
   buildPartyProclamation,
   buildReligiousProclamation,
@@ -1054,6 +1055,14 @@ export function createThemedTemplate(config: ThemedTemplateConfig) {
                       displayPrimaryName,
                       displaySecondary
                     )
+                  : occKey === 'anniversary'
+                  ? buildAnniversaryProclamation(
+                      s,
+                      data,
+                      heroCfg.blessing_line || config.seal.eyebrow,
+                      displayPrimaryName,
+                      displaySecondary
+                    )
                   : occKey === 'religious'
                   ? buildReligiousProclamation(
                       s,
@@ -1075,7 +1084,7 @@ export function createThemedTemplate(config: ThemedTemplateConfig) {
               hasWatermark={Boolean(s.previewMode && data.previewWatermark !== '')}
               onStartAudio={() => {
                 playCelebrationSfx(
-                  occKey === 'engagement'
+                  occKey === 'engagement' || occKey === 'anniversary'
                     ? 'magic_sparkle'
                     : occKey === 'religious'
                     ? 'chime'
