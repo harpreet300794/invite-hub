@@ -1924,12 +1924,14 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
             photos: [
               { id: makeUuid('1009', '31'), image: ENGAGEMENT_HERO_IMAGES.velvet_ring, caption: 'Platinum bands & candlelit roses' },
               { id: makeUuid('1009', '32'), image: ENGAGEMENT_HERO_IMAGES.starlight_rooftop, caption: 'City lights celebration toast' },
+              { id: makeUuid('1009', '33'), image: ENGAGEMENT_HERO_IMAGES.botanical_garden, caption: 'Sunlit floral conservatory portraits' },
             ],
           },
         ],
         photos: [
           { id: makeUuid('1009', '31'), image: ENGAGEMENT_HERO_IMAGES.velvet_ring, caption: 'Platinum bands & candlelit roses', album: 'Proposal & Rings' },
           { id: makeUuid('1009', '32'), image: ENGAGEMENT_HERO_IMAGES.starlight_rooftop, caption: 'City lights celebration toast', album: 'Proposal & Rings' },
+          { id: makeUuid('1009', '33'), image: ENGAGEMENT_HERO_IMAGES.botanical_garden, caption: 'Sunlit floral conservatory portraits', album: 'Proposal & Rings' },
         ],
       },
       video: {
@@ -1949,14 +1951,14 @@ const OCCASION_BASE_SAMPLES: Record<Exclude<OccasionCategoryKey, 'wedding'>, Occ
       },
       rsvp: {
         rsvp_title: 'Celebrate Our Yes',
-        rsvp_intro: 'Please confirm your attendance so our families can prepare your shagun favors & dinner seating.',
+        rsvp_intro: 'Please let us know if you will be able to celebrate our engagement with us.',
         rsvp_deadline: '2027-10-01',
-        ask_guest_count: true,
-        ask_meal_preference: true,
+        ask_guest_count: false,
+        ask_meal_preference: false,
         meal_options: ['Pure Vegetarian', 'Non-Vegetarian', 'Jain', 'Gluten-Free'],
-        ask_accommodation: true,
-        ask_message_to_couple: true,
-        custom_question: 'Share a marriage blessing or song request for the ring ceremony:',
+        ask_accommodation: false,
+        ask_message_to_couple: false,
+        custom_question: '',
         confirmation_message: 'Thank you for RSVPing — our families cannot wait to welcome you!',
       },
       guest_info: {
@@ -3497,9 +3499,29 @@ const THEME_SAMPLE_PATCHES: Record<
       hero_photo: ENGAGEMENT_HERO_IMAGES.roka_courtyard,
       hashtag: '#KabirAnanyaRoka',
     },
+    gallery: {
+      albums: [
+        {
+          id: makeUuid('1009', '22'),
+          album_name: 'Courtyard Shagun',
+          caption: 'Sandstone arches, marigold floral torans & family warmth',
+          cover_photo: ENGAGEMENT_HERO_IMAGES.roka_courtyard,
+          photos: [
+            { id: makeUuid('1009', '34'), image: ENGAGEMENT_HERO_IMAGES.roka_courtyard, caption: 'Jharokha sunlit Roka courtyard' },
+            { id: makeUuid('1009', '35'), image: ENGAGEMENT_HERO_IMAGES.emerald_pearl, caption: 'Evening pearl & lantern courtyard' },
+            { id: makeUuid('1009', '36'), image: ENGAGEMENT_HERO_IMAGES.botanical_garden, caption: 'Fresh garlands & floral blessings' },
+          ],
+        },
+      ],
+      photos: [
+        { id: makeUuid('1009', '34'), image: ENGAGEMENT_HERO_IMAGES.roka_courtyard, caption: 'Jharokha sunlit Roka courtyard', album: 'Courtyard Shagun' },
+        { id: makeUuid('1009', '35'), image: ENGAGEMENT_HERO_IMAGES.emerald_pearl, caption: 'Evening pearl & lantern courtyard', album: 'Courtyard Shagun' },
+        { id: makeUuid('1009', '36'), image: ENGAGEMENT_HERO_IMAGES.botanical_garden, caption: 'Fresh garlands & floral blessings', album: 'Courtyard Shagun' },
+      ],
+    },
     events: [
-      { name: 'Morning Ardas, Tilak & Roka Thali Ritual', subtitle: 'Sacred Shagun, Saffron Sweets & Garlands', dressCode: 'Marigold Yellow, Ivory & Festive Silks', posterImageUrl: ENGAGEMENT_HERO_IMAGES.roka_courtyard },
-      { name: 'Courtyard Dholki & Mithai Luncheon', subtitle: 'Live Folk Singers, Mehendi Corners & Royal Thali', dressCode: 'Radiant Daytime Indian Festive', posterImageUrl: ENGAGEMENT_HERO_IMAGES.roka_courtyard },
+      { name: 'Morning Ardas, Tilak & Roka Thali Ritual', subtitle: 'Sacred Shagun, Saffron Sweets & Garlands', eventDate: '2027-11-08', startTime: '10:30', endTime: '13:00', venueName: 'Jharokha Sun Courtyard', venueCity: 'Udaipur', venueAddress: 'Surya Haveli Veranda, Udaipur', dressCode: 'Marigold Yellow, Ivory & Festive Silks', posterImageUrl: ENGAGEMENT_HERO_IMAGES.roka_courtyard },
+      { name: 'Courtyard Dholki & Mithai Luncheon', subtitle: 'Live Folk Singers, Mehendi Corners & Royal Thali', eventDate: '2027-11-08', startTime: '13:00', endTime: '16:00', venueName: 'Neem Terrace Lawn', venueCity: 'Udaipur', venueAddress: 'Surya Haveli Veranda, Udaipur', dressCode: 'Radiant Daytime Indian Festive', posterImageUrl: ENGAGEMENT_HERO_IMAGES.roka_courtyard },
     ],
     footer: { footer_names: 'Kabir & Ananya • Shubh Roka', footer_message: 'Sunlit Courtyard Roka & Shagun Celebration' },
   },
@@ -3523,9 +3545,29 @@ const THEME_SAMPLE_PATCHES: Record<
       hero_photo: ENGAGEMENT_HERO_IMAGES.starlight_rooftop,
       hashtag: '#DevTaraSaidYes',
     },
+    gallery: {
+      albums: [
+        {
+          id: makeUuid('1009', '23'),
+          album_name: 'Skyline Nights',
+          caption: 'Champagne coupes, orchids & city lights',
+          cover_photo: ENGAGEMENT_HERO_IMAGES.starlight_rooftop,
+          photos: [
+            { id: makeUuid('1009', '37'), image: ENGAGEMENT_HERO_IMAGES.starlight_rooftop, caption: 'Rooftop champagne tower toast' },
+            { id: makeUuid('1009', '38'), image: ENGAGEMENT_HERO_IMAGES.velvet_ring, caption: 'Solitaire diamond & candlelit velvet' },
+            { id: makeUuid('1009', '39'), image: ENGAGEMENT_HERO_IMAGES.emerald_pearl, caption: 'Moonlit evening celebration reflection' },
+          ],
+        },
+      ],
+      photos: [
+        { id: makeUuid('1009', '37'), image: ENGAGEMENT_HERO_IMAGES.starlight_rooftop, caption: 'Rooftop champagne tower toast', album: 'Skyline Nights' },
+        { id: makeUuid('1009', '38'), image: ENGAGEMENT_HERO_IMAGES.velvet_ring, caption: 'Solitaire diamond & candlelit velvet', album: 'Skyline Nights' },
+        { id: makeUuid('1009', '39'), image: ENGAGEMENT_HERO_IMAGES.emerald_pearl, caption: 'Moonlit evening celebration reflection', album: 'Skyline Nights' },
+      ],
+    },
     events: [
-      { name: 'Golden-Hour Skyline Aperitifs', subtitle: 'Craft Martinis, Polaroid Strip Booth & Saxophone', dressCode: 'Midnight Cocktail Chic / Platinum & Black', posterImageUrl: ENGAGEMENT_HERO_IMAGES.starlight_rooftop },
-      { name: 'Champagne Tower Toast & Ring Showcase', subtitle: 'Sparkler Toast & Late-Night Vinyl DJ Set', dressCode: 'Black-Tie Cocktail Elegance', posterImageUrl: ENGAGEMENT_HERO_IMAGES.starlight_rooftop },
+      { name: 'Golden-Hour Skyline Aperitifs', subtitle: 'Craft Martinis, Polaroid Strip Booth & Saxophone', eventDate: '2027-12-05', startTime: '19:00', endTime: '21:15', venueName: 'Altitude Observatory Deck', venueCity: 'Mumbai', venueAddress: 'Colaba Seaface Tower, Mumbai', dressCode: 'Midnight Cocktail Chic / Platinum & Black', posterImageUrl: ENGAGEMENT_HERO_IMAGES.starlight_rooftop },
+      { name: 'Champagne Tower Toast & Ring Showcase', subtitle: 'Sparkler Toast & Late-Night Vinyl DJ Set', eventDate: '2027-12-05', startTime: '21:15', endTime: '23:55', venueName: 'The Glass Lounge', venueCity: 'Mumbai', venueAddress: 'Colaba Seaface Tower, Mumbai', dressCode: 'Black-Tie Cocktail Elegance', posterImageUrl: ENGAGEMENT_HERO_IMAGES.starlight_rooftop },
     ],
     footer: { footer_names: 'Dev & Tara • She Said Yes!', footer_message: 'Midnight Skyline Engagement Soirée' },
   },
@@ -3549,9 +3591,29 @@ const THEME_SAMPLE_PATCHES: Record<
       hero_photo: ENGAGEMENT_HERO_IMAGES.botanical_garden,
       hashtag: '#RheaVikramBloom',
     },
+    gallery: {
+      albums: [
+        {
+          id: makeUuid('1009', '24'),
+          album_name: 'Conservatory Blooms',
+          caption: 'Sunlit glass arches, blush peonies & garden tables',
+          cover_photo: ENGAGEMENT_HERO_IMAGES.botanical_garden,
+          photos: [
+            { id: makeUuid('1009', '40'), image: ENGAGEMENT_HERO_IMAGES.botanical_garden, caption: 'Sunlit conservatory floral table' },
+            { id: makeUuid('1009', '41'), image: ENGAGEMENT_HERO_IMAGES.velvet_ring, caption: 'Morning promise rings & rose petals' },
+            { id: makeUuid('1009', '42'), image: ENGAGEMENT_HERO_IMAGES.roka_courtyard, caption: 'Warm heritage courtyard florals' },
+          ],
+        },
+      ],
+      photos: [
+        { id: makeUuid('1009', '40'), image: ENGAGEMENT_HERO_IMAGES.botanical_garden, caption: 'Sunlit conservatory floral table', album: 'Conservatory Blooms' },
+        { id: makeUuid('1009', '41'), image: ENGAGEMENT_HERO_IMAGES.velvet_ring, caption: 'Morning promise rings & rose petals', album: 'Conservatory Blooms' },
+        { id: makeUuid('1009', '42'), image: ENGAGEMENT_HERO_IMAGES.roka_courtyard, caption: 'Warm heritage courtyard florals', album: 'Conservatory Blooms' },
+      ],
+    },
     events: [
-      { name: 'Glasshouse Mimosa & Botanical Posy Bar', subtitle: 'Wildflower Table Styling & Live String Trio', dressCode: 'Soft Sage, Blush Linen & Pastels', posterImageUrl: ENGAGEMENT_HERO_IMAGES.botanical_garden },
-      { name: 'Garden Arch Ring Exchange & Patisserie Tea', subtitle: 'Intimate Vows & Artisanal High-Tea Service', dressCode: 'Garden Brunch Chic', posterImageUrl: ENGAGEMENT_HERO_IMAGES.botanical_garden },
+      { name: 'Glasshouse Mimosa & Botanical Posy Bar', subtitle: 'Wildflower Table Styling & Live String Trio', eventDate: '2027-09-26', startTime: '11:00', endTime: '12:45', venueName: 'The Orangerie Pavilion', venueCity: 'Bengaluru', venueAddress: '14 Botanical Boulevard, Sadashivanagar, Bengaluru', dressCode: 'Soft Sage, Blush Linen & Pastels', posterImageUrl: ENGAGEMENT_HERO_IMAGES.botanical_garden },
+      { name: 'Garden Arch Ring Exchange & Patisserie Tea', subtitle: 'Intimate Vows & Artisanal High-Tea Service', eventDate: '2027-09-26', startTime: '12:45', endTime: '15:30', venueName: 'Rose Courtyard Lawn', venueCity: 'Bengaluru', venueAddress: '14 Botanical Boulevard, Sadashivanagar, Bengaluru', dressCode: 'Garden Brunch Chic', posterImageUrl: ENGAGEMENT_HERO_IMAGES.botanical_garden },
     ],
     footer: { footer_names: 'Rhea & Vikram • Garden Promise', footer_message: 'Botanical Glasshouse Engagement Brunch' },
   },
@@ -3575,9 +3637,29 @@ const THEME_SAMPLE_PATCHES: Record<
       hero_photo: ENGAGEMENT_HERO_IMAGES.emerald_pearl,
       hashtag: '#ArjunDiyaSagai',
     },
+    gallery: {
+      albums: [
+        {
+          id: makeUuid('1009', '25'),
+          album_name: 'Pearl Durbar',
+          caption: 'Emerald marble arches, freshwater pearls & palace reflections',
+          cover_photo: ENGAGEMENT_HERO_IMAGES.emerald_pearl,
+          photos: [
+            { id: makeUuid('1009', '43'), image: ENGAGEMENT_HERO_IMAGES.emerald_pearl, caption: 'Pearl courtyard water reflection' },
+            { id: makeUuid('1009', '44'), image: ENGAGEMENT_HERO_IMAGES.velvet_ring, caption: 'Heirloom diamond bands & roses' },
+            { id: makeUuid('1009', '45'), image: ENGAGEMENT_HERO_IMAGES.roka_courtyard, caption: 'Traditional brass thali & garlands' },
+          ],
+        },
+      ],
+      photos: [
+        { id: makeUuid('1009', '43'), image: ENGAGEMENT_HERO_IMAGES.emerald_pearl, caption: 'Pearl courtyard water reflection', album: 'Pearl Durbar' },
+        { id: makeUuid('1009', '44'), image: ENGAGEMENT_HERO_IMAGES.velvet_ring, caption: 'Heirloom diamond bands & roses', album: 'Pearl Durbar' },
+        { id: makeUuid('1009', '45'), image: ENGAGEMENT_HERO_IMAGES.roka_courtyard, caption: 'Traditional brass thali & garlands', album: 'Pearl Durbar' },
+      ],
+    },
     events: [
-      { name: 'Gilded Durbar Reception & Pearl Welcome', subtitle: 'Itr Fragrance Bar, Chandbali Showcase & Sufi Ghazals', dressCode: 'Royal Emerald, Ivory Pearl & Zari', posterImageUrl: ENGAGEMENT_HERO_IMAGES.emerald_pearl },
-      { name: 'Heirloom Ring Exchange & Palace Banquet', subtitle: 'Ceremonial Ring Exchange Beneath Chandeliers', dressCode: 'Heritage Couture / Emerald & Gold', posterImageUrl: ENGAGEMENT_HERO_IMAGES.emerald_pearl },
+      { name: 'Gilded Durbar Reception & Pearl Welcome', subtitle: 'Itr Fragrance Bar, Chandbali Showcase & Sufi Ghazals', eventDate: '2027-11-21', startTime: '18:00', endTime: '20:00', venueName: 'Pearl Water Courtyard', venueCity: 'Hyderabad', venueAddress: 'Falaknuma Heritage Terrace, Hyderabad', dressCode: 'Royal Emerald, Ivory Pearl & Zari', posterImageUrl: ENGAGEMENT_HERO_IMAGES.emerald_pearl },
+      { name: 'Heirloom Ring Exchange & Palace Banquet', subtitle: 'Ceremonial Ring Exchange Beneath Chandeliers', eventDate: '2027-11-21', startTime: '20:00', endTime: '23:00', venueName: 'The Emerald Chandelier Hall', venueCity: 'Hyderabad', venueAddress: 'Falaknuma Heritage Terrace, Hyderabad', dressCode: 'Heritage Couture / Emerald & Gold', posterImageUrl: ENGAGEMENT_HERO_IMAGES.emerald_pearl },
     ],
     footer: { footer_names: 'Arjun & Diya • Royal Sagai', footer_message: 'Emerald & Pearl Heritage Engagement Atelier' },
   },
@@ -4919,7 +5001,7 @@ const SECTION_LABEL_OVERRIDES: Partial<
 > = {
   engagement: {
     family: { label: 'Two Families Uniting', navLabel: 'Families' },
-    story: { label: 'How We Met & Proposal', navLabel: 'Our Story' },
+    story: { label: 'Our Story & Photo Gallery', navLabel: 'Our Story' },
     events: { label: 'Roka & Ring Ceremony', navLabel: 'Events' },
     video: { label: 'Proposal Story Film', navLabel: 'Film' },
     guestbook: { label: 'Engagement Blessings', navLabel: 'Wishes' },
@@ -4967,6 +5049,7 @@ const SECTION_LABEL_OVERRIDES: Partial<
   },
 };
 
+const ENGAGEMENT_EXCLUDED_SECTION_KEYS = new Set(['gallery']);
 const BIRTHDAY_EXCLUDED_SECTION_KEYS = new Set(['welcome', 'family', 'gallery', 'guest_info']);
 const ANNIVERSARY_EXCLUDED_SECTION_KEYS = new Set(['gallery']);
 const BABY_SHOWER_EXCLUDED_SECTION_KEYS = new Set(['gallery']);
@@ -4977,7 +5060,9 @@ const RELIGIOUS_EXCLUDED_SECTION_KEYS = new Set(['gallery']);
 export function getOccasionSectionConfig(occasionType?: string | null): SectionRegistryConfig[] {
   const key = normalizeOccasionKey(occasionType);
   let baseList: SectionRegistryConfig[];
-  if (key === 'birthday') {
+  if (key === 'engagement') {
+    baseList = INVITATION_SECTION_CONFIG.filter((sec) => !ENGAGEMENT_EXCLUDED_SECTION_KEYS.has(sec.key));
+  } else if (key === 'birthday') {
     const filtered = INVITATION_SECTION_CONFIG.filter((sec) => !BIRTHDAY_EXCLUDED_SECTION_KEYS.has(sec.key));
     const countdownIdx = filtered.findIndex((s) => s.key === 'countdown');
     baseList = [
@@ -5021,6 +5106,8 @@ const FIELD_LABEL_OVERRIDES: Partial<
     'countdown.after_event_message': { label: 'Post-Engagement Thank You Note' },
     'family.side1_heading': { label: 'Groom’s Family Heading' },
     'family.side2_heading': { label: 'Bride’s Family Heading' },
+    'story.story_title': { label: 'Our Story & Gallery Title' },
+    'story.story_text': { label: 'Our Story / Proposal Reflections' },
   },
   birthday: {
     'hero.blessing_line': { label: 'Celebration Crest / Eyebrow' },

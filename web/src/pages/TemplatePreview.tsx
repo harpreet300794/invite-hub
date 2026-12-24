@@ -6,6 +6,7 @@ import {
   ANNIVERSARY_MAX_EVENTS,
   BABY_SHOWER_MAX_EVENTS,
   BIRTHDAY_MAX_EVENTS,
+  ENGAGEMENT_MAX_EVENTS,
   HOUSEWARMING_MAX_EVENTS,
   getOccasionSampleData,
   getOccasionThemePresets,
@@ -2458,6 +2459,8 @@ export default function TemplatePreview() {
           const eventsList =
             effectiveCategory === 'birthday'
               ? rawEventsList.slice(0, BIRTHDAY_MAX_EVENTS)
+              : effectiveCategory === 'engagement'
+              ? rawEventsList.slice(0, ENGAGEMENT_MAX_EVENTS)
               : effectiveCategory === 'anniversary'
               ? rawEventsList.slice(0, ANNIVERSARY_MAX_EVENTS)
               : effectiveCategory === 'baby_shower'

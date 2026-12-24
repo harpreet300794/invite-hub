@@ -245,3 +245,26 @@ export function buildReligiousProclamation(
   };
 }
 
+/**
+ * Extracts engagement proclamation details keeping both partner names paired on the crest line.
+ */
+export function buildEngagementProclamation(
+  s: any,
+  data: any,
+  defaultEyebrow: string,
+  defaultName1 = 'Aarav',
+  defaultName2 = 'Meera'
+): HeritageProclamationInfo {
+  const base = buildMasterProclamation(s, data, defaultEyebrow);
+  const p1 = base.p1 || defaultName1;
+  const p2 = base.p2 || (base.p1 ? '' : defaultName2);
+  return {
+    ...base,
+    p1,
+    p2,
+    initial1: s.unicodeInitial(p1, 'A'),
+    initial2: p2 ? s.unicodeInitial(p2, 'M') : '',
+    p2IsMilestone: false,
+  };
+}
+

@@ -40,6 +40,7 @@ export const DEFAULT_INVITATION_QUOTAS: InvitationQuotas = {
 
 export const BIRTHDAY_MAX_EVENTS = 2;
 export const BIRTHDAY_MAX_DRESS_CODES = 2;
+export const ENGAGEMENT_MAX_EVENTS = 2;
 export const ANNIVERSARY_MAX_EVENTS = 2;
 export const BABY_SHOWER_MAX_EVENTS = 2;
 export const HOUSEWARMING_MAX_EVENTS = 2;
@@ -48,13 +49,19 @@ export const RELIGIOUS_MAX_EVENTS = 1;
 
 /**
  * Derive effective invitation quotas after applying occasion-specific limits
- * (e.g., birthday/anniversary/baby_shower/housewarming allow <=2 events; party/religious allow 1 event max).
+ * (e.g., engagement/birthday/anniversary/baby_shower/housewarming allow <=2 events; party/religious allow 1 event max).
  */
 export function getEffectiveQuotasForOccasion(
   baseQuotas: InvitationQuotas,
   occasionType?: string | null,
 ): InvitationQuotas {
   const normalized = String(occasionType || '').toLowerCase().trim();
+  if (normalized === 'engagement') {
+    return {
+      ...baseQuotas,
+      maxEvents: Math.min(baseQuotas.maxEvents, ENGAGEMENT_MAX_EVENTS),
+    };
+  }
   if (normalized === 'birthday') {
     return {
       ...baseQuotas,

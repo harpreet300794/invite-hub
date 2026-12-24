@@ -244,14 +244,22 @@ export default function InvitationEditorV2() {
     [occasionType, themeSlug]
   );
   const isBirthday = occasionType === 'birthday';
+  const isEngagement = occasionType === 'engagement';
   const isAnniversary = occasionType === 'anniversary';
   const isBabyShower = occasionType === 'baby_shower';
   const isHousewarming = occasionType === 'housewarming';
   const isParty = occasionType === 'party';
   const isReligious = occasionType === 'religious';
   const hasMergedStoryGallery =
-    isBirthday || isAnniversary || isBabyShower || isHousewarming || isParty || isReligious;
-  const isMinimalRsvpOccasion = isBirthday || isAnniversary || isBabyShower || isHousewarming;
+    isBirthday ||
+    isEngagement ||
+    isAnniversary ||
+    isBabyShower ||
+    isHousewarming ||
+    isParty ||
+    isReligious;
+  const isMinimalRsvpOccasion =
+    isBirthday || isEngagement || isAnniversary || isBabyShower || isHousewarming;
   const effectiveQuotas = useMemo(
     () => getEffectiveQuotasForOccasion(quotas, occasionType),
     [quotas, occasionType]
@@ -1425,7 +1433,9 @@ export default function InvitationEditorV2() {
             >
               {activeSection === 'events' && events.length > effectiveQuotas.maxEvents && (
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
-                  {isAnniversary
+                  {isEngagement
+                    ? `Engagement invitations support up to ${effectiveQuotas.maxEvents} events.`
+                    : isAnniversary
                     ? `Anniversary invitations support up to ${effectiveQuotas.maxEvents} events.`
                     : isBabyShower
                     ? `Baby Shower invitations support up to ${effectiveQuotas.maxEvents} events.`
@@ -1676,7 +1686,9 @@ export default function InvitationEditorV2() {
 
             {activeSection === 'rsvp' && isMinimalRsvpOccasion && (
               <div className="mt-4 p-3.5 rounded-xl border border-gray-200 bg-gray-50 text-xs text-gray-600">
-                {isAnniversary
+                {isEngagement
+                  ? 'Engagement'
+                  : isAnniversary
                   ? 'Anniversary'
                   : isBabyShower
                   ? 'Baby Shower'

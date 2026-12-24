@@ -4,6 +4,7 @@ import {
   BABY_SHOWER_MAX_EVENTS,
   BIRTHDAY_INTERACTIVE_SECTIONS,
   BIRTHDAY_MAX_EVENTS,
+  ENGAGEMENT_MAX_EVENTS,
   HOUSEWARMING_MAX_EVENTS,
   INVITATION_SECTION_CONFIG,
   PARTY_MAX_EVENTS,
@@ -118,14 +119,22 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
 
   const occasion = (opts.occasionType || data.occasionType || 'wedding').toLowerCase().trim();
   const isBirthday = occasion === 'birthday';
+  const isEngagement = occasion === 'engagement';
   const isAnniversary = occasion === 'anniversary';
   const isBabyShower = occasion === 'baby_shower';
   const isHousewarming = occasion === 'housewarming';
   const isParty = occasion === 'party';
   const isReligious = occasion === 'religious';
   const hasMergedStoryGallery =
-    isBirthday || isAnniversary || isBabyShower || isHousewarming || isParty || isReligious;
-  const isMinimalRsvpOccasion = isBirthday || isAnniversary || isBabyShower || isHousewarming;
+    isBirthday ||
+    isEngagement ||
+    isAnniversary ||
+    isBabyShower ||
+    isHousewarming ||
+    isParty ||
+    isReligious;
+  const isMinimalRsvpOccasion =
+    isBirthday || isEngagement || isAnniversary || isBabyShower || isHousewarming;
   const isPairOccasion =
     occasion === 'wedding' ||
     occasion === 'engagement' ||
@@ -438,6 +447,8 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
       .filter((e) => e && e.showEvent !== false && isNonEmpty(e.name || e.title));
     const maxAllowedEvents = isBirthday
       ? BIRTHDAY_MAX_EVENTS
+      : isEngagement
+      ? ENGAGEMENT_MAX_EVENTS
       : isAnniversary
       ? ANNIVERSARY_MAX_EVENTS
       : isBabyShower
@@ -450,7 +461,7 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
       ? RELIGIOUS_MAX_EVENTS
       : null;
     return maxAllowedEvents !== null ? filtered.slice(0, maxAllowedEvents) : filtered;
-  }, [data.events, isBirthday, isAnniversary, isBabyShower, isHousewarming, isParty, isReligious]);
+  }, [data.events, isBirthday, isEngagement, isAnniversary, isBabyShower, isHousewarming, isParty, isReligious]);
   const hasEvents = isSectionToggleEnabled('events') && visibleEvents.length > 0;
   const weddingDate = heroCfg.wedding_date || visibleEvents[0]?.eventDate || '';
   const weddingCity = heroCfg.wedding_city || visibleEvents[0]?.venueCity || '';
@@ -562,6 +573,8 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
               ? 'Bump to Cradle'
               : isHousewarming
               ? 'Home Story'
+              : isEngagement
+              ? 'Our Story'
               : 'Years Together'),
         }))
     : [];
@@ -840,6 +853,8 @@ export function useMasterWeddingState(data: TemplateData, opts: UseMasterWedding
           label:
             (isBirthday || isParty) && lang === 'en'
               ? 'Highlights'
+              : isEngagement && lang === 'en'
+              ? 'Our Story'
               : isAnniversary && lang === 'en'
               ? 'Years Together'
               : isBabyShower && lang === 'en'

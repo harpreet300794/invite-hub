@@ -80,13 +80,20 @@ export function OccasionBodySections({
   if (isThumbnail && !s.isScrollableThumbnail) return null;
 
   const isBirthday = s.occasion === 'birthday';
+  const isEngagement = s.occasion === 'engagement';
   const isAnniversary = s.occasion === 'anniversary';
   const isBabyShower = s.occasion === 'baby_shower';
   const isHousewarming = s.occasion === 'housewarming';
   const isParty = s.occasion === 'party';
   const isReligious = s.occasion === 'religious';
   const hasMergedStoryGallery =
-    isBirthday || isAnniversary || isBabyShower || isHousewarming || isParty || isReligious;
+    isBirthday ||
+    isEngagement ||
+    isAnniversary ||
+    isBabyShower ||
+    isHousewarming ||
+    isParty ||
+    isReligious;
   const isComic = layoutVariant === 'comic';
   const isCouture = layoutVariant === 'couture';
   const cardSurfaceClass = isComic
@@ -389,6 +396,8 @@ export function OccasionBodySections({
               {labels.storyEyebrow ||
                 (isBirthday || isParty
                   ? 'Highlights & Memories'
+                  : isEngagement
+                  ? 'Our Story & Memories'
                   : isAnniversary
                   ? 'Years Together & Memories'
                   : isBabyShower
@@ -404,6 +413,8 @@ export function OccasionBodySections({
                 labels.storyTitle ||
                 (isBirthday || isParty
                   ? 'Highlights & Photo Gallery'
+                  : isEngagement
+                  ? 'Our Story & Photo Gallery'
                   : isAnniversary
                   ? 'Years Together & Photo Gallery'
                   : isBabyShower
@@ -707,7 +718,9 @@ export function OccasionBodySections({
                   rsvpError={s.rsvpError}
                   handleRsvpSubmit={s.handleRsvpSubmit}
                   t={t}
-                  minimalMode={isBirthday || isAnniversary || isBabyShower || isHousewarming}
+                  minimalMode={
+                    isBirthday || isEngagement || isAnniversary || isBabyShower || isHousewarming
+                  }
                   theme={{
                     inputClass:
                       'w-full px-4 py-2.5 rounded-xl bg-[var(--occ-bg)] border border-[var(--occ-border)] text-sm text-[var(--occ-ink)] placeholder:text-[var(--occ-muted)]/70 focus:outline-none focus:border-[var(--occ-accent)] transition',

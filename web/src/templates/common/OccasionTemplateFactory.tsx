@@ -22,7 +22,12 @@ import {
   type OccasionParticleMood,
 } from './OccasionStagePrimitives';
 import { OCCASION_HERO_IMAGES, getOccasionSampleData, normalizeOccasionKey } from '@invitehub/shared';
-import { LazyHeritageGate, buildPartyProclamation, buildReligiousProclamation } from './LazyHeritageGate';
+import {
+  LazyHeritageGate,
+  buildEngagementProclamation,
+  buildPartyProclamation,
+  buildReligiousProclamation,
+} from './LazyHeritageGate';
 import { playCelebrationSfx } from './audio';
 import './occasionStage.css';
 
@@ -1041,7 +1046,15 @@ export function createThemedTemplate(config: ThemedTemplateConfig) {
             <LazyHeritageGate
               themeKey={config.heritageGateKey as any}
               proclamation={
-                occKey === 'religious'
+                occKey === 'engagement'
+                  ? buildEngagementProclamation(
+                      s,
+                      data,
+                      heroCfg.blessing_line || config.seal.eyebrow,
+                      displayPrimaryName,
+                      displaySecondary
+                    )
+                  : occKey === 'religious'
                   ? buildReligiousProclamation(
                       s,
                       data,
@@ -1062,7 +1075,11 @@ export function createThemedTemplate(config: ThemedTemplateConfig) {
               hasWatermark={Boolean(s.previewMode && data.previewWatermark !== '')}
               onStartAudio={() => {
                 playCelebrationSfx(
-                  occKey === 'religious' ? 'chime' : 'champagne_pop',
+                  occKey === 'engagement'
+                    ? 'magic_sparkle'
+                    : occKey === 'religious'
+                    ? 'chime'
+                    : 'champagne_pop',
                   s.soundEffectsEnabled
                 );
                 const autoplay = Boolean(
