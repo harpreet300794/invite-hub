@@ -17,7 +17,7 @@ const DEFAULT_STARTER_TEMPLATE = {
   currency: "INR",
   isActive: true,
   isFeatured: true,
-  previewImageUrl: "/templates/botanical-romance-preview.jpg",
+  previewImageUrl: "/images/royal-jaipur/hero-couple.jpg",
   defaultColors: {
     primary: "#556B2F",
     secondary: "#C2A649",
@@ -1242,8 +1242,10 @@ export default function TemplateStudio() {
                   <h3 className="font-bold text-white text-sm">Raw JSON Specification</h3>
                   <button
                     onClick={() => {
-                      navigator.clipboard.writeText(JSON.stringify(template, null, 2));
-                      showToast('Copied JSON to clipboard!');
+                      navigator.clipboard
+                        ?.writeText(JSON.stringify(template, null, 2))
+                        .then(() => showToast('Copied JSON to clipboard!'))
+                        .catch(() => showToast('Copy failed — please copy manually.'));
                     }}
                     className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded font-mono text-[11px]"
                   >

@@ -115,9 +115,13 @@ export default function GuestPartyManagement({
 
   const copyMagicLink = (plainCode: string) => {
     const magicLink = `${window.location.origin}/i/${invitationSlug}?guest=${plainCode}`;
-    navigator.clipboard.writeText(magicLink);
-    setCopiedCode(plainCode);
-    setTimeout(() => setCopiedCode(null), 2000);
+    navigator.clipboard
+      ?.writeText(magicLink)
+      .then(() => {
+        setCopiedCode(plainCode);
+        window.setTimeout(() => setCopiedCode(null), 2000);
+      })
+      .catch(() => setError('Unable to copy link automatically. Please copy manually.'));
   };
 
   const toggleEventSelection = (eventId: string) => {

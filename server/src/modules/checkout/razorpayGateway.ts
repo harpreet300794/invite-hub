@@ -184,7 +184,7 @@ export async function processRazorpayWebhookEvent(
   const payloadHash = crypto.createHash('sha256').update(rawString).digest('hex');
   const eventId =
     (typeof input.eventIdHeader === 'string' && input.eventIdHeader.trim()) ||
-    `${eventType}:${payload?.created_at || payloadHash.slice(0, 24)}`;
+    `${eventType}:${payloadHash}`;
 
   const existing = await prisma.webhookEvent.findUnique({
     where: { gateway_eventId: { gateway: PaymentGateway.RAZORPAY, eventId } },
@@ -193,18 +193,31 @@ export async function processRazorpayWebhookEvent(
     return { status: 'DUPLICATE_IGNORED', eventId, eventType };
   }
 
-  const webhookRow =
-    existing ??
-    (await prisma.webhookEvent.create({
-      data: {
-        gateway: PaymentGateway.RAZORPAY,
-        eventId,
-        eventType,
-        signatureValid: true,
-        payloadHash,
-        payloadJson: payload as Prisma.InputJsonValue,
-      },
-    }));
+  let webhookRow = existing;
+  if (!webhookRow) {
+    try {
+      webhookRow = await prisma.webhookEvent.create({
+        data: {
+          gateway: PaymentGateway.RAZORPAY,
+          eventId,
+          eventType,
+          signatureValid: true,
+          payloadHash,
+          payloadJson: payload as Prisma.InputJsonValue,
+        },
+      });
+    } catch (createErr: any) {
+      if (createErr?.code === 'P2002') {
+        const raced = await prisma.webhookEvent.findUnique({
+          where: { gateway_eventId: { gateway: PaymentGateway.RAZORPAY, eventId } },
+        });
+        if (raced) {
+          return { status: 'DUPLICATE_IGNORED', eventId, eventType };
+        }
+      }
+      throw createErr;
+    }
+  }
 
   try {
     let detail: unknown = null;
@@ -234,6 +247,62 @@ export async function processRazorpayWebhookEvent(
             : null);
 
         if (paymentRow) {
+          const capturedStatus =
+            typeof paymentEntity?.status === 'string'
+              ? paymentEntity.status.toLowerCase()
+              : '';
+          if (eventType === 'payment.captured' && capturedStatus !== 'captured') {
+            throw new DomainError(
+              400,
+              'WEBHOOK_PAYMENT_NOT_CAPTURED',
+              `Expected payment status "captured", received "${capturedStatus || 'unknown'}"`
+            );
+          }
+          if (eventType === 'order.paid' && capturedStatus && capturedStatus !== 'captured') {
+            throw new DomainError(
+              400,
+              'WEBHOOK_PAYMENT_NOT_CAPTURED',
+              `Expected captured payment on order.paid, received "${capturedStatus}"`
+            );
+          }
+
+          const entityAmount = paymentEntity?.amount;
+          if (
+            typeof entityAmount !== 'number' ||
+            !Number.isInteger(entityAmount) ||
+            entityAmount !== paymentRow.amountMinor
+          ) {
+            throw new DomainError(
+              400,
+              'WEBHOOK_AMOUNT_MISMATCH',
+              `Captured amount ${String(entityAmount)} does not match expected ${paymentRow.amountMinor}`
+            );
+          }
+
+          const entityCurrency =
+            typeof paymentEntity?.currency === 'string'
+              ? paymentEntity.currency.toUpperCase()
+              : '';
+          if (!entityCurrency || entityCurrency !== paymentRow.currency.toUpperCase()) {
+            throw new DomainError(
+              400,
+              'WEBHOOK_CURRENCY_MISMATCH',
+              `Captured currency ${entityCurrency || 'unknown'} does not match expected ${paymentRow.currency}`
+            );
+          }
+
+          if (
+            paymentRow.gatewayOrderId &&
+            gatewayOrderId &&
+            gatewayOrderId !== paymentRow.gatewayOrderId
+          ) {
+            throw new DomainError(
+              400,
+              'WEBHOOK_ORDER_MISMATCH',
+              `Captured order_id ${gatewayOrderId} does not match expected ${paymentRow.gatewayOrderId}`
+            );
+          }
+
           matched = true;
           detail = await captureAndSettleOrder(prisma, {
             paymentId: paymentRow.id,
@@ -283,7 +352,7 @@ export async function processRazorpayWebhookEvent(
       if (gatewayPaymentId) {
         const paymentRow = await prisma.payment.findUnique({
           where: { gatewayPaymentId },
-          include: { order: { select: { id: true, invitationId: true, currency: true } } },
+          include: { order: { select: { id: true, orderNumber: true, invitationId: true, currency: true } } },
         });
         if (paymentRow) {
           matched = true;
@@ -328,7 +397,7 @@ export async function processRazorpayWebhookEvent(
               if (eventType === 'payment.dispute.lost') {
                 await reverseCreditedCommissionOnRefund(tx, {
                   orderId: paymentRow.order.id,
-                  orderNumber: paymentRow.order.id,
+                  orderNumber: paymentRow.order.orderNumber,
                   nextOrderStatus: 'DISPUTE_LOST',
                   reason: `Gateway dispute event: ${eventType}`,
                   now: new Date(),

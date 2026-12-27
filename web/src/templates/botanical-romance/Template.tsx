@@ -192,7 +192,7 @@ export function BotanicalRomanceTemplate({ data }: { data: TemplateData }) {
 
   if (!couple || (!bride && !groom)) return null;
   const ini = (s: string) => s.charAt(0).toLocaleUpperCase();
-  const mapUrl = (v: { address: string; name: string; mapLink?: string }) => (has(v.mapLink) ? v.mapLink! : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name} ${v.address}`)}`);
+  const mapUrl = (v: { address: string; name: string; mapLink?: string }) => (has(v.mapLink) && safeHref(v.mapLink) !== '#' ? safeHref(v.mapLink) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name} ${v.address}`)}`);
   const Dot = ({ children, id, d }: { children: React.ReactNode; id?: string; d?: number }) => <div id={id} data-reveal style={{ ['--d' as string]: `${d ?? 0}ms` }}>{children}</div>;
 
   const custom = ((data as any)?.customFieldsJson || {}) as Record<string, any>;

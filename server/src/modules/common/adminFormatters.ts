@@ -225,7 +225,7 @@ export function formatPublicInvitationView(
       })(),
       defaultFonts: activeTheme.typographyJson,
     },
-    platformBrandName: options.brandName || 'InviteHub',
+    platformBrandName: options.brandName || 'The Invite Studio',
     host: { name: invitation.owner.name },
   };
 }

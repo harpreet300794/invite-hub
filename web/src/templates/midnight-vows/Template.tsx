@@ -451,7 +451,7 @@ export default function MidnightVowsTemplate({ data }: TemplateProps) {
                   {/* Actions */}
                   <div className="mt-6 pt-4 border-t border-white/5 flex flex-wrap gap-3 items-center">
                     <a
-                      href={event.mapUrl && event.mapUrl !== '#' ? event.mapUrl : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue} ${event.address || ''}`)}`}
+                      href={safeHref(event.mapUrl) !== '#' ? safeHref(event.mapUrl) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue} ${event.address || ''}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-4 py-2 bg-[#c5a059] text-[#070b19] rounded-lg text-xs font-sans font-bold tracking-wider uppercase hover:bg-[#e6ca85] transition"
@@ -541,7 +541,7 @@ export default function MidnightVowsTemplate({ data }: TemplateProps) {
 
             <div className="flex flex-wrap justify-center gap-3">
               <a
-                href={mainEvent.mapUrl && mainEvent.mapUrl !== '#' ? mainEvent.mapUrl : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mainEvent.venue} ${mainEvent.address || ''}`)}`}
+                href={safeHref(mainEvent.mapUrl) !== '#' ? safeHref(mainEvent.mapUrl) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mainEvent.venue} ${mainEvent.address || ''}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-2.5 bg-gradient-to-r from-[#c5a059] to-[#e6ca85] text-[#070b19] font-sans font-bold text-xs uppercase tracking-widest rounded-xl hover:opacity-90 transition shadow-lg"
@@ -583,7 +583,7 @@ export default function MidnightVowsTemplate({ data }: TemplateProps) {
           />
           <div className="h-px w-20 bg-gradient-to-r from-transparent via-[#c5a059]/40 to-transparent mx-auto mb-6" />
           <p className="text-[10px] font-sans tracking-[0.25em] uppercase text-white/30">
-            InviteHub • Digital Wedding Experiences
+            The Invite Studio • Digital Wedding Experiences
           </p>
         </div>
       </footer>

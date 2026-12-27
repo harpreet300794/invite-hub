@@ -361,7 +361,7 @@ test('Express HTTP serves OG meta & X-Robots-Tag headers alongside robots.txt an
   assert.equal(marketHtmlRes.status, 200);
   assert.equal(marketHtmlRes.headers.get('x-robots-tag'), 'index, follow');
   const marketHtml = await marketHtmlRes.text();
-  assert.match(marketHtml, /52\+ Luxury Digital Invitation Templates/);
+  assert.match(marketHtml, /56\+ Luxury Digital Invitation Templates/);
 
   const aboutHtmlRes = await fetch(`${baseUrl}/about`);
   assert.equal(aboutHtmlRes.status, 200);

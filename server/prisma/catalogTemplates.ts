@@ -23,7 +23,7 @@ export const CATALOG_TEMPLATES: CatalogTemplateSeed[] = [
     "name": "Royal Jaipur (Master Wedding)",
     "componentKey": "RoyalJaipurTemplate",
     "category": "wedding",
-    "description": "Master full-featured royal wedding suite reflecting all InviteHub fields: curtain intro, countdown, families, story milestones, multi-event posters & ICS, albums, films, RSVP, guest info, contacts, guestbook & 4 preset themes",
+    "description": "Master full-featured royal wedding suite reflecting all The Invite Studio fields: curtain intro, countdown, families, story milestones, multi-event posters & ICS, albums, films, RSVP, guest info, contacts, guestbook & 4 preset themes",
     "inrPriceMinor": 99900,
     "usdPriceMinor": 2500,
     "promoDiscountType": "NONE",

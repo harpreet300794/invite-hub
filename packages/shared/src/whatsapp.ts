@@ -73,9 +73,9 @@ export function buildWhatsAppChatUrl(options: BuildWhatsAppChatUrlOptions = {}):
     if (options.templateName) {
       const catPart = options.categoryLabel ? ` (${options.categoryLabel})` : '';
       const pricePart = options.priceText ? ` priced at ${options.priceText}` : '';
-      text = `Hi InviteHub team! I'm interested in the "${options.templateName}"${catPart} digital invitation template${pricePart}. Could you help me customize and launch it?`;
+      text = `Hi The Invite Studio team! I'm interested in the "${options.templateName}"${catPart} digital invitation template${pricePart}. Could you help me customize and launch it?`;
     } else {
-      text = `Hi InviteHub team! I'd like help choosing and customizing an invitation template.`;
+      text = `Hi The Invite Studio team! I'd like help choosing and customizing an invitation template.`;
     }
   }
 

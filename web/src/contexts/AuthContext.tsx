@@ -1,5 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import api from '../lib/api';
+import api, {
+  clearLegacyStoredTokens,
+  refreshAuthSession,
+  setAccessToken,
+} from '../lib/api';
 
 export interface User {
   id: string;
@@ -56,40 +60,84 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    const accessToken = localStorage.getItem('accessToken');
+    let active = true;
 
-    if (storedUser && accessToken) {
-      try {
-        const parsed = JSON.parse(storedUser);
-        if (typeof parsed?.role === 'string' && parsed.role.trim().toUpperCase() === 'INFLUENCER') {
-          localStorage.removeItem('user');
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-        } else {
-          setUser(parsed);
+    const bootstrapSession = async () => {
+      const hasLegacyRefresh = (() => {
+        try {
+          return Boolean(localStorage.getItem('refreshToken'));
+        } catch {
+          return false;
         }
-      } catch (error) {
-        console.error('Failed to parse stored user:', error);
-        localStorage.removeItem('user');
-      }
-    }
+      })();
+      const hasSessionHint = (() => {
+        try {
+          return localStorage.getItem('ih_session') === '1' || Boolean(localStorage.getItem('user'));
+        } catch {
+          return false;
+        }
+      })();
 
-    setLoading(false);
+      // Remove any legacy JWTs persisted in localStorage by older builds
+      clearLegacyStoredTokens();
+
+      if (!hasSessionHint && !hasLegacyRefresh) {
+        if (active) setLoading(false);
+        return;
+      }
+
+      try {
+        const refreshed = await refreshAuthSession();
+        if (!active) return;
+        const freshUser = refreshed.user as User | undefined;
+        if (
+          freshUser &&
+          typeof freshUser.role === 'string' &&
+          freshUser.role.trim().toUpperCase() !== 'INFLUENCER'
+        ) {
+          localStorage.setItem('user', JSON.stringify(freshUser));
+          localStorage.setItem('ih_session', '1');
+          setUser(freshUser);
+        } else {
+          setAccessToken(null);
+          localStorage.removeItem('user');
+          localStorage.removeItem('ih_session');
+          setUser(null);
+        }
+      } catch {
+        if (!active) return;
+        setAccessToken(null);
+        try {
+          localStorage.removeItem('user');
+          localStorage.removeItem('ih_session');
+        } catch {
+          // Ignore storage errors
+        }
+        setUser(null);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void bootstrapSession();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const persistSession = (userData: User, accessToken: string, refreshToken: string): User => {
+  const persistSession = (userData: User, accessToken: string): User => {
+    clearLegacyStoredTokens();
+    setAccessToken(accessToken);
     localStorage.setItem('user', JSON.stringify(userData));
-    localStorage.setItem('accessToken', accessToken);
-    localStorage.setItem('refreshToken', refreshToken);
+    localStorage.setItem('ih_session', '1');
     setUser(userData);
     return userData;
   };
 
   const login = async (email: string, password: string): Promise<User> => {
     const response = await api.post('/api/auth/login', { email, password });
-    const { user: userData, accessToken, refreshToken } = response.data;
-    return persistSession(userData, accessToken, refreshToken);
+    const { user: userData, accessToken } = response.data;
+    return persistSession(userData, accessToken);
   };
 
   const signup = async (email: string, password: string, name: string): Promise<SignupResult> => {
@@ -106,14 +154,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
     }
 
-    const userData = persistSession(data.user, data.accessToken, data.refreshToken);
+    const userData = persistSession(data.user, data.accessToken);
     return { user: userData, requiresOtpVerification: false };
   };
 
   const verifySignupOtp = async (email: string, otp: string): Promise<User> => {
     const response = await api.post('/api/auth/verify-signup-otp', { email, otp });
-    const { user: userData, accessToken, refreshToken } = response.data;
-    return persistSession(userData, accessToken, refreshToken);
+    const { user: userData, accessToken } = response.data;
+    return persistSession(userData, accessToken);
   };
 
   const resendSignupOtp = async (email: string): Promise<ResendOtpResult> => {
@@ -123,8 +171,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const loginWithGoogle = async (credential: string): Promise<User> => {
     const response = await api.post('/api/auth/google', { credential });
-    const { user: userData, accessToken, refreshToken } = response.data;
-    return persistSession(userData, accessToken, refreshToken);
+    const { user: userData, accessToken } = response.data;
+    return persistSession(userData, accessToken);
   };
 
   const logout = async () => {
@@ -133,9 +181,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     } catch (error) {
       console.error('Logout API call failed:', error);
     } finally {
-      localStorage.removeItem('user');
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
+      setAccessToken(null);
+      clearLegacyStoredTokens();
+      try {
+        localStorage.removeItem('user');
+        localStorage.removeItem('ih_session');
+      } catch {
+        // Ignore storage errors
+      }
       setUser(null);
     }
   };

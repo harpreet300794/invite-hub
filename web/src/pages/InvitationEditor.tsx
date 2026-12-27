@@ -2139,11 +2139,12 @@ export default function InvitationEditorV2() {
 
             <div className="p-6 space-y-4 relative z-10">
               <div className="p-4 bg-[#FAF9F6] border border-[#D4AF37]/35 rounded-2xl">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B58E24] mb-1.5">
+                <label htmlFor="editor-public-invite-link" className="block text-[11px] font-bold uppercase tracking-wider text-[#B58E24] mb-1.5">
                   Public Invitation Link
                 </label>
                 <div className="flex items-center gap-2">
                   <input
+                    id="editor-public-invite-link"
                     type="text"
                     readOnly
                     value={`${window.location.origin}/i/${urlSlug}`}
@@ -2152,9 +2153,13 @@ export default function InvitationEditorV2() {
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard.writeText(`${window.location.origin}/i/${urlSlug}`);
-                      setShareCopied(true);
-                      setTimeout(() => setShareCopied(false), 2500);
+                      navigator.clipboard
+                        ?.writeText(`${window.location.origin}/i/${urlSlug}`)
+                        .then(() => {
+                          setShareCopied(true);
+                          window.setTimeout(() => setShareCopied(false), 2500);
+                        })
+                        .catch(() => {});
                     }}
                     className={`shrink-0 px-4 py-2.5 rounded-full text-xs font-bold transition cursor-pointer ${
                       shareCopied

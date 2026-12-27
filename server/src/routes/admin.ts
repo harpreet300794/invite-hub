@@ -65,12 +65,12 @@ const themeManifestSchema = z.object({
   archetypeKey: z.string().min(2).max(100).optional(),
   previewImageUrl: z.string().nullable().optional(),
   ogPreviewImageUrl: z.string().nullable().optional(),
-  defaultColors: z.record(z.unknown()).nullable().optional(),
-  designTokens: z.record(z.unknown()).nullable().optional(),
-  defaultFonts: z.record(z.unknown()).nullable().optional(),
-  typography: z.record(z.unknown()).nullable().optional(),
-  sampleData: z.record(z.unknown()).nullable().optional(),
-  sampleContent: z.record(z.unknown()).nullable().optional(),
+  defaultColors: z.record(z.string(), z.unknown()).nullable().optional(),
+  designTokens: z.record(z.string(), z.unknown()).nullable().optional(),
+  defaultFonts: z.record(z.string(), z.unknown()).nullable().optional(),
+  typography: z.record(z.string(), z.unknown()).nullable().optional(),
+  sampleData: z.record(z.string(), z.unknown()).nullable().optional(),
+  sampleContent: z.record(z.string(), z.unknown()).nullable().optional(),
   features: z.array(z.string()).optional(),
   availability: z.nativeEnum(TemplateAvailability).optional(),
   isActive: z.boolean().optional(),
@@ -542,7 +542,7 @@ export function buildAdminEarningsAnalytics(
 }
 
 /** GET /api/admin/stats — Overview metrics, earnings telemetry, and recent activity for the admin console. */
-router.get('/stats', async (_req: Request, res: Response, next: NextFunction) => {
+router.get('/stats', requirePermission('audit.read'), async (_req: Request, res: Response, next: NextFunction) => {
   try {
     const [
       totalUsers,
@@ -901,8 +901,8 @@ router.post('/users', requirePermission('users.manage'), async (req: Request, re
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'VALIDATION_ERROR',
-        message: error.errors[0]?.message || 'Validation failed',
-        details: error.errors,
+        message: error.issues[0]?.message || 'Validation failed',
+        details: error.issues,
       });
     }
     if (error?.message === 'EMAIL_ALREADY_EXISTS') {
@@ -1002,6 +1002,7 @@ router.put('/users/:id', requirePermission('users.manage'), async (req: Request,
         data: {
           status: body.status ?? existing.status,
           name: body.name ?? existing.name,
+          ...(body.phone !== undefined ? { phone: body.phone } : {}),
         },
         include: { userRoles: { include: { role: true } } },
       });
@@ -1059,7 +1060,7 @@ router.put('/users/:id', requirePermission('users.manage'), async (req: Request,
     });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+      return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
     }
     if (error?.message === 'USE_PARTNER_PROVISIONING') {
       return res.status(400).json({
@@ -1286,7 +1287,7 @@ router.put(
       res.json({ invitation: updated, message: `Invitation status set to ${updated.status}` });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -1473,7 +1474,7 @@ router.post('/themes', requirePermission('catalog.write'), async (req: Request, 
     res.status(201).json({ theme: formatThemeResponse(saved), message: 'Theme saved successfully' });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+      return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
     }
     next(error);
   }
@@ -1515,7 +1516,7 @@ router.post(
       });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -1549,7 +1550,7 @@ router.put('/themes/:id', requirePermission('catalog.write'), async (req: Reques
     res.json({ theme: formatThemeResponse(updated), message: 'Theme updated successfully' });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+      return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
     }
     next(error);
   }
@@ -1679,7 +1680,7 @@ router.put(
       res.json({ pricing: result, message: 'Theme pricing updated' });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -1750,7 +1751,7 @@ router.post(
       res.json(result);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -1791,7 +1792,7 @@ router.post(
       });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -1806,7 +1807,7 @@ router.post(
     try {
       const { currentTemplate, feedback } = z
         .object({
-          currentTemplate: z.record(z.unknown()),
+          currentTemplate: z.record(z.string(), z.unknown()),
           feedback: z.string().min(2).max(2000),
         })
         .parse(req.body);
@@ -1814,7 +1815,7 @@ router.post(
       res.json(result);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -1833,7 +1834,11 @@ router.get('/orders', requirePermission('finance.refunds'), async (req: Request,
 
     const where: Prisma.OrderWhereInput = {};
     if (statusParam && statusParam !== 'ALL') {
-      where.status = statusParam as any;
+      const validOrderStatuses = new Set(Object.values(OrderStatus));
+      if (!validOrderStatuses.has(statusParam as OrderStatus)) {
+        return res.status(400).json({ error: 'INVALID_STATUS', message: `Unsupported order status filter: ${statusParam}` });
+      }
+      where.status = statusParam as OrderStatus;
     }
     if (search) {
       where.OR = [
@@ -1955,7 +1960,7 @@ router.post('/refunds', requirePermission('finance.refunds'), async (req: Reques
     res.status(result.idempotentReplay ? 200 : 201).json(result);
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+      return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
     }
     next(error);
   }
@@ -1992,7 +1997,7 @@ router.post(
       res.json(result);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -2036,7 +2041,7 @@ router.post(
       res.status(201).json({ adjustment });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }

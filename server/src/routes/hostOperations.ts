@@ -85,6 +85,15 @@ const guestPartyInputSchema = z.object({
 router.get('/:id/guests', requireHostAccess, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const invitation = await assertHostAccess(req.params.id, req.user!.userId, false);
+    const isOwnerOrEditor =
+      invitation.userId === req.user!.userId ||
+      (await prisma.invitationCollaborator.count({
+        where: {
+          invitationId: invitation.id,
+          userId: req.user!.userId,
+          role: CollaboratorRole.CO_HOST_EDITOR,
+        },
+      })) > 0;
     const parties = await prisma.guestParty.findMany({
       where: { invitationId: invitation.id },
       orderBy: { createdAt: 'desc' },
@@ -99,7 +108,7 @@ router.get('/:id/guests', requireHostAccess, async (req: Request, res: Response,
       guests: parties.map((p) => ({
         id: p.id,
         householdName: p.householdName,
-        plainCode: decryptHouseholdCode(p.inviteCodeEncrypted),
+        plainCode: isOwnerOrEditor ? decryptHouseholdCode(p.inviteCodeEncrypted) : null,
         maxGuests: p.maxGuests,
         email: p.email,
         phone: p.phone,

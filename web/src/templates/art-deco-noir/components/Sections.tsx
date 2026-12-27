@@ -13,6 +13,7 @@ import {
   pad,
 } from '../lib/time';
 import { FanDivider, Monogram, Skyline, Sunburst } from './Deco';
+import { safeHref } from '../../common/invitationRuntime';
 import FooterSocialLinks from '../../common/FooterSocialLinks';
 import type { FooterSocialLinkItem } from '../../common/FooterSocialLinks';
 
@@ -236,8 +237,8 @@ function VenueCard({ venue }: { venue: VenueInfo }) {
           </address>
         ) : null}
         <div className="adn-venue__actions">
-          {venue.mapLink ? (
-            <a className="adn-button" href={venue.mapLink} target="_blank" rel="noopener noreferrer">
+          {venue.mapLink && safeHref(venue.mapLink) !== '#' ? (
+            <a className="adn-button" href={safeHref(venue.mapLink)} target="_blank" rel="noopener noreferrer">
               <span>Get directions</span>
               <span className="adn-sr"> to {venue.name} (opens in a new tab)</span>
             </a>

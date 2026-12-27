@@ -1,23 +1,33 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import type { Server } from 'node:http';
-import { PrismaClient } from '@prisma/client';
+import { PaymentGateway, PrismaClient, TemplateAvailability } from '@prisma/client';
 import { resetEnvCacheForTests } from '../src/config/env';
 
 /**
  * Phase 4d/4e End-to-End Integration Test
- * 
- * Tests the complete workflow:
- * 1. customFieldsJson save/load round-trip via PUT /api/host/invitations/:id
- * 2. Guest creation → household code generation
- * 3. Magic link generation
- * 4. Public RSVP lookup and submission
- * 5. CSV export of RSVPs
- * 6. Guestbook wish submission and moderation
- * 
- * Runs against local throwaway DB (invitehub_test), never Supabase.
+ *
+ * Tests the complete current v6.1 workflow against the isolated local `invitehub_test` DB:
+ * 1. Signup & invitation creation with `royal-jaipur`
+ * 2. customFieldsJson & events save/load round-trip via PUT /api/host/invitations/:id
+ * 3. Guest creation -> household code -> encrypted storage & magic link
+ * 4. Paid checkout order + capture + publish (real pricing/entitlement flow)
+ * 5. Public RSVP lookup + real server-signed form challenge RSVP submission
+ * 6. Host RSVP dashboard & CSV export verification
+ * 7. Public guestbook submission -> host moderation (APPROVED) -> public visibility
+ * 8. Guest deletion & cleanup
+ *
+ * Strictly guarded to localhost only; never touches Supabase or production data.
  */
+
+const THROWAWAY_ADMIN_URL = 'postgresql://wedding_admin:admin123@localhost:5432/wedding_saas';
+const TEST_DB_NAME = 'invitehub_test';
+const TEST_DB_URL =
+  process.env.PHASE4DE_TEST_DATABASE_URL ||
+  `postgresql://wedding_admin:admin123@localhost:5432/${TEST_DB_NAME}?schema=public`;
 
 const STRONG_ACCESS = 'P4d4e_test_access_secret_key_with_more_than_32_characters_0123456789';
 const STRONG_REFRESH = 'P4d4e_test_refresh_secret_key_with_more_than_32_characters_9876543210';
@@ -27,11 +37,41 @@ const TEST_ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64');
 let server: Server;
 let baseUrl: string;
 let prisma: PrismaClient;
+let createCheckoutOrder: typeof import('../src/modules/checkout/checkoutService').createCheckoutOrder;
+let captureAndSettleOrder: typeof import('../src/modules/checkout/checkoutService').captureAndSettleOrder;
+
+function prepareIsolatedTestDatabase(): void {
+  const parsed = new URL(TEST_DB_URL);
+  if (parsed.hostname !== 'localhost' && parsed.hostname !== '127.0.0.1') {
+    throw new Error(`REFUSING to run E2E test against non-local host: ${parsed.hostname}`);
+  }
+  const serverDir = path.resolve(__dirname, '..');
+  const prismaBin = path.resolve(serverDir, '../node_modules/.bin/prisma');
+  execFileSync('psql', [THROWAWAY_ADMIN_URL, '-c', `DROP DATABASE IF EXISTS ${TEST_DB_NAME} WITH (FORCE);`], {
+    stdio: 'pipe',
+  });
+  execFileSync('psql', [THROWAWAY_ADMIN_URL, '-c', `CREATE DATABASE ${TEST_DB_NAME};`], {
+    stdio: 'pipe',
+  });
+  execFileSync(prismaBin, ['migrate', 'deploy'], {
+    cwd: serverDir,
+    env: {
+      ...process.env,
+      DATABASE_URL: TEST_DB_URL,
+      DIRECT_URL: TEST_DB_URL,
+    },
+    stdio: 'pipe',
+  });
+}
 
 before(async () => {
+  prepareIsolatedTestDatabase();
+
   process.env.NODE_ENV = 'test';
   process.env.SKIP_DOTENV = '1';
   process.env.ENABLE_EMAIL_VERIFICATION = 'false';
+  process.env.DATABASE_URL = TEST_DB_URL;
+  process.env.DIRECT_URL = TEST_DB_URL;
   process.env.JWT_SECRET = STRONG_ACCESS;
   process.env.JWT_REFRESH_SECRET = STRONG_REFRESH;
   process.env.CORS_ORIGIN = 'https://invitehub.example';
@@ -40,11 +80,63 @@ before(async () => {
   process.env.HOUSEHOLD_CODE_KEY_VERSION = '1';
   resetEnvCacheForTests();
 
-  prisma = new PrismaClient({
-    datasources: {
-      db: { url: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/invitehub_test' },
+  const prismaMod = await import('../src/lib/prisma');
+  prisma = prismaMod.prisma;
+
+  // Seed minimal isolated catalog fixture (`HOST` role, `wedding` content type, `royal-jaipur` theme + INR pricing)
+  await prisma.role.upsert({
+    where: { key: 'HOST' },
+    update: {},
+    create: { key: 'HOST', name: 'Host', isSystem: true, isStaffRole: false },
+  });
+  const weddingCt = await prisma.contentType.upsert({
+    where: { slug: 'wedding' },
+    update: { isActive: true },
+    create: { slug: 'wedding', name: 'Wedding', isActive: true },
+  });
+  await prisma.contentTypeVersion.upsert({
+    where: { contentTypeId_schemaVersion: { contentTypeId: weddingCt.id, schemaVersion: 1 } },
+    update: {},
+    create: { contentTypeId: weddingCt.id, schemaVersion: 1, fieldsSnapshotJson: {} },
+  });
+  const arch = await prisma.templateArchetype.upsert({
+    where: { componentKey: 'RoyalJaipurTemplate' },
+    update: {},
+    create: {
+      componentKey: 'RoyalJaipurTemplate',
+      displayName: 'Royal Jaipur',
+      supportedSections: ['hero', 'welcome', 'story', 'events', 'rsvp', 'guestbook'],
     },
   });
+  const archVer = await prisma.templateArchetypeVersion.upsert({
+    where: { archetypeId_schemaVersion: { archetypeId: arch.id, schemaVersion: 1 } },
+    update: {},
+    create: {
+      archetypeId: arch.id,
+      schemaVersion: 1,
+      supportedSections: ['hero', 'welcome', 'story', 'events', 'rsvp', 'guestbook'],
+      tokenSchemaJson: {},
+    },
+  });
+  await prisma.theme.upsert({
+    where: { slug: 'royal-jaipur' },
+    update: { availability: TemplateAvailability.AVAILABLE },
+    create: {
+      slug: 'royal-jaipur',
+      name: 'Royal Jaipur (Master Wedding)',
+      archetypeId: arch.id,
+      archetypeSchemaVersion: archVer.schemaVersion,
+      primaryContentTypeId: weddingCt.id,
+      availability: TemplateAvailability.AVAILABLE,
+      pricing: {
+        create: { currency: 'INR', basePriceMinor: 99900, isActive: true },
+      },
+    },
+  });
+
+  const checkoutMod = await import('../src/modules/checkout/checkoutService');
+  createCheckoutOrder = checkoutMod.createCheckoutOrder;
+  captureAndSettleOrder = checkoutMod.captureAndSettleOrder;
 
   const { createApp } = await import('../src/index');
   const app = createApp();
@@ -61,15 +153,17 @@ before(async () => {
 });
 
 after(async () => {
-  await prisma.$disconnect();
   await new Promise<void>((resolve, reject) => {
     if (!server) return resolve();
     server.close((err) => (err ? reject(err) : resolve()));
   });
+  if (prisma) {
+    await prisma.$disconnect();
+  }
 });
 
-test('Phase 4d/4e E2E: customFieldsJson round-trip, guest → household code → magic link → RSVP → CSV export → guestbook moderation', async () => {
-  // 1. Create test user and invitation
+test('Phase 4d/4e E2E: customFieldsJson round-trip, guest -> household code -> paid publish -> RSVP -> CSV -> guestbook moderation', async () => {
+  // 1. Signup
   const testEmail = `e2e-${Date.now()}@test.local`;
   const testPassword = 'SecurePass123!';
 
@@ -82,12 +176,13 @@ test('Phase 4d/4e E2E: customFieldsJson round-trip, guest → household code →
       name: 'E2E Test User',
     }),
   });
-  assert.equal(signupRes.ok, true, 'Signup should succeed');
+  assert.equal(signupRes.ok, true, `Signup should succeed (got ${signupRes.status})`);
   const signupData = await signupRes.json();
-  const accessToken = signupData.accessToken;
+  const accessToken = signupData.accessToken as string;
+  const userId = signupData.user.id as string;
   assert.ok(accessToken, 'Access token should be provided');
 
-  // Create invitation
+  // Create invitation using seeded `royal-jaipur`
   const createRes = await fetch(`${baseUrl}/api/host/invitations`, {
     method: 'POST',
     headers: {
@@ -96,18 +191,17 @@ test('Phase 4d/4e E2E: customFieldsJson round-trip, guest → household code →
     },
     body: JSON.stringify({
       title: 'E2E Test Wedding',
-      themeSlug: 'royal-jaipur',
-      occasionType: 'Wedding',
-      slug: `e2e-test-${Date.now()}`,
+      themeId: 'royal-jaipur',
+      occasionType: 'wedding',
     }),
   });
-  assert.equal(createRes.ok, true, 'Invitation creation should succeed');
+  assert.equal(createRes.ok, true, `Invitation creation should succeed (got ${createRes.status})`);
   const createData = await createRes.json();
-  const invitationId = createData.invitation.id;
-  const invitationSlug = createData.invitation.slug;
+  const invitationId = createData.invitation.id as string;
+  const invitationSlug = createData.invitation.slug as string;
   assert.ok(invitationId, 'Invitation ID should be provided');
 
-  // 2. Test customFieldsJson save/load round-trip (Phase 4d)
+  // 2. Test customFieldsJson & events round-trip
   const customFieldsPayload = {
     settings: {
       language: 'en',
@@ -166,26 +260,28 @@ test('Phase 4d/4e E2E: customFieldsJson round-trip, guest → household code →
       ],
     }),
   });
-  assert.equal(updateRes.ok, true, 'Invitation update should succeed');
+  assert.equal(updateRes.ok, true, `Invitation update should succeed (got ${updateRes.status})`);
   const updateData = await updateRes.json();
-  assert.ok(updateData.success, 'Update response should indicate success');
+  assert.equal(updateData.success, true);
 
-  // Load and verify round-trip
   const loadRes = await fetch(`${baseUrl}/api/host/invitations/${invitationId}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  assert.equal(loadRes.ok, true, 'Invitation load should succeed');
+  assert.equal(loadRes.ok, true);
   const loadData = await loadRes.json();
-  
-  assert.equal(loadData.invitation.customFieldsJson.hero.partner1_name, 'Rajesh', 'partner1_name should round-trip');
-  assert.equal(loadData.invitation.customFieldsJson.hero.partner2_name, 'Priya', 'partner2_name should round-trip');
-  assert.equal(loadData.invitation.customFieldsJson.settings.theme_color, 'maroon-gold', 'theme_color should round-trip');
-  assert.equal(loadData.invitation.customFieldsJson.story.story_text, 'We met in college.\n\nIt was love at first sight.', 'story_text should round-trip');
-  assert.equal(loadData.invitation.customFieldsJson.visible_sections.welcome, true, 'visible_sections should round-trip');
-  assert.equal(loadData.invitation.events.length, 1, 'Events should be saved');
-  assert.equal(loadData.invitation.events[0].name, 'Wedding Ceremony', 'Event name should match');
+  assert.equal(loadData.invitation.customFieldsJson.hero.partner1_name, 'Rajesh');
+  assert.equal(loadData.invitation.customFieldsJson.hero.partner2_name, 'Priya');
+  assert.equal(loadData.invitation.customFieldsJson.settings.theme_color, 'maroon-gold');
+  assert.equal(
+    loadData.invitation.customFieldsJson.story.story_text,
+    'We met in college.\n\nIt was love at first sight.'
+  );
+  assert.equal(loadData.invitation.customFieldsJson.visible_sections.welcome, true);
+  assert.equal(loadData.invitation.events.length, 1);
+  assert.equal(loadData.invitation.events[0].name, 'Wedding Ceremony');
+  const eventId = loadData.invitation.events[0].id as string;
 
-  // 3. Create guest party (Phase 4e)
+  // 3. Create guest party & verify encrypted round-trip
   const guestRes = await fetch(`${baseUrl}/api/host/invitations/${invitationId}/guests`, {
     method: 'POST',
     headers: {
@@ -197,186 +293,161 @@ test('Phase 4d/4e E2E: customFieldsJson round-trip, guest → household code →
       maxGuests: 4,
     }),
   });
-  assert.equal(guestRes.ok, true, 'Guest creation should succeed');
+  assert.equal(guestRes.ok, true, `Guest creation should succeed (got ${guestRes.status})`);
   const guestData = await guestRes.json();
-  const guestId = guestData.guest.id;
-  const householdCode = guestData.plainCode;
-  const magicLink = guestData.magicLink;
-  
-  assert.ok(householdCode, 'Household code should be generated');
-  assert.match(householdCode, /^[A-Z0-9]{4}-[A-Z0-9]{4}$/, 'Household code should be 4-4 uppercase alphanumeric with hyphen');
-  assert.ok(magicLink, 'Magic link should be generated');
-  assert.match(magicLink, /\?guest=/, 'Magic link should contain guest token');
+  const guestId = guestData.guest.id as string;
+  const householdCode = guestData.plainCode as string;
+  const magicLink = guestData.magicLink as string;
+  assert.match(householdCode, /^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+  assert.match(magicLink, /\?guest=/);
 
-  // 4. Load guests list
   const guestsListRes = await fetch(`${baseUrl}/api/host/invitations/${invitationId}/guests`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  assert.equal(guestsListRes.ok, true, 'Guests list should load');
+  assert.equal(guestsListRes.ok, true);
   const guestsList = await guestsListRes.json();
-  assert.ok(Array.isArray(guestsList.guests), 'Should return guests array');
-  assert.equal(guestsList.guests.length, 1, 'Should have 1 guest party');
-  assert.equal(guestsList.guests[0].householdName, 'The Sharma Family', 'Household name should match');
-  assert.equal(guestsList.guests[0].plainCode, householdCode, 'Plain code should be returned to host');
+  assert.equal(guestsList.guests.length, 1);
+  assert.equal(guestsList.guests[0].householdName, 'The Sharma Family');
+  assert.equal(guestsList.guests[0].plainCode, householdCode);
 
-  // 5. Optionally publish invitation if themes exist (for full public RSVP test)
-  const userId = (await prisma.user.findUnique({ where: { email: testEmail }, select: { id: true } }))!.id;
-  const theme = await prisma.theme.findFirst({ where: { availability: 'AVAILABLE', deletedAt: null } });
-  
-  let canTestPublicRsvp = false;
-  if (theme) {
-    try {
-      const order = await prisma.order.create({
-        data: {
-          userId,
-          status: 'PAID',
-          finalAmountMinorUnits: 0,
-          tax: { subtotal_minor: 0, tax_minor: 0, total_minor: 0, tax_rate_bps: 1800, tax_mode: 'TAX_INCLUSIVE' },
-          items: [{ theme_id: theme.id, quantity: 1, unit_price_minor: 0 }],
-          paymentStatus: 'CAPTURED',
-        },
-      });
+  // 4. Paid order + capture + publish (real commercial flow)
+  const theme = await prisma.theme.findUniqueOrThrow({ where: { slug: 'royal-jaipur' } });
+  const createdOrder = await createCheckoutOrder(prisma, {
+    userId,
+    invitationId,
+    themeId: theme.id,
+    currency: 'INR',
+    gateway: PaymentGateway.RAZORPAY,
+    idempotencyKey: `e2e-order-${crypto.randomUUID()}`,
+  });
+  const payment = createdOrder.order.payments[0];
+  await captureAndSettleOrder(prisma, {
+    paymentId: payment.id,
+    gatewayPaymentId: `pay_e2e_${crypto.randomBytes(4).toString('hex')}`,
+    gatewayOrderId: `order_e2e_${crypto.randomBytes(4).toString('hex')}`,
+    signatureVerified: true,
+    rawGatewayMetaJson: {},
+  });
 
-      await prisma.entitlement.create({
-        data: {
-          userId,
-          themeId: theme.id,
-          orderId: order.id,
-          status: 'ACTIVE',
-        },
-      });
+  const publishRes = await fetch(`${baseUrl}/api/host/invitations/${invitationId}/publish`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ themeId: theme.id }),
+  });
+  assert.equal(publishRes.ok, true, `Publish should succeed (got ${publishRes.status})`);
 
-      const publishRes = await fetch(`${baseUrl}/api/host/invitations/${invitationId}/publish`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({}),
-      });
-      canTestPublicRsvp = publishRes.ok;
-    } catch (err) {
-      // Skip public RSVP tests if publish fails
-      console.log('Skipping public RSVP tests - publish setup failed');
-    }
-  }
+  // 5. Fetch live invitation & real server-signed form challenge token
+  const publicBeforeRes = await fetch(`${baseUrl}/api/public/invitations/${invitationSlug}`);
+  assert.equal(publicBeforeRes.ok, true);
+  const publicBefore = await publicBeforeRes.json();
+  const formToken = publicBefore.formChallengeToken as string;
+  assert.ok(formToken, 'Expected real server-signed formChallengeToken');
+  await new Promise((r) => setTimeout(r, 2100));
 
-  if (canTestPublicRsvp) {
-    // 6. Public RSVP lookup using household code
+  // 6. Public RSVP lookup using household code
   const rsvpLookupRes = await fetch(`${baseUrl}/api/public/invitations/${invitationSlug}/rsvp/lookup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code: householdCode }),
   });
-  assert.equal(rsvpLookupRes.ok, true, 'RSVP lookup should succeed');
+  assert.equal(rsvpLookupRes.ok, true, `RSVP lookup should succeed (got ${rsvpLookupRes.status})`);
   const rsvpLookupData = await rsvpLookupRes.json();
-  assert.ok(rsvpLookupData.household, 'Household should be returned');
-  assert.equal(rsvpLookupData.household.id, guestId, 'Household ID should match');
-  assert.equal(rsvpLookupData.household.maxGuests, 4, 'Max guests should match');
+  assert.equal(rsvpLookupData.household.id, guestId);
+  assert.equal(rsvpLookupData.household.maxGuests, 4);
 
-  // 7. Submit RSVP
-  const eventId = loadData.invitation.events[0].id;
+  // 7. Submit RSVP using real _formToken and household code
   const rsvpSubmitRes = await fetch(`${baseUrl}/api/public/invitations/${invitationSlug}/rsvp`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      guestPartyId: guestId,
-      attendingCount: 3,
+      code: householdCode,
+      guestName: 'The Sharma Family',
+      isAttending: true,
+      attendeeCount: 3,
       mealPreference: 'Vegetarian',
-      needsAccommodation: false,
+      accommodationNeeded: false,
       message: 'Looking forward to celebrating with you!',
-      eventAttendance: [
-        { eventId: eventId, attending: true },
-      ],
-      _formToken: 'test-bypass', // Note: Tests bypass form token validation
-      _hp: '',
+      eventAttendance: [{ eventId, isAttending: true, attendingCount: 3 }],
+      _formToken: formToken,
     }),
   });
-  assert.equal(rsvpSubmitRes.ok, true, 'RSVP submission should succeed');
+  assert.equal(rsvpSubmitRes.ok, true, `RSVP submission should succeed (got ${rsvpSubmitRes.status})`);
   const rsvpSubmitData = await rsvpSubmitRes.json();
-  assert.ok(rsvpSubmitData.success, 'RSVP should be marked as successful');
+  assert.equal(rsvpSubmitData.success, true);
 
-  // 8. Load RSVPs as host
+  // 8. Verify host RSVP dashboard
   const rsvpsRes = await fetch(`${baseUrl}/api/host/invitations/${invitationId}/rsvps`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  assert.equal(rsvpsRes.ok, true, 'RSVPs load should succeed');
+  assert.equal(rsvpsRes.ok, true);
   const rsvpsData = await rsvpsRes.json();
-  assert.ok(Array.isArray(rsvpsData.rsvps), 'Should return rsvps array');
-  assert.equal(rsvpsData.rsvps.length, 1, 'Should have 1 RSVP');
-  assert.equal(rsvpsData.rsvps[0].attendingCount, 3, 'Attending count should match');
-  assert.equal(rsvpsData.rsvps[0].mealPreference, 'Vegetarian', 'Meal preference should match');
-  assert.equal(rsvpsData.rsvps[0].isAttending, true, 'Should be marked as attending');
+  assert.equal(rsvpsData.summary.attendingHeads, 3);
+  assert.equal(rsvpsData.responses.length, 1);
+  assert.equal(rsvpsData.responses[0].totalAttendingCount, 3);
+  assert.equal(rsvpsData.responses[0].mealPreference, 'Vegetarian');
+  assert.equal(rsvpsData.responses[0].isAttending, true);
 
-  // 9. CSV export
+  // 9. Verify CSV export
   const csvRes = await fetch(`${baseUrl}/api/host/invitations/${invitationId}/rsvps/export`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  assert.equal(csvRes.ok, true, 'CSV export should succeed');
+  assert.equal(csvRes.ok, true);
   const csvText = await csvRes.text();
-  assert.match(csvText, /Household Name/, 'CSV should contain header');
-  assert.match(csvText, /The Sharma Family/, 'CSV should contain household name');
-  assert.match(csvText, /Vegetarian/, 'CSV should contain meal preference');
+  assert.match(csvText, /Household Name/);
+  assert.match(csvText, /The Sharma Family/);
+  assert.match(csvText, /Vegetarian/);
 
-  // 10. Submit guestbook wish
+  // 10. Submit guestbook wish with real formToken
   const wishRes = await fetch(`${baseUrl}/api/public/invitations/${invitationSlug}/guestbook`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      authorName: 'Amit Sharma',
+      name: 'Amit Sharma',
       relation: 'Friend',
       message: 'Wishing you both a lifetime of happiness!',
-      _formToken: 'test-bypass',
-      _hp: '',
+      _formToken: formToken,
     }),
   });
-  assert.equal(wishRes.ok, true, 'Guestbook wish should be submitted');
+  assert.equal(wishRes.ok, true, `Guestbook submit should succeed (got ${wishRes.status})`);
   const wishData = await wishRes.json();
-  assert.ok(wishData.wish, 'Wish should be returned');
+  assert.equal(wishData.wish.status, 'PENDING');
 
-  // 11. Load guestbook as host
+  // 11. Host loads queue & approves wish
   const guestbookRes = await fetch(`${baseUrl}/api/host/invitations/${invitationId}/guestbook`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  assert.equal(guestbookRes.ok, true, 'Guestbook load should succeed');
+  assert.equal(guestbookRes.ok, true);
   const guestbookData = await guestbookRes.json();
-  assert.ok(Array.isArray(guestbookData.wishes), 'Should return wishes array');
-  assert.equal(guestbookData.wishes.length, 1, 'Should have 1 wish');
-  assert.equal(guestbookData.wishes[0].authorName, 'Amit Sharma', 'Author name should match');
-  
-  // 12. Approve wish
-  const wishId = guestbookData.wishes[0].id;
-  const approveRes = await fetch(`${baseUrl}/api/host/invitations/${invitationId}/guestbook/${wishId}`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify({ approved: true }),
-  });
-  assert.equal(approveRes.ok, true, 'Wish approval should succeed');
+  assert.equal(guestbookData.wishes.length, 1);
+  assert.equal(guestbookData.wishes[0].authorName, 'Amit Sharma');
 
-    // 13. Verify wish is approved in public view
-    const publicInvRes = await fetch(`${baseUrl}/api/public/invitations/${invitationSlug}`, {
-      headers: { 'Cookie': '' }, // Public access
-    });
-    assert.equal(publicInvRes.ok, true, 'Public invitation load should succeed');
-    const publicInvData = await publicInvRes.json();
-    assert.ok(Array.isArray(publicInvData.guestbookWishes), 'Should return guestbook wishes');
-    assert.equal(publicInvData.guestbookWishes.length, 1, 'Should have 1 approved wish');
-    assert.equal(publicInvData.guestbookWishes[0].authorName, 'Amit Sharma', 'Approved wish should be visible');
-  } else {
-    console.log('✓ Core Phase 4d/4e functionality tested (publish/public RSVP skipped due to missing themes)');
-  }
+  const approveRes = await fetch(
+    `${baseUrl}/api/host/invitations/${invitationId}/guestbook/${guestbookData.wishes[0].id}`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ status: 'APPROVED' }),
+    }
+  );
+  assert.equal(approveRes.ok, true, `Wish approval should succeed (got ${approveRes.status})`);
 
-  // 14. Delete guest (cleanup always runs)
+  // 12. Verify approved wish is visible publicly
+  const publicAfterRes = await fetch(`${baseUrl}/api/public/invitations/${invitationSlug}`);
+  assert.equal(publicAfterRes.ok, true);
+  const publicAfter = await publicAfterRes.json();
+  assert.equal(publicAfter.invitation.guestbookWishes.length, 1);
+  assert.equal(publicAfter.invitation.guestbookWishes[0].name, 'Amit Sharma');
+
+  // 13. Delete guest
   const deleteGuestRes = await fetch(`${baseUrl}/api/host/invitations/${invitationId}/guests/${guestId}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  assert.equal(deleteGuestRes.ok, true, 'Guest deletion should succeed');
-
-  // Cleanup
-  await prisma.invitation.update({ where: { id: invitationId }, data: { deletedAt: new Date() } });
-  await prisma.user.update({ where: { email: testEmail }, data: { deletedAt: new Date() } });
+  assert.equal(deleteGuestRes.ok, true);
 });

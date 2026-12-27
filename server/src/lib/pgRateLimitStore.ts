@@ -209,7 +209,12 @@ export async function handleGlobalSlugEscalation(input: {
     }
   }
 
-  // When TURNSTILE_SECRET_KEY isn't configured in dev/test, still require explicit challenge token/proof
+  // Fail closed in production when TURNSTILE_SECRET_KEY is missing so trivial dummy strings cannot bypass escalation
+  if (env.NODE_ENV === 'production') {
+    return { escalated: true, passed: false, delayMs };
+  }
+
+  // In dev/test only, allow non-empty challenge token/proof so automated tests can exercise escalation paths
   const hasChallengeProof = Boolean(
     (typeof input.turnstileToken === 'string' && input.turnstileToken.trim().length > 0) ||
       (typeof input.challengeProof === 'string' && input.challengeProof.trim().length > 0)

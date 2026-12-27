@@ -48,11 +48,11 @@ export async function getQuotas(
 /** Resolve configurable platform brand name and branding removal policy. */
 export async function getBrandingPolicy(db: DbClient): Promise<BrandingPolicy> {
   const [brandName, requirePaidRemoval] = await Promise.all([
-    getPlatformSetting<string>(db, 'platform.brand_name', 'InviteHub'),
+    getPlatformSetting<string>(db, 'platform.brand_name', 'The Invite Studio'),
     getPlatformSetting<boolean>(db, 'branding.require_paid_removal', false),
   ]);
   return {
-    brandName: (brandName || 'InviteHub').trim() || 'InviteHub',
+    brandName: (brandName || 'The Invite Studio').trim() || 'The Invite Studio',
     requirePaidRemoval: Boolean(requirePaidRemoval),
   };
 }

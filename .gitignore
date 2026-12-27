@@ -1,6 +1,7 @@
 # Dependencies
 node_modules/
-package-lock.json
+web/package-lock.json
+server/package-lock.json
 yarn.lock
 pnpm-lock.yaml
 
@@ -17,8 +18,12 @@ data/
 
 # Environment variables
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
+.db-credentials
+*.credentials
+*.backup
+*.old
 
 # IDE
 .vscode/

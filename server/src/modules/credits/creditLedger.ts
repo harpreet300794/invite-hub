@@ -68,7 +68,7 @@ export async function reserveCreditForOrder(
     throw new DomainError(409, 'CREDIT_LOT_DRIFT', 'Credit lots could not satisfy reservation amount');
   }
 
-  const reservation = await tx.creditReservation.create({
+  const reservationBase = await tx.creditReservation.create({
     data: {
       creditAccountId: input.creditAccountId,
       invitationId: input.invitationId,
@@ -77,14 +77,18 @@ export async function reserveCreditForOrder(
       reservedMinor: input.amountMinor,
       status: CreditReservationStatus.ACTIVE,
       expiresAt: input.expiresAt,
-      items: {
-        create: allocations.map((a) => ({
-          creditAccountId: input.creditAccountId,
-          creditLotId: a.lotId,
-          reservedMinor: a.allocMinor,
-        })),
-      },
     },
+  });
+  await tx.creditReservationItem.createMany({
+    data: allocations.map((a) => ({
+      creditReservationId: reservationBase.id,
+      creditAccountId: input.creditAccountId,
+      creditLotId: a.lotId,
+      reservedMinor: a.allocMinor,
+    })),
+  });
+  const reservation = await tx.creditReservation.findUniqueOrThrow({
+    where: { id: reservationBase.id },
     include: { items: true },
   });
 

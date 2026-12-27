@@ -47,11 +47,11 @@ export function generateAccessToken(payload: JWTPayload): string {
   });
 }
 
-/** Generate refresh JWT signed with validated `JWT_REFRESH_SECRET`. */
+/** Generate refresh JWT signed with validated `JWT_REFRESH_SECRET` (with unique `jti` for DB rotation). */
 export function generateRefreshToken(payload: JWTPayload): string {
   const env = getEnvConfig();
   return jwt.sign(
-    { userId: payload.userId, email: payload.email },
+    { userId: payload.userId, email: payload.email, jti: crypto.randomUUID() },
     env.JWT_REFRESH_SECRET,
     {
       expiresIn: env.JWT_REFRESH_EXPIRY as any,
@@ -59,6 +59,17 @@ export function generateRefreshToken(payload: JWTPayload): string {
       audience: AUDIENCE,
     }
   );
+}
+
+/** Hash a refresh JWT deterministically with SHA-256 for `refresh_sessions.token_hash`. */
+export function hashRefreshToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+/** Compute refresh token expiry Date from `JWT_REFRESH_EXPIRY`. */
+export function getRefreshExpiryDate(): Date {
+  const env = getEnvConfig();
+  return new Date(Date.now() + parseExpirySeconds(env.JWT_REFRESH_EXPIRY) * 1000);
 }
 
 /** Generate both access and refresh tokens with computed expiry in seconds. */

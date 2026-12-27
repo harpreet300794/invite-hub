@@ -23,7 +23,7 @@ async function resolveCachedBrandName(prisma: PrismaClient): Promise<string> {
   if (cached && cached.expiresAt > now) {
     return cached.value;
   }
-  let brandName = 'InviteHub';
+  let brandName = 'The Invite Studio';
   try {
     const branding = await withDbRetry(() => getBrandingPolicy(prisma), 1, 150);
     brandName = branding.brandName;
@@ -149,7 +149,7 @@ export function buildHtmlWithMeta(baseHtml: string, meta: SeoMetaPayload): strin
   const safeImg = escapeHtml(meta.imageUrl);
   const safeRobots = escapeHtml(meta.robots);
   const safeOgType = escapeHtml(meta.ogType || 'website');
-  const safeSiteName = escapeHtml(meta.siteName || 'InviteHub');
+  const safeSiteName = escapeHtml(meta.siteName || 'The Invite Studio');
 
   const stripped = baseHtml
     .replace(/<title>[\s\S]*?<\/title>/gi, '')
@@ -177,11 +177,11 @@ export function buildHtmlWithMeta(baseHtml: string, meta: SeoMetaPayload): strin
     `    <meta property="og:image" content="${safeImg}">`,
     ...extraOgTags,
     `    <meta property="og:site_name" content="${safeSiteName}">`,
-    `    <meta property="twitter:card" content="summary_large_image">`,
-    `    <meta property="twitter:url" content="${safeUrl}">`,
-    `    <meta property="twitter:title" content="${safeTitle}">`,
-    `    <meta property="twitter:description" content="${safeDesc}">`,
-    `    <meta property="twitter:image" content="${safeImg}">`,
+    `    <meta name="twitter:card" content="summary_large_image">`,
+    `    <meta name="twitter:url" content="${safeUrl}">`,
+    `    <meta name="twitter:title" content="${safeTitle}">`,
+    `    <meta name="twitter:description" content="${safeDesc}">`,
+    `    <meta name="twitter:image" content="${safeImg}">`,
   ].join('\n');
 
   if (/<meta\s+name=["']viewport["'][^>]*>/i.test(stripped)) {
@@ -194,6 +194,14 @@ export function buildHtmlWithMeta(baseHtml: string, meta: SeoMetaPayload): strin
     return stripped.replace(/<\/head>/i, `${metaBlock}\n  </head>`);
   }
   return `${metaBlock}\n${stripped}`;
+}
+
+function safeDecodeURIComponent(value: string): string | null {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -213,7 +221,18 @@ export async function resolveRouteSeoMeta(
   // 1. Public guest invitations (/i/:slug, /invites/:slug)
   const inviteMatch = cleanPath.match(/^\/(?:i|invites)\/([^/]+)\/?$/i);
   if (inviteMatch && inviteMatch[1] && inviteMatch[1].toLowerCase() !== 'new') {
-    const slug = decodeURIComponent(inviteMatch[1]);
+    const slug = safeDecodeURIComponent(inviteMatch[1]);
+    if (!slug) {
+      return {
+        title: `Celebration Invitation | ${brandName}`,
+        description: `Open this celebration invitation on ${brandName}.`,
+        url: `${origin}/`,
+        imageUrl: sanitizeMetaImageUrl(null, origin),
+        ogType: 'website',
+        robots: 'noindex, nofollow',
+        siteName: brandName,
+      };
+    }
     if (options?.isPreview) {
       return {
         title: `Preview Invitation | ${brandName}`,
@@ -334,7 +353,18 @@ export async function resolveRouteSeoMeta(
   // 2. Public template detail / preview page (/templates/:slug[/preview|/use])
   const templateMatch = cleanPath.match(/^\/templates\/([^/]+)(?:\/(?:preview|use))?\/?$/i);
   if (templateMatch && templateMatch[1]) {
-    const slug = decodeURIComponent(templateMatch[1]);
+    const slug = safeDecodeURIComponent(templateMatch[1]);
+    if (!slug) {
+      return {
+        title: `Template Preview | ${brandName}`,
+        description: defaultCopy.description,
+        url: `${origin}/templates`,
+        imageUrl: sanitizeMetaImageUrl(null, origin),
+        ogType: 'website',
+        robots: 'noindex, nofollow',
+        siteName: brandName,
+      };
+    }
     try {
       const theme = await prisma.theme.findFirst({
         where: {
@@ -384,9 +414,9 @@ export async function resolveRouteSeoMeta(
   // 3. Template Marketplace index
   if (/^\/templates\/?$/i.test(cleanPath)) {
     return {
-      title: `52+ Luxury Digital Invitation Templates | ${brandName}`,
+      title: `56+ Luxury Digital Invitation Templates | ${brandName}`,
       description:
-        'Browse 52+ designer wedding, birthday, anniversary, and cultural celebration invitation templates with instant mobile previews and RSVP tracking.',
+        'Browse 56+ designer wedding, birthday, anniversary, and cultural celebration invitation templates with instant mobile previews and RSVP tracking.',
       url: `${origin}/templates`,
       imageUrl: sanitizeMetaImageUrl(null, origin),
       ogType: 'website',

@@ -250,26 +250,18 @@ export function InteractiveBirthdayCake({
     onMakeWish?.();
   }, [onMakeWish, sfxForWish, soundEnabled]);
 
-  const blowCandle = useCallback(
-    (idx: number) => {
-      setLitMask((prev) => {
-        if (!prev[idx]) return prev;
-        const next = [...prev];
-        next[idx] = false;
-        setRecentlyExtinguished((r) => ({ ...r, [idx]: true }));
-        playCelebrationSfx('candle_blow', soundEnabled);
-        if (next.every((v) => !v)) {
-          window.setTimeout(triggerWishCelebration, 200);
-        }
-        return next;
-      });
-    },
-    [soundEnabled, triggerWishCelebration]
-  );
-
   const [isBlowingSweep, setIsBlowingSweep] = useState(false);
   const sweepTimersRef = useRef<number[]>([]);
   const uidPrefix = useId().replace(/:/g, '');
+
+  const scheduleTimer = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      sweepTimersRef.current = sweepTimersRef.current.filter((t) => t !== id);
+      fn();
+    }, ms);
+    sweepTimersRef.current.push(id);
+    return id;
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -277,6 +269,21 @@ export function InteractiveBirthdayCake({
       sweepTimersRef.current = [];
     };
   }, []);
+
+  const blowCandle = useCallback(
+    (idx: number) => {
+      if (!litMask[idx]) return;
+      const next = [...litMask];
+      next[idx] = false;
+      setLitMask(next);
+      setRecentlyExtinguished((r) => ({ ...r, [idx]: true }));
+      playCelebrationSfx('candle_blow', soundEnabled);
+      if (next.every((v) => !v)) {
+        scheduleTimer(triggerWishCelebration, 200);
+      }
+    },
+    [litMask, scheduleTimer, soundEnabled, triggerWishCelebration]
+  );
 
   const blowAll = () => {
     sweepTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -297,28 +304,27 @@ export function InteractiveBirthdayCake({
     if (activeIndices.length <= 1) {
       const idx = activeIndices[0] ?? 0;
       blowCandle(idx);
-      const tEnd = window.setTimeout(() => setIsBlowingSweep(false), 300);
-      sweepTimersRef.current.push(tEnd);
+      scheduleTimer(() => setIsBlowingSweep(false), 300);
       return;
     }
     activeIndices.forEach((candleIdx, step) => {
-      const id = window.setTimeout(() => {
+      const isLast = step === activeIndices.length - 1;
+      scheduleTimer(() => {
         setLitMask((prev) => {
           if (!prev[candleIdx]) return prev;
           const next = [...prev];
           next[candleIdx] = false;
-          setRecentlyExtinguished((r) => ({ ...r, [candleIdx]: true }));
-          if (step === 0 || step % 2 === 0) {
-            playCelebrationSfx('candle_blow', soundEnabled);
-          }
-          if (next.every((v) => !v)) {
-            setIsBlowingSweep(false);
-            window.setTimeout(triggerWishCelebration, 220);
-          }
           return next;
         });
+        setRecentlyExtinguished((r) => ({ ...r, [candleIdx]: true }));
+        if (step === 0 || step % 2 === 0) {
+          playCelebrationSfx('candle_blow', soundEnabled);
+        }
+        if (isLast) {
+          setIsBlowingSweep(false);
+          scheduleTimer(triggerWishCelebration, 220);
+        }
       }, step * 65);
-      sweepTimersRef.current.push(id);
     });
   };
 

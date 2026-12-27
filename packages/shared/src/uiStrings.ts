@@ -193,7 +193,7 @@ export const RAW_UI_STRINGS: Record<SupportedInvitationLanguage, UiStringDiction
     'rsvp.accomLabel': 'Hotel Accommodation Assistance',
     'rsvp.accomNo': 'No, arranged our own stay',
     'rsvp.accomYes': 'Yes, please share partner hotel block details',
-    'rsvp.msgLabel': 'Message to the Couple',
+    'rsvp.msgLabel': 'Message to the Hosts',
     'rsvp.deadlinePrefix': 'Please respond by',
     'rsvp.selectEvents': 'Select Events Attending',
     'rsvp.attending': 'Attending',
@@ -214,7 +214,7 @@ export const RAW_UI_STRINGS: Record<SupportedInvitationLanguage, UiStringDiction
     'contact.whatsappBtn': 'WhatsApp',
     'guestbook.eyebrow': 'Love & Notes',
     'guestbook.title': 'Wishes & Blessings',
-    'guestbook.leaveTitle': 'Leave a Blessing',
+    'guestbook.leaveTitle': 'Leave a Wish or Note',
     'guestbook.leaveSubtitle': 'Write a heartfelt note for {{couple}}.',
     'guestbook.yourName': 'Your Name',
     'guestbook.relationOpt': 'Relation (Optional)',
@@ -223,7 +223,7 @@ export const RAW_UI_STRINGS: Record<SupportedInvitationLanguage, UiStringDiction
     'guestbook.pendingNotice': 'Thank you! Your blessing awaits host approval.',
     'guestbook.approvedNotice': 'Thank you! Your blessing has been posted.',
     'preview.watermark': 'Preview – not published',
-    'audio.playing': 'Wedding Music Playing',
+    'audio.playing': 'Music Playing',
     'audio.play': 'Play Wedding Music',
     'expired.title': 'Celebration Ended',
     'expired.subtitle': 'This invitation website has expired and is no longer accepting guest responses.',
@@ -476,14 +476,14 @@ export function buildUiStringsReviewCsv(): string {
 /** Resolve localized platform UI strings with English fallback and runtime brand interpolation. */
 export function getUiStrings(
   language?: string | null,
-  brandName = 'InviteHub',
+  brandName = 'The Invite Studio',
   coupleName = 'the Couple'
 ): UiStringDictionary {
   const normalizedLang: SupportedInvitationLanguage =
     language === 'hi' || language === 'pa' ? language : 'en';
   const base = RAW_UI_STRINGS.en;
   const localized = RAW_UI_STRINGS[normalizedLang];
-  const safeBrand = (brandName || 'InviteHub').trim() || 'InviteHub';
+  const safeBrand = (brandName || 'The Invite Studio').trim() || 'The Invite Studio';
   const safeCouple = (coupleName || 'the Couple').trim() || 'the Couple';
 
   const result = {} as UiStringDictionary;

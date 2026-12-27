@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode, Suspense, lazy, useEffect, useRef } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import { isAdminRole, isPartnerRole } from '@invitehub/shared';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -52,6 +52,18 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
 const Home = lazyWithRetry(() => import('./pages/Home'), 'Home');
 const About = lazyWithRetry(() => import('./pages/About'), 'About');
 const Contact = lazyWithRetry(() => import('./pages/Contact'), 'Contact');
+const PrivacyPolicyPage = lazyWithRetry(
+  () => import('./pages/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage })),
+  'PrivacyPolicy'
+);
+const TermsOfServicePage = lazyWithRetry(
+  () => import('./pages/LegalPages').then((m) => ({ default: m.TermsOfServicePage })),
+  'TermsOfService'
+);
+const RefundPolicyPage = lazyWithRetry(
+  () => import('./pages/LegalPages').then((m) => ({ default: m.RefundPolicyPage })),
+  'RefundPolicy'
+);
 const LazyTemplateGallery = lazy(loadTemplateGalleryChunk);
 function TemplateGalleryRoute() {
   const Loaded = getLoadedTemplateGalleryComponent();
@@ -109,11 +121,11 @@ function PromoCaptureListener() {
   }, [navigate, isPrivilegedAccount]);
 
   useEffect(() => {
-    const captured = captureReferralPromoFromSearch(location.search);
     if (!isPromoCarryRoute(location.pathname) || isPrivilegedAccount) {
       return;
     }
 
+    const captured = captureReferralPromoFromSearch(location.search);
     const promoToCarry = captured || getSavedReferralPromo();
     if (!promoToCarry) {
       return;
@@ -150,9 +162,9 @@ class RouteErrorBoundary extends Component<
       return (
         <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6] text-[#0F2D56] p-4">
           <div className="text-center space-y-4 max-w-sm bg-white p-8 rounded-2xl border border-[#D4AF37]/35 shadow-lg">
-            <h2 className="text-lg font-serif font-bold text-[#0F2D56]">Page Update Available</h2>
+            <h2 className="text-lg font-serif font-bold text-[#0F2D56]">Something Went Wrong</h2>
             <p className="text-xs text-[#354A6A]">
-              A newer version of The Invite Studio was just deployed. Reload to continue seamlessly.
+              This page encountered an unexpected error (or a newer version was just deployed). Reload to try again.
             </p>
             <button
               type="button"
@@ -208,6 +220,9 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms" element={<TermsOfServicePage />} />
+          <Route path="/refund" element={<RefundPolicyPage />} />
           <Route path="/templates" element={<TemplateGalleryRoute />} />
           <Route path="/templates/:slug" element={<TemplatePreview />} />
           <Route path="/templates/:slug/preview" element={<TemplatePreview />} />
@@ -312,13 +327,27 @@ function App() {
 
 function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <h1 className="text-6xl font-bold text-gray-300 mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-8">Page not found</p>
-        <a href="/" className="btn btn-primary">
-          Go Home
-        </a>
+    <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6] text-[#0F2D56] px-4">
+      <div className="text-center max-w-sm space-y-4 bg-white p-8 rounded-3xl border border-[#D4AF37]/35 shadow-sm">
+        <h1 className="text-6xl font-serif font-bold text-[#0F2D56]/25">404</h1>
+        <p className="text-lg font-serif font-semibold text-[#0F2D56]">Page Not Found</p>
+        <p className="text-xs text-[#354A6A]">
+          The page you are looking for does not exist or may have moved.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <Link
+            to="/"
+            className="px-5 py-2.5 rounded-full bg-[#0F2D56] text-[#F3E5AB] text-xs font-semibold hover:brightness-110 transition"
+          >
+            Go Home
+          </Link>
+          <Link
+            to="/templates"
+            className="px-5 py-2.5 rounded-full border border-[#D4AF37]/60 text-[#0F2D56] text-xs font-semibold hover:bg-[#D4AF37]/10 transition"
+          >
+            Browse Themes
+          </Link>
+        </div>
       </div>
     </div>
   );

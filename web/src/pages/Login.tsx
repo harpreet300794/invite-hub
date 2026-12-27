@@ -23,15 +23,22 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = (location.state as any)?.from?.pathname || '/dashboard';
+  const fromState = (location.state as any)?.from;
+  const from = fromState
+    ? `${fromState.pathname || '/dashboard'}${fromState.search || ''}${fromState.hash || ''}`
+    : '/dashboard';
 
   useEffect(() => {
     if (isAuthenticated && user) {
       if (isPartnerRole(user.role)) {
         navigate('/partner/dashboard', { replace: true });
+      } else if (isAdminRole(user.role) && from.startsWith('/admin')) {
+        navigate(from, { replace: true });
+      } else {
+        navigate('/dashboard', { replace: true });
       }
     }
-  }, [isAuthenticated, user, navigate]);
+  }, [isAuthenticated, user, navigate, from]);
 
   useEffect(() => {
     if (resendCooldown <= 0) return;

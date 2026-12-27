@@ -51,7 +51,14 @@ export default function AuthLayout({ badge, title, subtitle, children }: AuthLay
 
       {/* Footer */}
       <footer className="relative z-10 text-center text-xs text-[#4A5B78] pb-1">
-        By continuing, you agree to The Invite Studio&apos;s Terms of Service &amp; Privacy Policy
+        By continuing, you agree to The Invite Studio&apos;s{' '}
+        <Link to="/terms" className="text-[#0F2D56] underline underline-offset-2 hover:text-[#8A6D1F]">
+          Terms of Service
+        </Link>{' '}
+        &amp;{' '}
+        <Link to="/privacy" className="text-[#0F2D56] underline underline-offset-2 hover:text-[#8A6D1F]">
+          Privacy Policy
+        </Link>
       </footer>
     </div>
   );

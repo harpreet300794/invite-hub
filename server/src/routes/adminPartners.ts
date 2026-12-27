@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import {
+  CommissionStatus,
   DiscountType,
   PartnerStatus,
   PromoTargetScope,
@@ -332,8 +333,8 @@ router.post(
       if (error instanceof z.ZodError) {
         return res.status(400).json({
           error: 'VALIDATION_ERROR',
-          message: error.errors[0]?.message || 'Validation failed',
-          details: error.errors,
+          message: error.issues[0]?.message || 'Validation failed',
+          details: error.issues,
         });
       }
       next(error);
@@ -356,7 +357,11 @@ router.get(
         where.partnerId = partnerId;
       }
       if (status && status !== 'ALL') {
-        where.status = status;
+        const validStatuses = new Set(Object.values(CommissionStatus));
+        if (!validStatuses.has(status as CommissionStatus)) {
+          return res.status(400).json({ error: 'INVALID_STATUS', message: `Unsupported commission status filter: ${status}` });
+        }
+        where.status = status as CommissionStatus;
       }
       if (search) {
         where.OR = [
@@ -470,11 +475,20 @@ router.post(
       }
 
       const updated = await prisma.$transaction(async (tx) => {
+        const seed = await tx.withdrawalRequest.findUnique({
+          where: { id },
+          select: { id: true, partnerId: true },
+        });
+        if (!seed) {
+          throw new DomainError(404, 'NOT_FOUND', 'Withdrawal request not found');
+        }
+        await lockPartnerForUpdate(tx, seed.partnerId);
+        await tx.$queryRaw`SELECT id FROM withdrawal_requests WHERE id = ${id}::uuid FOR UPDATE`;
+
         const wd = await tx.withdrawalRequest.findUnique({ where: { id } });
         if (!wd) {
           throw new DomainError(404, 'NOT_FOUND', 'Withdrawal request not found');
         }
-        await lockPartnerForUpdate(tx, wd.partnerId);
 
         if (wd.status !== WithdrawalStatus.PENDING) {
           throw new DomainError(
@@ -484,14 +498,18 @@ router.post(
           );
         }
 
-        const nextWd = await tx.withdrawalRequest.update({
-          where: { id: wd.id },
+        const guarded = await tx.withdrawalRequest.updateMany({
+          where: { id: wd.id, status: WithdrawalStatus.PENDING },
           data: {
             status: WithdrawalStatus.APPROVED,
             approvedAt: new Date(),
             processedByAdminId: req.user!.userId,
           },
         });
+        if (guarded.count !== 1) {
+          throw new DomainError(409, 'INVALID_WITHDRAWAL_STATE', 'Withdrawal state changed concurrently');
+        }
+        const nextWd = await tx.withdrawalRequest.findUniqueOrThrow({ where: { id: wd.id } });
 
         await recordAuditLog(tx, {
           req,
@@ -524,18 +542,40 @@ router.post(
       const body = rejectWithdrawalSchema.parse(req.body);
 
       const updated = await prisma.$transaction(async (tx) => {
+        const seed = await tx.withdrawalRequest.findUnique({
+          where: { id },
+          select: { id: true, partnerId: true },
+        });
+        if (!seed) {
+          throw new DomainError(404, 'NOT_FOUND', 'Withdrawal request not found');
+        }
+
+        const lockedProfile = await lockPartnerForUpdate(tx, seed.partnerId);
+        await tx.$queryRaw`SELECT id FROM withdrawal_requests WHERE id = ${id}::uuid FOR UPDATE`;
+
         const wd = await tx.withdrawalRequest.findUnique({ where: { id } });
         if (!wd) {
           throw new DomainError(404, 'NOT_FOUND', 'Withdrawal request not found');
         }
-
-        const lockedProfile = await lockPartnerForUpdate(tx, wd.partnerId);
         if (wd.status !== WithdrawalStatus.PENDING && wd.status !== WithdrawalStatus.APPROVED) {
           throw new DomainError(
             409,
             'INVALID_WITHDRAWAL_STATE',
             `Cannot reject request in status ${wd.status}`
           );
+        }
+
+        const guarded = await tx.withdrawalRequest.updateMany({
+          where: { id: wd.id, status: { in: [WithdrawalStatus.PENDING, WithdrawalStatus.APPROVED] } },
+          data: {
+            status: WithdrawalStatus.REJECTED,
+            rejectedAt: new Date(),
+            rejectionReason: body.reason,
+            processedByAdminId: req.user!.userId,
+          },
+        });
+        if (guarded.count !== 1) {
+          throw new DomainError(409, 'INVALID_WITHDRAWAL_STATE', 'Withdrawal state changed concurrently');
         }
 
         const releaseAmount = Math.min(lockedProfile.walletPendingReserveMinor, wd.amountMinor);
@@ -547,15 +587,7 @@ router.post(
           },
         });
 
-        const nextWd = await tx.withdrawalRequest.update({
-          where: { id: wd.id },
-          data: {
-            status: WithdrawalStatus.REJECTED,
-            rejectedAt: new Date(),
-            rejectionReason: body.reason,
-            processedByAdminId: req.user!.userId,
-          },
-        });
+        const nextWd = await tx.withdrawalRequest.findUniqueOrThrow({ where: { id: wd.id } });
 
         await tx.partnerWalletLedger.create({
           data: {
@@ -590,8 +622,8 @@ router.post(
       if (error instanceof z.ZodError) {
         return res.status(400).json({
           error: 'VALIDATION_ERROR',
-          message: error.errors[0]?.message || 'Validation failed',
-          details: error.errors,
+          message: error.issues[0]?.message || 'Validation failed',
+          details: error.issues,
         });
       }
       next(error);
@@ -613,18 +645,42 @@ router.post(
       const now = new Date();
 
       const result = await prisma.$transaction(async (tx) => {
+        const seed = await tx.withdrawalRequest.findUnique({
+          where: { id },
+          select: { id: true, partnerId: true },
+        });
+        if (!seed) {
+          throw new DomainError(404, 'NOT_FOUND', 'Withdrawal request not found');
+        }
+
+        const lockedProfile = await lockPartnerForUpdate(tx, seed.partnerId);
+        await tx.$queryRaw`SELECT id FROM withdrawal_requests WHERE id = ${id}::uuid FOR UPDATE`;
+
         const wd = await tx.withdrawalRequest.findUnique({ where: { id } });
         if (!wd) {
           throw new DomainError(404, 'NOT_FOUND', 'Withdrawal request not found');
         }
-
-        const lockedProfile = await lockPartnerForUpdate(tx, wd.partnerId);
         if (wd.status !== WithdrawalStatus.PENDING && wd.status !== WithdrawalStatus.APPROVED) {
           throw new DomainError(
             409,
             'INVALID_WITHDRAWAL_STATE',
             `Cannot mark request paid from status ${wd.status}`
           );
+        }
+
+        const guarded = await tx.withdrawalRequest.updateMany({
+          where: { id: wd.id, status: { in: [WithdrawalStatus.PENDING, WithdrawalStatus.APPROVED] } },
+          data: {
+            status: WithdrawalStatus.PAID,
+            utrReference: body.utrReference,
+            paymentNotes: body.paymentNotes || null,
+            approvedAt: wd.approvedAt ?? now,
+            paidAt: now,
+            processedByAdminId: req.user!.userId,
+          },
+        });
+        if (guarded.count !== 1) {
+          throw new DomainError(409, 'INVALID_WITHDRAWAL_STATE', 'Withdrawal state changed concurrently');
         }
 
         const settleReserve = Math.min(lockedProfile.walletPendingReserveMinor, wd.amountMinor);
@@ -639,17 +695,7 @@ router.post(
           },
         });
 
-        const nextWd = await tx.withdrawalRequest.update({
-          where: { id: wd.id },
-          data: {
-            status: WithdrawalStatus.PAID,
-            utrReference: body.utrReference,
-            paymentNotes: body.paymentNotes || null,
-            approvedAt: wd.approvedAt ?? now,
-            paidAt: now,
-            processedByAdminId: req.user!.userId,
-          },
-        });
+        const nextWd = await tx.withdrawalRequest.findUniqueOrThrow({ where: { id: wd.id } });
 
         await tx.partnerWalletLedger.create({
           data: {
@@ -709,8 +755,8 @@ router.post(
       if (error instanceof z.ZodError) {
         return res.status(400).json({
           error: 'VALIDATION_ERROR',
-          message: error.errors[0]?.message || 'Validation failed',
-          details: error.errors,
+          message: error.issues[0]?.message || 'Validation failed',
+          details: error.issues,
         });
       }
       next(error);
@@ -793,6 +839,8 @@ router.get(
       if (!profile) {
         return res.status(404).json({ error: 'PARTNER_NOT_FOUND', message: 'Partner profile not found' });
       }
+      const canViewFinance =
+        Array.isArray(req.userPermissions) && req.userPermissions.includes('finance.refunds');
 
       res.json({
         partner: {
@@ -808,7 +856,7 @@ router.get(
           discountBps: profile.discountBps,
           commissionBps: profile.commissionBps,
           status: profile.status,
-          upiId: profile.upiId,
+          upiId: canViewFinance ? profile.upiId : null,
           socialHandle: profile.socialHandle,
           notes: profile.notes,
           walletAvailableMinor: profile.walletAvailableMinor,
@@ -833,8 +881,8 @@ router.get(
           commissionStatus: c.status,
           orderDate: c.order.paidAt || c.order.createdAt,
         })),
-        withdrawals: profile.withdrawalRequests,
-        walletLedger: profile.walletLedger,
+        withdrawals: canViewFinance ? profile.withdrawalRequests : [],
+        walletLedger: canViewFinance ? profile.walletLedger : [],
       });
     } catch (error) {
       next(error);
@@ -960,8 +1008,8 @@ router.put(
       if (error instanceof z.ZodError) {
         return res.status(400).json({
           error: 'VALIDATION_ERROR',
-          message: error.errors[0]?.message || 'Validation failed',
-          details: error.errors,
+          message: error.issues[0]?.message || 'Validation failed',
+          details: error.issues,
         });
       }
       next(error);

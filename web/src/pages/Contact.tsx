@@ -137,7 +137,7 @@ export default function Contact() {
       setErrorMsg('Please enter your full name (at least 2 characters).');
       return;
     }
-    if (!email.trim().includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
       setErrorMsg('Please provide a valid email address so we can reply.');
       return;
     }

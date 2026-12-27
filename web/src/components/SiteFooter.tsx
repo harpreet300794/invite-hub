@@ -22,9 +22,9 @@ export default function SiteFooter({ bottomPad = 'pb-24 sm:pb-12' }: { bottomPad
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-[#D4AF37]/25">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-[#D4AF37]/25">
           {/* Brand Column */}
-          <div className="md:col-span-4 space-y-3">
+          <div className="sm:col-span-2 lg:col-span-4 space-y-3">
             <BrandLogo to="/" variant="horizontal" theme="dark" />
             <p className="text-xs text-[#FAF9F6]/70 leading-relaxed max-w-sm">
               Bespoke digital stationery for life&apos;s treasured milestones — weddings, birthdays, baby showers, anniversaries, festive celebrations, and executive galas.
@@ -32,7 +32,7 @@ export default function SiteFooter({ bottomPad = 'pb-24 sm:pb-12' }: { bottomPad
           </div>
 
           {/* Navigation */}
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2">
             <span className="font-serif text-sm font-semibold text-[#F3E5AB] block mb-3 tracking-wide">
               Navigation
             </span>
@@ -42,12 +42,12 @@ export default function SiteFooter({ bottomPad = 'pb-24 sm:pb-12' }: { bottomPad
               <li><Link to="/about" className="hover:text-[#F3E5AB] transition-colors">About Studio</Link></li>
               <li><Link to="/contact" className="hover:text-[#F3E5AB] transition-colors">Contact Us</Link></li>
               <li><Link to="/dashboard" className="hover:text-[#F3E5AB] transition-colors">My Dashboard</Link></li>
-              <li><Link to="/invitations/new" className="hover:text-[#F3E5AB] transition-colors">Create Invitation</Link></li>
+              <li><Link to="/templates" className="hover:text-[#F3E5AB] transition-colors">Create Invitation</Link></li>
             </ul>
           </div>
 
           {/* Celebration Categories */}
-          <div className="md:col-span-3">
+          <div className="lg:col-span-3">
             <span className="font-serif text-sm font-semibold text-[#F3E5AB] block mb-3 tracking-wide">
               Celebrations
             </span>
@@ -63,14 +63,14 @@ export default function SiteFooter({ bottomPad = 'pb-24 sm:pb-12' }: { bottomPad
             </ul>
           </div>
 
-          {/* Contact & Social */}
-          <div className="md:col-span-3 space-y-3">
+          {/* Contact & Legal */}
+          <div className="sm:col-span-2 lg:col-span-3 space-y-3">
             <span className="font-serif text-sm font-semibold text-[#F3E5AB] block tracking-wide">
               Connect With Us
             </span>
-            <p className="text-xs text-[#FAF9F6]/75 leading-relaxed">
+            <p className="text-xs text-[#FAF9F6]/75 leading-relaxed break-words">
               Studio Support:{' '}
-              <a href="mailto:hello@theinvitestudio.com" className="text-[#F3E5AB] hover:underline">
+              <a href="mailto:hello@theinvitestudio.com" className="text-[#F3E5AB] hover:underline break-all">
                 hello@theinvitestudio.com
               </a>
             </p>
@@ -79,25 +79,11 @@ export default function SiteFooter({ bottomPad = 'pb-24 sm:pb-12' }: { bottomPad
                 Send an inquiry or chat on WhatsApp &rarr;
               </Link>
             </p>
-            <div className="flex items-center gap-2.5 pt-1">
-              {[
-                { label: 'Instagram', path: 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm5.2-.8a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z' },
-                { label: 'Facebook', path: 'M14 8h2.5V4.5H14c-2.2 0-3.5 1.3-3.5 3.5v2H8v3h2.5v7H14v-7h2.5l.5-3H14V8Z' },
-                { label: 'YouTube', path: 'M21 8.2a2.5 2.5 0 0 0-1.8-1.8C17.6 6 12 6 12 6s-5.6 0-7.2.4A2.5 2.5 0 0 0 3 8.2 26 26 0 0 0 2.6 12a26 26 0 0 0 .4 3.8 2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.2.4 7.2.4s5.6 0 7.2-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 21.4 12a26 26 0 0 0-.4-3.8ZM10 15V9l5 3-5 3Z' },
-                { label: 'Pinterest', path: 'M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.1-2 .1-2.8l1-4.3s-.2-.5-.2-1.2c0-1.2.7-2 1.5-2 .7 0 1 .5 1 1.2 0 .7-.5 1.8-.7 2.8-.2.8.4 1.5 1.2 1.5 1.5 0 2.6-1.5 2.6-3.7 0-1.9-1.4-3.3-3.3-3.3-2.3 0-3.6 1.7-3.6 3.5 0 .7.3 1.4.6 1.8.1.1.1.2.1.3l-.2.9c0 .1-.1.2-.3.1-1-.5-1.6-1.9-1.6-3.1 0-2.5 1.8-4.8 5.2-4.8 2.8 0 4.9 2 4.9 4.6 0 2.8-1.7 5-4.1 5-.8 0-1.6-.4-1.8-.9l-.5 1.9c-.2.7-.7 1.6-1 2.2A10 10 0 1 0 12 2Z' },
-              ].map((s) => (
-                <Link
-                  key={s.label}
-                  to="/templates"
-                  aria-label={s.label}
-                  className="w-8 h-8 rounded-full border border-[#D4AF37]/45 text-[#F3E5AB] hover:bg-[#D4AF37]/15 flex items-center justify-center transition-colors"
-                >
-                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-                    <path d={s.path} />
-                  </svg>
-                </Link>
-              ))}
-            </div>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1.5 pt-1 text-xs text-[#FAF9F6]/75">
+              <li><Link to="/privacy" className="hover:text-[#F3E5AB] transition-colors">Privacy Policy</Link></li>
+              <li><Link to="/terms" className="hover:text-[#F3E5AB] transition-colors">Terms of Service</Link></li>
+              <li><Link to="/refund" className="hover:text-[#F3E5AB] transition-colors">Refund Policy</Link></li>
+            </ul>
           </div>
         </div>
 

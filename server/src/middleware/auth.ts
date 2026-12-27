@@ -179,6 +179,17 @@ export function requirePermission(permissionKey: string) {
         });
       }
 
+      const userRecord = await prisma.user.findUnique({
+        where: { id: req.user.userId },
+        select: { status: true, deletedAt: true },
+      });
+      if (!userRecord || userRecord.deletedAt || userRecord.status !== 'ACTIVE') {
+        return res.status(403).json({
+          error: 'ACCOUNT_UNAVAILABLE',
+          message: 'Account is suspended or unavailable.',
+        });
+      }
+
       const assignments = await prisma.userRole.findMany({
         where: { userId: req.user.userId },
         include: {

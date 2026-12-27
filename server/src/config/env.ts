@@ -14,7 +14,7 @@ const INSECURE_PLACEHOLDER_SECRETS = new Set([
 
 const secretSchema = (name: string) =>
   z
-    .string({ required_error: `${name} environment variable is required` })
+    .string({ error: `${name} environment variable is required` })
     .trim()
     .min(32, `${name} must be at least 32 characters long`)
     .refine(

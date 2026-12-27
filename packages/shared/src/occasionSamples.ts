@@ -2931,7 +2931,7 @@ const THEME_SAMPLE_PATCHES: Record<
       intro_line: 'A royal gift box awaits — come celebrate',
       partner1_name: 'Tashmeen',
       partner2_name: 'Turning One',
-      partner1_full_name: 'Little Prince Tashmeen',
+      partner1_full_name: 'Little Star Tashmeen',
       partner2_full_name: 'Royal Express & Marigold Carnival',
       tagline: 'Twelve magical months of first giggles, tiny footsteps & endless blessings',
       invite_line: 'Board the Royal Express beneath carved Mughal arches for marigold photo corners, toy train rides, crown cake & joyful family celebrations!',
@@ -2943,7 +2943,7 @@ const THEME_SAMPLE_PATCHES: Record<
     countdown: {
       countdown_target: '2027-01-16T17:30',
       countdown_label: 'Royal Gift Unboxing Begins In',
-      after_event_message: 'Thank you for showering our little prince with love and blessings on his 1st Birthday!',
+      after_event_message: 'Thank you for showering our little star with love and blessings on their 1st Birthday!',
     },
     cake: {
       cake_heading: 'Crown Cake Wish',

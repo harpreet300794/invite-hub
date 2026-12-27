@@ -229,6 +229,7 @@ test('H3: Production fails without HOUSEHOLD_CODE_PEPPER / ENCRYPTION_KEY, and r
       archetypeId: arch.id,
       archetypeSchemaVersion: 1,
       primaryContentTypeId: ct.id,
+      availability: 'AVAILABLE',
       features: [],
     },
   });

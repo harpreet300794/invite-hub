@@ -75,7 +75,7 @@ export const createInvitationSchema = z.object({
     .transform((val) => val.toLowerCase())
     .pipe(
       z.enum(OCCASION_TYPES, {
-        errorMap: () => ({ message: 'Invalid occasion type' }),
+        error: 'Invalid occasion type',
       })
     ),
   themeId: z.string().trim().optional(),

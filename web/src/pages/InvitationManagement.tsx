@@ -117,9 +117,11 @@ export default function InvitationManagement() {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Tab Navigation */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-1 mb-8 flex flex-wrap gap-1">
+        <div role="tablist" aria-label="Invitation management sections" className="bg-white rounded-xl shadow-sm border border-gray-200 p-1 mb-8 flex flex-wrap gap-1">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'guests'}
             onClick={() => setActiveTab('guests')}
             className={`flex-1 min-w-[120px] py-3 px-4 rounded-lg text-sm font-medium transition text-center ${
               activeTab === 'guests'
@@ -131,6 +133,8 @@ export default function InvitationManagement() {
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'rsvps'}
             onClick={() => setActiveTab('rsvps')}
             className={`flex-1 min-w-[120px] py-3 px-4 rounded-lg text-sm font-medium transition text-center ${
               activeTab === 'rsvps'
@@ -142,6 +146,8 @@ export default function InvitationManagement() {
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'guestbook'}
             onClick={() => setActiveTab('guestbook')}
             className={`flex-1 min-w-[120px] py-3 px-4 rounded-lg text-sm font-medium transition text-center ${
               activeTab === 'guestbook'
@@ -153,6 +159,8 @@ export default function InvitationManagement() {
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'export'}
             onClick={() => setActiveTab('export')}
             className={`flex-1 min-w-[120px] py-3 px-4 rounded-lg text-sm font-medium transition text-center ${
               activeTab === 'export'

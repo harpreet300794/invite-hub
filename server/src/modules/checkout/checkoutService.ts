@@ -58,6 +58,16 @@ export async function createCheckoutOrder(
     include: { items: true, payments: true, creditReservation: true },
   });
   if (existingOrder) {
+    if (
+      existingOrder.userId !== input.userId ||
+      existingOrder.invitationId !== input.invitationId
+    ) {
+      throw new DomainError(
+        409,
+        'IDEMPOTENCY_KEY_CONFLICT',
+        'Idempotency key is already associated with a different checkout order'
+      );
+    }
     return { order: existingOrder, idempotentReplay: true };
   }
 
@@ -221,7 +231,7 @@ export async function createCheckoutOrder(
             reservedBudgetMinor: { increment: campDiscount },
           },
         });
-        await tx.campaignReservation.create({
+        const campReservation = await tx.campaignReservation.create({
           data: {
             campaignId,
             orderId: order.id,
@@ -229,20 +239,21 @@ export async function createCheckoutOrder(
             currency,
             discountReservedMinor: campDiscount,
             expiresAt,
-            items: {
-              create: lines.map((l) => ({
-                campaignId,
-                orderId: order.id,
-                orderItemId: firstItem.id,
-                ruleId: l.ruleId,
-                ruleNameSnapshot: l.ruleName,
-                scopeTypeSnapshot: l.scopeType,
-                discountTypeSnapshot: l.discountType,
-                discountValueSnapshot: l.discountValue,
-                discountAmountMinor: l.discountAmountMinor,
-              })),
-            },
           },
+        });
+        await tx.campaignReservationItem.createMany({
+          data: lines.map((l) => ({
+            campaignReservationId: campReservation.id,
+            campaignId,
+            orderId: order.id,
+            orderItemId: firstItem.id,
+            ruleId: l.ruleId,
+            ruleNameSnapshot: l.ruleName,
+            scopeTypeSnapshot: l.scopeType,
+            discountTypeSnapshot: l.discountType,
+            discountValueSnapshot: l.discountValue,
+            discountAmountMinor: l.discountAmountMinor,
+          })),
         });
       }
     }
@@ -657,23 +668,29 @@ export async function captureAndSettleOrder(
  * and credit/promo/coupon reservations without blocking concurrent valid webhook captures.
  */
 export async function expireStaleCheckouts(prisma: PrismaClient, now = new Date()): Promise<number> {
-  return prisma.$transaction(async (tx) => {
-    const candidates = await tx.$queryRaw<Array<{ id: string; invitation_id: string; currency: string }>>`
-      SELECT id, invitation_id, currency
-      FROM orders
-      WHERE status IN ('PENDING', 'AWAITING_PAYMENT')
-        AND quote_expires_at < ${now}
-      FOR UPDATE SKIP LOCKED
-      LIMIT 100
-    `;
+  // Select candidate IDs without holding row locks on `orders` first to preserve canonical lock hierarchy:
+  // InvitationCreditAccount -> Invitation -> Order (avoids AB-BA deadlocks with captureAndSettleOrder).
+  const candidates = await prisma.order.findMany({
+    where: {
+      status: { in: [OrderStatus.PENDING, OrderStatus.AWAITING_PAYMENT] },
+      quoteExpiresAt: { lt: now },
+    },
+    select: { id: true, invitationId: true, currency: true },
+    orderBy: { quoteExpiresAt: 'asc' },
+    take: 100,
+  });
 
-    let expiredCount = 0;
-    for (const row of candidates) {
-      await lockCreditAccountForUpdate(tx, row.invitation_id, row.currency);
-      await lockInvitationForUpdate(tx, row.invitation_id);
+  let expiredCount = 0;
+  for (const row of candidates) {
+    const didExpire = await prisma.$transaction(async (tx) => {
+      await lockCreditAccountForUpdate(tx, row.invitationId, row.currency);
+      await lockInvitationForUpdate(tx, row.invitationId);
       const ord = await lockOrderForUpdate(tx, row.id);
-      if (ord.status !== OrderStatus.PENDING && ord.status !== OrderStatus.AWAITING_PAYMENT) {
-        continue;
+      if (
+        (ord.status !== OrderStatus.PENDING && ord.status !== OrderStatus.AWAITING_PAYMENT) ||
+        ord.quoteExpiresAt >= now
+      ) {
+        return false;
       }
 
       if (ord.creditReservation?.status === CreditReservationStatus.ACTIVE) {
@@ -688,9 +705,13 @@ export async function expireStaleCheckouts(prisma: PrismaClient, now = new Date(
         where: { id: ord.id },
         data: { status: OrderStatus.EXPIRED },
       });
+      return true;
+    }, DEFAULT_TX_OPTIONS);
+
+    if (didExpire) {
       expiredCount += 1;
     }
+  }
 
-    return expiredCount;
-  }, DEFAULT_TX_OPTIONS);
+  return expiredCount;
 }

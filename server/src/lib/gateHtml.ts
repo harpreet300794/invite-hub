@@ -23,7 +23,7 @@ export function renderInvitationGateHtml(input: {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>${escapeHtml(strings['gate.passwordTitle'])} | ${escapeHtml(input.brandName || 'InviteHub')}</title>
+  <title>${escapeHtml(strings['gate.passwordTitle'])} | ${escapeHtml(input.brandName || 'The Invite Studio')}</title>
   <style>
     :root { --accent:#6E2336; --deep:#3A0D18; --gold:#C9A66B; --gold-lt:#EAD39E; --cream:#FBF7F2; }
     * { box-sizing:border-box; margin:0; padding:0; }

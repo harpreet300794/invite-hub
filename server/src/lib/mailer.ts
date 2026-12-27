@@ -80,12 +80,12 @@ async function sendEmail(message: EmailMessage): Promise<SendMailResult> {
       throw new Error('EMAIL_DELIVERY_NOT_CONFIGURED');
     }
     console.log(
-      `\n[InviteHub Dev Mailer -> ${message.to}]\nSubject: ${message.subject}\n${message.text}\n`
+      `\n[The Invite Studio Dev Mailer -> ${message.to}]\nSubject: ${message.subject}\n${message.text}\n`
     );
     return { delivered: false, devFallback: true };
   }
 
-  const fromAddress = env.EMAIL_FROM || `InviteHub <${env.SMTP_USER}>`;
+  const fromAddress = env.EMAIL_FROM || `The Invite Studio <${env.SMTP_USER}>`;
   await transporter.sendMail({
     from: fromAddress,
     to: message.to,
@@ -109,11 +109,11 @@ export async function sendSignupOtpEmail(params: {
 
   return sendEmail({
     to: params.to,
-    subject: `${params.otp} is your InviteHub verification code`,
+    subject: `${params.otp} is your verification code — The Invite Studio`,
     text: [
       `Hi ${params.name || 'there'},`,
       '',
-      `Use this verification code to confirm your InviteHub account:`,
+      `Use this verification code to confirm your account with The Invite Studio:`,
       `${params.otp}`,
       '',
       `This code expires in ${params.expiresMinutes} minutes.`,
@@ -122,12 +122,12 @@ export async function sendSignupOtpEmail(params: {
     html: `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; background: #fff9f6; border: 1px solid #f5d0c5; border-radius: 16px;">
         <div style="text-align: center; margin-bottom: 20px;">
-          <h1 style="margin: 0; font-size: 22px; color: #9f1239;">InviteHub</h1>
+          <h1 style="margin: 0; font-size: 22px; color: #9f1239;">The Invite Studio</h1>
           <p style="margin: 6px 0 0; font-size: 13px; color: #64748b;">Verify your email address</p>
         </div>
         <p style="font-size: 15px; color: #1e293b; line-height: 1.5;">Hi ${safeName},</p>
         <p style="font-size: 14px; color: #475569; line-height: 1.6;">
-          Enter the 6-digit verification code below to activate your InviteHub account:
+          Enter the 6-digit verification code below to activate your account with The Invite Studio:
         </p>
         <div style="margin: 24px 0; padding: 18px; background: #ffffff; border: 1px solid #fecdd3; border-radius: 12px; text-align: center;">
           <span style="font-family: monospace; font-size: 32px; font-weight: 700; letter-spacing: 8px; color: #be123c;">${safeOtp}</span>
@@ -155,11 +155,11 @@ export async function sendPasswordResetEmail(params: {
 
   return sendEmail({
     to: params.to,
-    subject: 'Reset your InviteHub password',
+    subject: 'Reset your password — The Invite Studio',
     text: [
       `Hi ${params.name || 'there'},`,
       '',
-      `We received a request to reset the password for your InviteHub account.`,
+      `We received a request to reset the password for your account with The Invite Studio.`,
       `Open this link within ${params.expiresMinutes} minutes to set a new password:`,
       params.resetUrl,
       '',
@@ -168,12 +168,12 @@ export async function sendPasswordResetEmail(params: {
     html: `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; background: #fff9f6; border: 1px solid #f5d0c5; border-radius: 16px;">
         <div style="text-align: center; margin-bottom: 20px;">
-          <h1 style="margin: 0; font-size: 22px; color: #9f1239;">InviteHub</h1>
+          <h1 style="margin: 0; font-size: 22px; color: #9f1239;">The Invite Studio</h1>
           <p style="margin: 6px 0 0; font-size: 13px; color: #64748b;">Password Reset Request</p>
         </div>
         <p style="font-size: 15px; color: #1e293b; line-height: 1.5;">Hi ${safeName},</p>
         <p style="font-size: 14px; color: #475569; line-height: 1.6;">
-          Click the button below to choose a new password for your InviteHub account. This link works once and expires in <strong>${params.expiresMinutes} minutes</strong>.
+          Click the button below to choose a new password for your account with The Invite Studio. This link works once and expires in <strong>${params.expiresMinutes} minutes</strong>.
         </p>
         <div style="margin: 26px 0; text-align: center;">
           <a href="${safeUrl}" style="display: inline-block; padding: 13px 28px; background: linear-gradient(90deg, #e11d48, #be123c); color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14px; border-radius: 10px;">

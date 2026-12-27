@@ -122,13 +122,35 @@ export function HeritageOpeningGate({
   const gateRef = useRef<HTMLElement>(null);
   const stageBoxRef = useRef<HTMLDivElement>(null);
   const openBackdropRef = useRef<HTMLImageElement>(null);
+  const closedImgRef = useRef<HTMLImageElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const pendingVideoPlayRef = useRef(false);
 
   const reducedMotion = usePrefersReducedMotion(gateRef);
   const [stage, setStage] = useState<RevealStage>('idle');
   const [isExiting, setIsExiting] = useState(false);
   const [assetError, setAssetError] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [closedImgLoaded, setClosedImgLoaded] = useState(false);
+  const [allowSecondaryAssets, setAllowSecondaryAssets] = useState(false);
+
+  const handleClosedImgLoad = useCallback(() => {
+    setClosedImgLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    const imgEl = closedImgRef.current;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      setClosedImgLoaded(true);
+    } else {
+      setClosedImgLoaded(false);
+    }
+    setAllowSecondaryAssets(false);
+    const fallbackTimer = window.setTimeout(() => {
+      setAllowSecondaryAssets(true);
+    }, 1500);
+    return () => window.clearTimeout(fallbackTimer);
+  }, [config.assets.closedImg]);
 
   const [boxMetrics, setBoxMetrics] = useState<BoxMetrics>({
     stageW: 410,
@@ -251,24 +273,30 @@ export function HeritageOpeningGate({
     if (stage !== 'idle') return;
     setStage('opening');
 
-    if (config.mode === 'video' && videoRef.current && !videoFailed) {
-      videoRef.current.currentTime = 0;
-      void videoRef.current.play().catch(() => {
-        /* fallback safely handled by closed->open crossfade and timers */
-        setVideoFailed(true);
-      });
+    if (config.mode === 'video' && !videoFailed) {
+      if (videoRef.current && videoRef.current.getAttribute('src')) {
+        pendingVideoPlayRef.current = false;
+        videoRef.current.currentTime = 0;
+        void videoRef.current.play().catch(() => {
+          /* fallback safely handled by closed->open crossfade and timers */
+          setVideoFailed(true);
+        });
+      } else {
+        pendingVideoPlayRef.current = true;
+      }
     }
 
     if (config.mode === 'video') {
       const revealMs = config.videoTiming?.revealAtMs ?? 2800;
       const holdMs = config.videoTiming?.holdAfterEndMs ?? 2200;
       const fallbackDurMs = config.videoTiming?.fallbackDurationMs ?? 5200;
+      // Arm a generous stall fallback in case the video takes long to buffer or fails silently
       revealTimerRef.current = window.setTimeout(() => {
         setStage('revealed');
         autoAdvanceTimerRef.current = window.setTimeout(() => {
           finishOpening(520);
         }, Math.max(holdMs, fallbackDurMs - revealMs + 1000));
-      }, revealMs);
+      }, revealMs + 2500);
       return;
     }
 
@@ -280,6 +308,22 @@ export function HeritageOpeningGate({
       }, 3000);
     }, revealMs);
   }, [config.mode, config.videoTiming, finishOpening, onStartAudio, reducedMotion, stage, videoFailed]);
+
+  const handleVideoPlaying = useCallback(() => {
+    if (completedRef.current || config.mode !== 'video') return;
+    if (revealTimerRef.current !== null) {
+      window.clearTimeout(revealTimerRef.current);
+    }
+    const revealMs = config.videoTiming?.revealAtMs ?? 2800;
+    const holdMs = config.videoTiming?.holdAfterEndMs ?? 2200;
+    const fallbackDurMs = config.videoTiming?.fallbackDurationMs ?? 5200;
+    revealTimerRef.current = window.setTimeout(() => {
+      setStage('revealed');
+      autoAdvanceTimerRef.current = window.setTimeout(() => {
+        finishOpening(520);
+      }, Math.max(holdMs, fallbackDurMs - revealMs + 1000));
+    }, revealMs);
+  }, [config.mode, config.videoTiming, finishOpening]);
 
   const handleVideoEnded = useCallback(() => {
     if (completedRef.current) return;
@@ -342,12 +386,33 @@ export function HeritageOpeningGate({
   const { palette, assets, mode } = config;
   const isDarkAlcove = palette.variant === 'dark-alcove';
   const hasNativeVideo = mode === 'video' && Boolean(assets.videoSrc) && !videoFailed;
+  const shouldLoadSecondary =
+    closedImgLoaded || allowSecondaryAssets || stage === 'opening' || stage === 'revealed';
+
+  useEffect(() => {
+    if (
+      mode === 'video' &&
+      stage === 'opening' &&
+      shouldLoadSecondary &&
+      pendingVideoPlayRef.current &&
+      videoRef.current &&
+      !videoFailed &&
+      videoRef.current.getAttribute('src')
+    ) {
+      pendingVideoPlayRef.current = false;
+      videoRef.current.currentTime = 0;
+      void videoRef.current.play().catch(() => {
+        setVideoFailed(true);
+      });
+    }
+  }, [mode, shouldLoadSecondary, stage, videoFailed]);
 
   const inlineThemeVars = useMemo(
     () =>
       ({
         width: `${boxMetrics.stageW}px`,
         height: `${boxMetrics.stageH}px`,
+        backgroundColor: palette.surfaceBg,
         '--hg-stage-w': `${boxMetrics.stageW}px`,
         '--hg-stage-h': `${boxMetrics.stageH}px`,
         '--hg-primary-ink': palette.primaryInk,
@@ -456,6 +521,8 @@ export function HeritageOpeningGate({
           src={isOpeningOrRevealed ? assets.openImg : assets.closedImg}
           alt=""
           className="hg-ambient-backdrop-img"
+          decoding="async"
+          fetchPriority="low"
         />
         <div className="hg-ambient-veil" />
         {boxMetrics.isDesktopFramed && (
@@ -472,35 +539,47 @@ export function HeritageOpeningGate({
         className={`hg-stage ${boxMetrics.isDesktopFramed ? 'is-framed' : 'is-fullbleed'}`}
         style={inlineThemeVars}
       >
-        {/* Base Layer: Open Inner Sanctuary / Courtyard / Tabletop */}
-        <img
-          ref={openBackdropRef}
-          src={assets.openImg}
-          alt=""
-          className="hg-layer-open"
-          onError={() => setAssetError(true)}
-          aria-hidden="true"
-        />
+        {/* Base Layer: Open Inner Sanctuary / Courtyard / Tabletop (deferred until closedImg paints) */}
+        {shouldLoadSecondary && (
+          <img
+            ref={openBackdropRef}
+            src={assets.openImg}
+            alt=""
+            className="hg-layer-open"
+            decoding="async"
+            onError={() => setAssetError(true)}
+            aria-hidden="true"
+          />
+        )}
 
         {/* Optional Native MP4/WebM Video Layer + Smooth Closed Keyframe */}
         {mode === 'video' && (
           <>
             <img
+              ref={closedImgRef}
               src={assets.closedImg}
               alt=""
               className={`hg-layer-video-closed ${isOpeningOrRevealed ? 'is-faded' : ''}`}
-              onError={() => setAssetError(true)}
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
+              onLoad={handleClosedImgLoad}
+              onError={() => {
+                setClosedImgLoaded(true);
+                setAssetError(true);
+              }}
               aria-hidden="true"
             />
             {assets.videoSrc && !videoFailed && (
               <video
                 ref={videoRef}
-                src={assets.videoSrc}
+                src={shouldLoadSecondary ? assets.videoSrc : undefined}
                 poster={assets.closedImg}
                 muted
                 playsInline
-                preload="auto"
+                preload={shouldLoadSecondary ? 'metadata' : 'none'}
                 className={`hg-layer-video ${isOpeningOrRevealed ? 'is-playing' : ''}`}
+                onPlaying={handleVideoPlaying}
                 onEnded={handleVideoEnded}
                 onError={() => setVideoFailed(true)}
               />
@@ -521,12 +600,24 @@ export function HeritageOpeningGate({
         {/* Mechanic 1: DOORS / GATEFOLD / BOOK CARD */}
         {(mode === 'doors' || mode === 'gatefold' || mode === 'card') && (
           <>
-            {mode === 'gatefold' && (
+            {(mode === 'gatefold' || mode === 'doors') && (
               <img
+                ref={closedImgRef}
                 src={assets.closedImg}
                 alt=""
-                className="hg-layer-env-closed-bg"
-                onError={() => setAssetError(true)}
+                className={
+                  mode === 'doors'
+                    ? `hg-layer-doors-closed-bg ${isOpeningOrRevealed ? 'is-faded' : ''}`
+                    : 'hg-layer-env-closed-bg'
+                }
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
+                onLoad={handleClosedImgLoad}
+                onError={() => {
+                  setClosedImgLoaded(true);
+                  setAssetError(true);
+                }}
                 aria-hidden="true"
               />
             )}
@@ -546,10 +637,18 @@ export function HeritageOpeningGate({
               {mode === 'card' ? (
                 <div className="hg-leaf hg-leaf-single">
                   <img
+                    ref={closedImgRef}
                     src={assets.leftLeafImg || assets.closedImg}
                     alt=""
                     className="hg-leaf-img"
-                    onError={() => setAssetError(true)}
+                    loading="eager"
+                    decoding="sync"
+                    fetchPriority="high"
+                    onLoad={handleClosedImgLoad}
+                    onError={() => {
+                      setClosedImgLoaded(true);
+                      setAssetError(true);
+                    }}
                   />
                   <div className="hg-leaf-shadow" />
                 </div>
@@ -560,6 +659,7 @@ export function HeritageOpeningGate({
                       src={assets.leftLeafImg || assets.closedImg}
                       alt=""
                       className="hg-leaf-img"
+                      decoding="async"
                       onError={() => setAssetError(true)}
                     />
                     <div className="hg-leaf-shadow" />
@@ -569,6 +669,7 @@ export function HeritageOpeningGate({
                       src={assets.rightLeafImg || assets.closedImg}
                       alt=""
                       className="hg-leaf-img"
+                      decoding="async"
                       onError={() => setAssetError(true)}
                     />
                     <div className="hg-leaf-shadow" />
@@ -583,10 +684,18 @@ export function HeritageOpeningGate({
         {mode === 'envelope' && (
           <>
             <img
+              ref={closedImgRef}
               src={assets.closedImg}
               alt=""
               className="hg-layer-env-closed-bg"
-              onError={() => setAssetError(true)}
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
+              onLoad={handleClosedImgLoad}
+              onError={() => {
+                setClosedImgLoaded(true);
+                setAssetError(true);
+              }}
               aria-hidden="true"
             />
             <div
@@ -640,6 +749,7 @@ export function HeritageOpeningGate({
             src={assets.foregroundMaskImg}
             alt=""
             className="hg-layer-foreground-mask"
+            decoding="async"
             onError={() => setAssetError(true)}
             aria-hidden="true"
           />

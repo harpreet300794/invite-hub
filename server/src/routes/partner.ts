@@ -217,8 +217,8 @@ router.put('/profile', async (req: Request, res: Response, next: NextFunction) =
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'VALIDATION_ERROR',
-        message: error.errors[0]?.message || 'Validation failed',
-        details: error.errors,
+        message: error.issues[0]?.message || 'Validation failed',
+        details: error.issues,
       });
     }
     next(error);
@@ -348,8 +348,8 @@ router.post('/withdrawals', async (req: Request, res: Response, next: NextFuncti
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'VALIDATION_ERROR',
-        message: error.errors[0]?.message || 'Validation failed',
-        details: error.errors,
+        message: error.issues[0]?.message || 'Validation failed',
+        details: error.issues,
       });
     }
     next(error);

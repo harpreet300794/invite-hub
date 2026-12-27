@@ -1,14 +1,18 @@
 User-agent: *
 Allow: /
 Allow: /templates
-Allow: /templates/*
-Allow: /i/*
+Allow: /about
+Allow: /contact
+Disallow: /api/
+Disallow: /admin/
+Disallow: /partner/
 Disallow: /dashboard
-Disallow: /invitations/*
-Disallow: /admin/*
-Disallow: /admin/login
+Disallow: /invitations/
 Disallow: /login
 Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /invites/
 
-Sitemap: https://e-invitation-rosy.vercel.app/sitemap.xml
+Sitemap: https://invite-hub-phi.vercel.app/sitemap.xml
 

@@ -106,9 +106,13 @@ export async function uploadMedia(options: UploadOptions): Promise<UploadResult>
   const uniqueName = fixedFilename || `${nanoid(16)}${ext}`;
   const storagePath = `${folder}/${uniqueName}`;
 
-  // 1. Supabase Storage
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY;
+  // 1. Supabase Storage (disabled during automated tests unless explicitly opted in)
+  const cloudAllowed =
+    process.env.NODE_ENV !== 'test' || process.env.ALLOW_CLOUD_STORAGE_IN_TESTS === '1';
+  const supabaseUrl = cloudAllowed ? process.env.SUPABASE_URL : undefined;
+  const supabaseKey = cloudAllowed
+    ? process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY
+    : undefined;
   const supabaseBucket = process.env.SUPABASE_STORAGE_BUCKET || 'invitation-assets';
 
   if (supabaseUrl && supabaseKey) {
@@ -145,8 +149,8 @@ export async function uploadMedia(options: UploadOptions): Promise<UploadResult>
   }
 
   // 2. Cloudinary
-  const cloudinaryCloud = process.env.CLOUDINARY_CLOUD_NAME;
-  const cloudinaryPreset = process.env.CLOUDINARY_UPLOAD_PRESET;
+  const cloudinaryCloud = cloudAllowed ? process.env.CLOUDINARY_CLOUD_NAME : undefined;
+  const cloudinaryPreset = cloudAllowed ? process.env.CLOUDINARY_UPLOAD_PRESET : undefined;
 
   if (cloudinaryCloud && cloudinaryPreset) {
     try {
@@ -176,7 +180,14 @@ export async function uploadMedia(options: UploadOptions): Promise<UploadResult>
     }
   }
 
-  // 3. Local Disk
+  // 3. Local Disk (development/test only — never fall back to ephemeral /tmp disk on Vercel or production)
+  const isServerlessOrProd =
+    process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
+  if (isServerlessOrProd) {
+    throw new Error(
+      'STORAGE_UNAVAILABLE: Persistent object storage (Supabase or Cloudinary) failed or is not configured in production.'
+    );
+  }
   const dir = getLocalUploadsDir();
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -224,8 +235,12 @@ export async function issueSignedDirectUploadTarget(input: {
     maxBytes: input.maxBytes,
   });
 
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY;
+  const cloudAllowed =
+    process.env.NODE_ENV !== 'test' || process.env.ALLOW_CLOUD_STORAGE_IN_TESTS === '1';
+  const supabaseUrl = cloudAllowed ? process.env.SUPABASE_URL : undefined;
+  const supabaseKey = cloudAllowed
+    ? process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY
+    : undefined;
   const supabaseBucket = process.env.SUPABASE_STORAGE_BUCKET || 'invitation-assets';
 
   if (supabaseUrl && supabaseKey) {
@@ -277,8 +292,12 @@ export async function issueSignedDirectUploadTarget(input: {
 /** Delete a media file from storage */
 export async function deleteMedia(filename: string, folder = 'invitations'): Promise<boolean> {
   const safeName = path.basename(filename);
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY;
+  const cloudAllowed =
+    process.env.NODE_ENV !== 'test' || process.env.ALLOW_CLOUD_STORAGE_IN_TESTS === '1';
+  const supabaseUrl = cloudAllowed ? process.env.SUPABASE_URL : undefined;
+  const supabaseKey = cloudAllowed
+    ? process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY
+    : undefined;
   const supabaseBucket = process.env.SUPABASE_STORAGE_BUCKET || 'invitation-assets';
 
   if (supabaseUrl && supabaseKey) {

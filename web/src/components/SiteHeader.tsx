@@ -28,8 +28,8 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
   const dashboardPath = isPartner
     ? '/partner/dashboard'
     : isAdmin
-    ? '/admin/dashboard'
-    : '/dashboard';
+      ? '/admin/dashboard'
+      : '/dashboard';
   const dashboardLabel = isPartner ? 'Partner Portal' : isAdmin ? 'Admin Console' : 'Dashboard';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -78,18 +78,17 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
     (pathname.startsWith('/templates')
       ? 'themes'
       : pathname === '/about' || hash === '#about'
-      ? 'about'
-      : pathname === '/contact' || hash === '#contact'
-      ? 'contact'
-      : pathname === '/'
-      ? 'home'
-      : undefined);
+        ? 'about'
+        : pathname === '/contact' || hash === '#contact'
+          ? 'contact'
+          : pathname === '/'
+            ? 'home'
+            : undefined);
 
   const navLinkClass = (isActive: boolean) =>
-    `text-sm font-medium transition-colors py-1 border-b-2 ${
-      isActive
-        ? 'text-[#0F2D56] font-semibold border-[#D4AF37]'
-        : 'text-[#0F2D56]/80 border-transparent hover:text-[#0F2D56] hover:border-[#D4AF37]/60'
+    `text-sm font-medium transition-colors py-1 border-b-2 ${isActive
+      ? 'text-[#0F2D56] font-semibold border-[#D4AF37]'
+      : 'text-[#0F2D56]/80 border-transparent hover:text-[#0F2D56] hover:border-[#D4AF37]/60'
     }`;
 
   return (
@@ -98,7 +97,7 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
         <BrandLogo to="/" variant="horizontal" theme="light" className="min-w-0 shrink" />
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center space-x-6 xl:space-x-7" aria-label="Primary Navigation">
+        <nav className="hidden lg:flex items-center space-x-6 xl:space-x-7" aria-label="Primary Navigation">
           <Link to="/" className={navLinkClass(currentNav === 'home')}>
             Home
           </Link>
@@ -214,9 +213,8 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
 
         {/* Actions */}
         <div
-          className={`flex items-center gap-1.5 sm:gap-3 shrink-0 transition-opacity duration-150 ${
-            searchOpen ? 'lg:invisible lg:pointer-events-none' : ''
-          }`}
+          className={`flex items-center gap-1.5 sm:gap-3 shrink-0 transition-opacity duration-150 ${searchOpen ? 'lg:invisible lg:pointer-events-none' : ''
+            }`}
         >
           <button
             type="button"
@@ -229,9 +227,8 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
             }}
             aria-label="Search Templates"
             aria-expanded={searchOpen}
-            className={`p-1.5 sm:p-2 rounded-full bg-[#FAF9F6] border border-[#D4AF37]/40 text-[#0F2D56] hover:bg-[#F7CBD3]/25 transition-colors shadow-2xs cursor-pointer ${
-              searchOpen ? 'ring-2 ring-[#D4AF37]/45' : ''
-            }`}
+            className={`p-1.5 sm:p-2 rounded-full bg-[#FAF9F6] border border-[#D4AF37]/40 text-[#0F2D56] hover:bg-[#F7CBD3]/25 transition-colors shadow-2xs cursor-pointer ${searchOpen ? 'ring-2 ring-[#D4AF37]/45' : ''
+              }`}
           >
             <Search className="w-4 h-4 text-[#B58E24]" />
           </button>
@@ -273,7 +270,7 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden p-1.5 sm:p-2 rounded-xl text-[#0F2D56] hover:bg-[#F7CBD3]/25 border border-[#D4AF37]/30 transition-colors shrink-0"
+            className="lg:hidden p-1.5 sm:p-2 rounded-xl text-[#0F2D56] hover:bg-[#F7CBD3]/25 border border-[#D4AF37]/30 transition-colors shrink-0"
             aria-label="Toggle Menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -290,7 +287,7 @@ export default function SiteHeader({ activeNav }: SiteHeaderProps) {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#FAF9F6] border-t border-[#D4AF37]/25 px-4 py-3 space-y-1.5 shadow-lg">
+        <div className="lg:hidden bg-[#FAF9F6] border-t border-[#D4AF37]/25 px-4 py-3 space-y-1.5 shadow-lg">
           <Link
             to="/"
             onClick={() => setMobileMenuOpen(false)}

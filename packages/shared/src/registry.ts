@@ -126,7 +126,7 @@ export const themePresetSchema = z.object({
   label: z.string().min(2).max(80),
   swatchPrimary: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   swatchAccent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  tokens: z.record(z.string()).optional(),
+  tokens: z.record(z.string(), z.string()).optional(),
 });
 
 export const archetypeTokenPresetsSchema = z.object({
@@ -373,6 +373,35 @@ export const FIELD_REGISTRY: readonly RegistryFieldSpec[] = [
   { key: 'footer.show_platform_branding', section: 'footer', label: 'Show Platform Branding Footer', type: 'boolean', required: false, defaultValue: true, uiGroup: 'footer', orderIndex: 166, visibilityOnPublicApi: 'public' },
 ];
 
+/** Check whether a URL string uses a safe scheme (relative `/path`, `http:`, or `https:`) without control chars. */
+export function isSafeHttpOrRelativeUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  if (/[\u0000-\u001f\u007f]/.test(trimmed)) return false;
+  if (trimmed.startsWith('/')) {
+    return !trimmed.startsWith('//') && !trimmed.startsWith('/\\');
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/** Zod schema allowing empty/nullish values, relative `/` paths, or valid `http:`/`https:` URLs only. */
+export function safeUrlSchema(maxLength: number) {
+  return z
+    .string()
+    .trim()
+    .max(maxLength)
+    .refine(isSafeHttpOrRelativeUrl, {
+      message: 'URL must start with https://, http://, or a single / path',
+    })
+    .optional()
+    .nullable();
+}
+
 export const registryEventSchema = z.object({
   id: z.string().uuid().optional(),
   event_name: z.string().trim().min(1).max(160),
@@ -389,10 +418,10 @@ export const registryEventSchema = z.object({
   venue_city: z.string().trim().max(100).optional().nullable(),
   venue_area_public: z.string().trim().max(160).optional().nullable(),
   hide_full_address_until_rsvp: z.boolean().default(false),
-  google_maps_link: z.string().trim().max(500).optional().nullable(),
+  google_maps_link: safeUrlSchema(500),
   dress_code: z.string().trim().max(160).optional().nullable(),
   event_artwork: z.enum(INVITATION_EVENT_ARTWORKS).default('wedding'),
-  event_poster_image: z.string().trim().max(1000).optional().nullable(),
+  event_poster_image: safeUrlSchema(1000),
   rsvp_required_for_event: z.boolean().default(true),
   show_event: z.boolean().default(true),
   sort_order: z.number().int().min(0).max(50).default(0),
@@ -411,15 +440,15 @@ export function deriveRsvpEventIds(
 /** Build strict quota-enforced Zod schema for custom template section payloads. */
 export function buildInvitationContentSchema(quotas: InvitationQuotas = DEFAULT_INVITATION_QUOTAS) {
   return z.object({
-    visible_sections: z.record(z.boolean()).optional(),
+    visible_sections: z.record(z.string(), z.boolean()).optional(),
     settings: z.object({
       language: z.enum(SUPPORTED_INVITATION_LANGUAGES).default('en'),
       timezone: z.string().trim().min(2).max(64).default('Asia/Kolkata'),
       theme_color: z.string().trim().min(2).max(64).default('maroon-gold'),
       music_title: z.string().trim().max(80).optional().nullable(),
-      music_url: z.string().trim().max(1000).optional().nullable(),
+      music_url: safeUrlSchema(1000),
       music_autoplay: z.boolean().default(true),
-      share_image: z.string().trim().max(1000).optional().nullable(),
+      share_image: safeUrlSchema(1000),
       share_description: z.string().trim().max(240).optional().nullable(),
       sound_effects: z.boolean().default(false),
       celebration_age: z.string().trim().max(24).optional().nullable(),
@@ -437,7 +466,7 @@ export function buildInvitationContentSchema(quotas: InvitationQuotas = DEFAULT_
       invite_line: z.string().trim().max(280).optional().nullable(),
       wedding_date: z.string().trim().max(32).optional().nullable(),
       wedding_city: z.string().trim().max(100).optional().nullable(),
-      hero_photo: z.string().trim().max(1000).optional().nullable(),
+      hero_photo: safeUrlSchema(1000),
       hashtag: z.string().trim().max(50).optional().nullable(),
     }).optional(),
     countdown: z.object({
@@ -491,7 +520,7 @@ export function buildInvitationContentSchema(quotas: InvitationQuotas = DEFAULT_
         side: z.string().trim().max(60),
         relation: z.string().trim().max(80),
         name: z.string().trim().max(100),
-        photo: z.string().trim().max(1000).optional().nullable(),
+        photo: safeUrlSchema(1000),
       })).max(quotas.maxFamilyMembers).optional(),
     }).optional(),
     story: z.object({
@@ -505,7 +534,7 @@ export function buildInvitationContentSchema(quotas: InvitationQuotas = DEFAULT_
         label: z.string().trim().max(100),
         date: z.string().trim().max(60),
         description: z.string().trim().max(400),
-        photo: z.string().trim().max(1000).optional().nullable(),
+        photo: safeUrlSchema(1000),
       })).max(quotas.maxMilestones).optional(),
     }).optional(),
     events_section: z.object({
@@ -519,22 +548,26 @@ export function buildInvitationContentSchema(quotas: InvitationQuotas = DEFAULT_
         id: z.string().uuid().optional(),
         album_name: z.string().trim().max(60),
         caption: z.string().trim().max(200).optional().nullable(),
-        cover_photo: z.string().trim().max(1000).optional().nullable(),
+        cover_photo: safeUrlSchema(1000),
         photos: z.array(z.object({
           id: z.string().uuid().optional(),
-          image: z.string().trim().max(1000),
+          image: z.string().trim().max(1000).refine(isSafeHttpOrRelativeUrl, {
+            message: 'URL must start with https://, http://, or a single / path',
+          }),
           caption: z.string().trim().max(200).optional().nullable(),
         })).max(quotas.maxPhotos).optional(),
       })).max(quotas.maxAlbums).optional(),
       photos: z.array(z.object({
         id: z.string().uuid().optional(),
-        image: z.string().trim().max(1000),
+        image: z.string().trim().max(1000).refine(isSafeHttpOrRelativeUrl, {
+          message: 'URL must start with https://, http://, or a single / path',
+        }),
         caption: z.string().trim().max(200).optional().nullable(),
         album_id: z.string().uuid().optional().nullable(),
         album: z.string().trim().max(60).optional().nullable(),
       })).max(quotas.maxPhotos).optional(),
     }).optional(),
-    image_positions: z.record(z.string().trim().max(48)).optional(),
+    image_positions: z.record(z.string(), z.string().trim().max(48)).optional(),
     video: z.object({
       video_section_title: z.string().trim().max(80).optional().nullable(),
       video_subtitle: z.string().trim().max(200).optional().nullable(),
@@ -543,9 +576,9 @@ export function buildInvitationContentSchema(quotas: InvitationQuotas = DEFAULT_
         video_title: z.string().trim().max(100),
         video_category: z.string().trim().max(60).optional().nullable(),
         video_source: z.enum(['link', 'upload']),
-        video_url: z.string().trim().max(1000).optional().nullable(),
-        video_file_url: z.string().trim().max(1000).optional().nullable(),
-        thumbnail: z.string().trim().max(1000).optional().nullable(),
+        video_url: safeUrlSchema(1000),
+        video_file_url: safeUrlSchema(1000),
+        thumbnail: safeUrlSchema(1000),
         video_caption: z.string().trim().max(240).optional().nullable(),
       })).max(quotas.maxVideos).optional(),
     }).optional(),
@@ -595,10 +628,10 @@ export function buildInvitationContentSchema(quotas: InvitationQuotas = DEFAULT_
     footer: z.object({
       footer_names: z.string().trim().max(100).optional().nullable(),
       footer_message: z.string().trim().max(160).optional().nullable(),
-      instagram_url: z.string().trim().max(300).optional().nullable(),
-      facebook_url: z.string().trim().max(300).optional().nullable(),
-      youtube_url: z.string().trim().max(300).optional().nullable(),
-      location_url: z.string().trim().max(300).optional().nullable(),
+      instagram_url: safeUrlSchema(300),
+      facebook_url: safeUrlSchema(300),
+      youtube_url: safeUrlSchema(300),
+      location_url: safeUrlSchema(300),
       show_platform_branding: z.boolean().optional(),
     }).optional(),
   });

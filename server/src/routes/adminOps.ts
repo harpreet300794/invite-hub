@@ -20,6 +20,7 @@ import { requirePermission } from '../middleware/auth';
 import { DEFAULT_TX_OPTIONS } from '../modules/common/locks';
 import { recordAuditLog } from '../modules/common/audit';
 import { ADMIN_THEME_INCLUDE, formatAdminThemeResponse } from '../modules/common/adminFormatters';
+import { clearPublicThemesCache } from './publicInvitations';
 
 const router = Router();
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -382,7 +383,7 @@ router.post(
       res.status(201).json({ campaign, message: 'Campaign created cleanly' });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -442,7 +443,7 @@ router.put(
       res.json({ campaign: updated, message: `Campaign status updated to ${updated.status}` });
     } catch (error: any) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       if (error?.message === 'INVALID_WINDOW') {
         return res.status(400).json({ error: 'INVALID_WINDOW', message: 'Campaign end time must be after start time.' });
@@ -560,7 +561,7 @@ router.post(
       res.status(201).json({ coupon, message: `Coupon ${coupon.code} created` });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -606,7 +607,7 @@ router.put(
       res.json({ coupon: updated, message: `Coupon ${updated.code} ${updated.isActive ? 'activated' : 'disabled'}` });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -677,10 +678,14 @@ router.put(
         return saved;
       }, DEFAULT_TX_OPTIONS);
 
+      if (key === SUPPORT_WHATSAPP_SETTING_KEY || key === 'platform.brand_name') {
+        clearPublicThemesCache();
+      }
+
       res.json({ setting, message: `Setting ${key} saved` });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -764,7 +769,7 @@ router.post(
       res.status(201).json({ contentType: created, message: `Content type "${created.name}" created` });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -821,7 +826,7 @@ router.put(
       res.json({ contentType: updated, message: 'Content type updated' });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -921,7 +926,7 @@ router.post(
       res.status(201).json({ field, message: `Field "${field.key}" added` });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -1018,7 +1023,7 @@ router.put(
       res.json({ field: updated, message: 'Field updated cleanly' });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -1092,7 +1097,7 @@ router.post(
       res.status(201).json({ term, message: `Term "${term.name}" added` });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }
@@ -1143,7 +1148,7 @@ router.put(
       res.json({ term, message: 'Term updated' });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.errors });
+        return res.status(400).json({ error: 'VALIDATION_ERROR', details: error.issues });
       }
       next(error);
     }

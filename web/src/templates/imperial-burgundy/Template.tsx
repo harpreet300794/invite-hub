@@ -230,7 +230,7 @@ export default function ImperialBurgundyTemplate({ data }: { data: TemplateData 
     ? `${unicodeInitial(firstName)}${unicodeInitial(secondName)}`
     : unicodeInitial(displayName, 'C');
 
-  const t = useMemo(() => createTranslator(lang, data.platformBrandName || 'InviteHub', displayName), [lang, data.platformBrandName, displayName]);
+  const t = useMemo(() => createTranslator(lang, data.platformBrandName || 'The Invite Studio', displayName), [lang, data.platformBrandName, displayName]);
   const rawPreset = data.themePresetKey || settings.theme_color || heroCfg.theme_preset || 'maroon-gold';
   const themePreset = PRESET_IDS.has(rawPreset) ? rawPreset : 'maroon-gold';
   const visibleMap = (settings.visible_sections && typeof settings.visible_sections === 'object' ? settings.visible_sections : {}) as Record<string, boolean>;
@@ -898,7 +898,7 @@ export default function ImperialBurgundyTemplate({ data }: { data: TemplateData 
                                 venueAreaPublic: e.venueAreaPublic,
                                 addressLocked: locked,
                                 coupleLine: displayName,
-                                prodId: `-//${data.platformBrandName || 'InviteHub'}//Wedding//EN`,
+                                prodId: `-//${data.platformBrandName || 'The Invite Studio'}//Wedding//EN`,
                               })
                             }
                           >

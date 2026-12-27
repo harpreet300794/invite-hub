@@ -70,7 +70,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'royal-jaipur',
     description: 'Master full-featured royal wedding suite reflecting every The Invite Studio field: curtain intro, countdown, families, story milestones, multi-event posters, albums, films, RSVP, guest info, contacts, guestbook & 4 preset themes',
     category: 'wedding',
-    previewImageUrl: '/templates/royal-jaipur-preview.jpg',
+    previewImageUrl: '/images/royal-jaipur/hero-couple.jpg',
     priceTier: 'premium',
     priceAmount: 99900,
     isFeatured: true,
@@ -161,7 +161,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'art-deco-noir',
     description: '1920s Great Gatsby luxury with obsidian black, warm champagne gold, geometric ziggurats, and entrance gate',
     category: 'wedding',
-    previewImageUrl: '/templates/art-deco-noir-preview.jpg',
+    previewImageUrl: '/images/party-templates/speakeasy-roaring-twenties/hero.jpg',
     priceTier: 'premium',
     priceAmount: 69900,
     isFeatured: true,
@@ -174,7 +174,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'imperial-burgundy',
     description: 'Grand royal Indian palace celebration with velvet burgundy, antique gold filigree, and double palace doors',
     category: 'wedding',
-    previewImageUrl: '/templates/imperial-burgundy-preview.jpg',
+    previewImageUrl: '/images/royal-jaipur/pheras-mandap.jpg',
     priceTier: 'premium',
     priceAmount: 59900,
     isFeatured: true,
@@ -187,7 +187,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'botanical-romance',
     description: 'Contemporary romantic garden theme with soft sage green, blush rose, delicate botanicals, and ambient sound',
     category: 'wedding',
-    previewImageUrl: '/templates/botanical-romance-preview.jpg',
+    previewImageUrl: '/images/royal-jaipur/udaipur-proposal.jpg',
     priceTier: 'free',
     priceAmount: 0,
     isFeatured: false,
@@ -200,7 +200,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'phulkari-celebration',
     description: 'Vibrant Punjabi wedding theme with authentic Phulkari cross-stitch embroidery and festive itinerary',
     category: 'wedding',
-    previewImageUrl: '/templates/phulkari-celebration-preview.jpg',
+    previewImageUrl: '/images/royal-jaipur/sangeet-palace.jpg',
     priceTier: 'premium',
     priceAmount: 59900,
     isFeatured: true,
@@ -213,7 +213,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'coastal-pearl',
     description: 'Serene coastal destination theme with oceanic wave reveal, delicate shell fans, and pearl strands',
     category: 'wedding',
-    previewImageUrl: '/templates/coastal-pearl-preview.jpg',
+    previewImageUrl: '/images/royal-jaipur/reception-ballroom.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: false,
@@ -226,7 +226,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'ivory-kayal',
     description: 'South Indian heritage theme with warm ivory tones, muted sage green, and antique gold accents',
     category: 'wedding',
-    previewImageUrl: '/templates/ivory-kayal-preview.jpg',
+    previewImageUrl: '/images/royal-jaipur/family-blessings.jpg',
     priceTier: 'premium',
     priceAmount: 59900,
     isFeatured: false,
@@ -239,7 +239,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'marigold-courtyard',
     description: 'Festive Indian wedding theme with vibrant marigold orange, terracotta, and multi-event celebrations',
     category: 'wedding',
-    previewImageUrl: '/templates/marigold-courtyard-preview.jpg',
+    previewImageUrl: '/images/royal-jaipur/haldi-courtyard.jpg',
     priceTier: 'premium',
     priceAmount: 49900,
     isFeatured: false,
@@ -252,7 +252,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'midnight-vows',
     description: 'Cinematic luxury theme with deep midnight navy, dark plum undertones, and starlight champagne gold',
     category: 'wedding',
-    previewImageUrl: '/templates/midnight-vows-preview.jpg',
+    previewImageUrl: '/images/royal-jaipur/reception-ballroom.jpg',
     priceTier: 'premium',
     priceAmount: 69900,
     isFeatured: false,
@@ -278,7 +278,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'silver-jubilee',
     description: 'Timeless milestone anniversary theme with polished sterling silver, love journey timeline, and vow renewal banquet',
     category: 'anniversary',
-    previewImageUrl: '/templates/silver-jubilee-preview.jpg',
+    previewImageUrl: '/images/anniversary-templates/silver-jubilee/hero.jpg',
     priceTier: 'premium',
     priceAmount: 29900,
     isFeatured: true,
@@ -291,7 +291,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'celestial-lullaby',
     description: 'Whimsical baby shower theme with pastel cloud mist, crescent moon starlight, storybook envelope, and high tea program',
     category: 'baby_shower',
-    previewImageUrl: '/templates/celestial-lullaby-preview.jpg',
+    previewImageUrl: '/images/baby-shower-templates/celestial-lullaby/hero.jpg',
     priceTier: 'premium',
     priceAmount: 29900,
     isFeatured: true,
@@ -616,7 +616,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'golden-jubilee-50th',
     description: 'Half a century of devotion with 24K polished gold, royal emerald, and grand gala banquet',
     category: 'anniversary',
-    previewImageUrl: '/templates/golden-jubilee-50th-preview.jpg',
+    previewImageUrl: '/images/anniversary-templates/golden-jubilee-50th/hero.jpg',
     priceTier: 'premium',
     priceAmount: 29900,
     isFeatured: true,
@@ -629,7 +629,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'ruby-romance-40th',
     description: '40 years of passion and devotion with deep crimson velvet, faceted ruby seal, and romance strings',
     category: 'anniversary',
-    previewImageUrl: '/templates/ruby-romance-40th-preview.jpg',
+    previewImageUrl: '/images/anniversary-templates/ruby-romance-40th/hero.jpg',
     priceTier: 'premium',
     priceAmount: 29900,
     isFeatured: true,
@@ -642,7 +642,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'boho-sunset-vows',
     description: 'Pampas grass, warm desert terracotta, and acoustic twilight sunset vow renewal',
     category: 'anniversary',
-    previewImageUrl: '/templates/boho-sunset-vows-preview.jpg',
+    previewImageUrl: '/images/occasions/anniversary-hero.jpg',
     priceTier: 'premium',
     priceAmount: 19900,
     isFeatured: true,
@@ -655,7 +655,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'monochrome-film-noir-anniversary',
     description: 'Vintage Hollywood romance and classic black & white cinema anniversary celebration',
     category: 'anniversary',
-    previewImageUrl: '/templates/monochrome-film-noir-anniversary-preview.jpg',
+    previewImageUrl: '/images/occasions/anniversary-hero.jpg',
     priceTier: 'premium',
     priceAmount: 19900,
     isFeatured: true,
@@ -668,7 +668,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'woodland-fable-shower',
     description: 'Light botanical sage & parchment forest baby shower with storybook fawn artwork and mossy arch cards',
     category: 'baby_shower',
-    previewImageUrl: '/templates/woodland-fable-shower-preview.jpg',
+    previewImageUrl: '/images/baby-shower-templates/woodland-fable-shower/hero.jpg',
     priceTier: 'premium',
     priceAmount: 19900,
     isFeatured: true,
@@ -681,7 +681,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'royal-little-prince-princess',
     description: 'Porcelain & powder-blue French conservatory baby shower with wax-sealed envelope video reveal and antique gold crown keepsake',
     category: 'baby_shower',
-    previewImageUrl: '/templates/royal-little-prince-princess-preview.jpg',
+    previewImageUrl: '/images/baby-shower-templates/royal-little-prince-princess/hero.jpg',
     priceTier: 'premium',
     priceAmount: 29900,
     isFeatured: true,
@@ -694,7 +694,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'sunshine-meadow-shower',
     description: 'Sunlit morning buttercup & daisy meadow magazine editorial baby shower brunch',
     category: 'baby_shower',
-    previewImageUrl: '/templates/sunshine-meadow-shower-preview.jpg',
+    previewImageUrl: '/images/baby-shower-templates/sunshine-meadow-shower/hero.jpg',
     priceTier: 'premium',
     priceAmount: 19900,
     isFeatured: true,
@@ -707,7 +707,7 @@ const AVAILABLE_TEMPLATES: Template[] = [
     slug: 'boho-rainbow-miracle',
     description: 'Sunbaked terracotta clay & oatmeal linen baby shower with woven gift-chest unboxing video reveal and rainbow blessing circle',
     category: 'baby_shower',
-    previewImageUrl: '/templates/boho-rainbow-miracle-preview.jpg',
+    previewImageUrl: '/images/baby-shower-templates/boho-rainbow-miracle/hero.jpg',
     priceTier: 'premium',
     priceAmount: 29900,
     isFeatured: true,
@@ -918,9 +918,12 @@ function mapPublicThemesPayload(rawThemes: any[]): Template[] {
     slug: t.slug,
     description: t.description || '',
     category: t.category,
-    previewImageUrl: t.previewImageUrl || '/templates/default-preview.jpg',
+    previewImageUrl: t.previewImageUrl || '/images/occasions/birthday-hero.jpg',
     priceTier: t.priceTier || 'premium',
-    priceAmount: t.priceAmount || 49900,
+    priceAmount:
+      typeof t.priceAmount === 'number' && Number.isFinite(t.priceAmount) && t.priceAmount >= 0
+        ? t.priceAmount
+        : 0,
     isFeatured: Boolean(t.isFeatured),
     templateComponent: t.templateComponent || 'ImperialBurgundyTemplate',
     themeId: t.id,
@@ -1164,7 +1167,7 @@ export default function TemplateGallery() {
               <span>
                 Step 2 of 3: Choose a design for your{' '}
                 <strong className="text-[#B58E24]">
-                  {OCCASION_FILTERS.find((f) => f.id === selectedCategory)?.name || selectedCategory.replace('_', ' ')}
+                  {OCCASION_FILTERS.find((f) => f.id === selectedCategory)?.name || 'selected occasion'}
                 </strong>{' '}
                 invitation
                 {pendingTitle && (
@@ -1173,7 +1176,7 @@ export default function TemplateGallery() {
               </span>
             </div>
             <Link
-              to="/invitations/new"
+              to={isAuthenticated ? '/invitations/new' : '/templates'}
               onClick={() => {
                 sessionStorage.removeItem('selectedTemplate');
               }}
@@ -1205,13 +1208,23 @@ export default function TemplateGallery() {
       {/* Filter Tabs & Search */}
       <div className="bg-[#FAF9F6]/95 backdrop-blur-md border-y border-[#D4AF37]/30 sticky top-16 sm:top-[74px] z-40 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 py-3 space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-4">
-          <div className="flex overflow-x-auto gap-2 py-0.5 scroll-smooth no-scrollbar flex-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+          <div className="relative flex-1 min-w-0">
+          <div className="flex overflow-x-auto gap-2 py-0.5 pr-8 scroll-smooth no-scrollbar" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
             {OCCASION_FILTERS.map((filter) => {
               const count = getTemplateCount(filter.id);
               const isActive = selectedCategory === filter.id;
               return (
                 <button
                   key={filter.id}
+                  ref={(el) => {
+                    if (isActive && el && typeof window !== 'undefined' && el.parentElement) {
+                      const parent = el.parentElement;
+                      const left = el.offsetLeft - parent.offsetWidth / 2 + el.offsetWidth / 2;
+                      if (Math.abs(parent.scrollLeft - Math.max(0, left)) > 40) {
+                        parent.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+                      }
+                    }
+                  }}
                   onClick={() => handleCategoryChange(filter.id)}
                   className={`flex items-center space-x-2 px-4 py-2 rounded-full whitespace-nowrap transition-all flex-shrink-0 cursor-pointer border ${
                     isActive
@@ -1245,6 +1258,11 @@ export default function TemplateGallery() {
                 </button>
               );
             })}
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#FAF9F6] to-transparent"
+          />
           </div>
 
           {/* Theme & Category Search Field */}
@@ -1398,7 +1416,7 @@ export default function TemplateGallery() {
               const formattedPrice =
                 template.priceAmount > 0
                   ? `₹${Math.round(template.priceAmount / 100).toLocaleString('en-IN')}`
-                  : 'Free';
+                  : 'Price at checkout';
               const categoryLabel = template.category.replace(/_/g, ' ');
               const whatsappHref = buildWhatsAppChatUrl({
                 number: supportWhatsappNumber,
@@ -1424,7 +1442,7 @@ export default function TemplateGallery() {
                 >
                   {/* Portrait Phone Preview Stage (Left 45% desktop / Top banner mobile) */}
                   <div
-                    className="relative h-[330px] md:h-auto flex items-start md:items-center justify-center pt-6 md:py-5 px-4 overflow-hidden select-none"
+                    className="relative h-[404px] md:h-auto flex items-start md:items-center justify-center pt-5 pb-4 md:py-5 px-4 overflow-hidden select-none"
                     style={{ backgroundColor: stageBg }}
                   >
                     {template.isFeatured && (
@@ -1436,11 +1454,20 @@ export default function TemplateGallery() {
 
                     {/* Portrait Phone Mockup */}
                     <div
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Toggle auto-scroll preview for ${template.name}`}
                       onClick={() =>
                         setTappedScrollId((curr) => (curr === template.id ? null : template.id))
                       }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setTappedScrollId((curr) => (curr === template.id ? null : template.id));
+                        }
+                      }}
                       title="Hover card or tap phone to auto-scroll full template preview"
-                      className="relative w-[212px] h-[340px] md:h-[400px] rounded-[34px] bg-[#FFFDF9] p-[8px] border border-[#D4AF37]/60 shadow-[0_18px_36px_rgba(15,45,86,0.14)] transition-transform duration-300 group-hover:-translate-y-1 cursor-pointer md:cursor-default shrink-0"
+                      className="relative w-[212px] h-[368px] md:h-[400px] rounded-[34px] bg-[#FFFDF9] p-[8px] border border-[#D4AF37]/60 shadow-[0_18px_36px_rgba(15,45,86,0.14)] transition-transform duration-300 group-hover:-translate-y-1 cursor-pointer md:cursor-default shrink-0"
                     >
                       <div className="relative w-full h-full rounded-[26px] overflow-hidden bg-[#0F2D56]">
                         {/* Subtle Phone Notch */}
@@ -1462,7 +1489,7 @@ export default function TemplateGallery() {
                           variant="phone"
                           hovered={isCardActive}
                           frameWidth={196}
-                          frameHeight={384}
+                          frameHeight={352}
                         />
                       </div>
                     </div>

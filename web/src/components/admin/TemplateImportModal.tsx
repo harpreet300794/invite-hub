@@ -19,7 +19,7 @@ const SAMPLE_STARTER_TEMPLATE = {
   currency: "INR",
   isActive: true,
   isFeatured: true,
-  previewImageUrl: "/templates/botanical-romance-preview.jpg",
+  previewImageUrl: "/images/royal-jaipur/hero-couple.jpg",
   defaultColors: {
     primary: "#556B2F",
     secondary: "#C2A649",
@@ -298,7 +298,7 @@ export default function TemplateImportModal({
         currency: 'INR',
         isActive: true,
         isFeatured: formIsFeatured,
-        previewImageUrl: '/templates/preview-placeholder.jpg',
+        previewImageUrl: '/images/occasions/birthday-hero.jpg',
         defaultColors: {
           primary: formPrimaryColor,
           background: formBgColor,
@@ -333,7 +333,7 @@ export default function TemplateImportModal({
       aria-label="Template Creation and Import Studio"
     >
       <div className="relative w-full max-w-3xl bg-[#FFFDF9] border border-[#D4AF37]/45 rounded-3xl shadow-[0_24px_60px_-15px_rgba(15,45,86,0.28)] text-[#0F2D56] overflow-hidden animate-scaleIn">
-        
+
         {/* Glow ambient header */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-28 bg-gradient-to-b from-[#D4AF37]/15 via-[#F7CBD3]/15 to-transparent blur-2xl pointer-events-none" />
 
@@ -367,11 +367,10 @@ export default function TemplateImportModal({
           <button
             type="button"
             onClick={() => setActiveMode('ai')}
-            className={`pb-3 px-4 text-xs font-bold border-b-2 transition flex items-center gap-1.5 cursor-pointer ${
-              activeMode === 'ai'
-                ? 'border-[#B58E24] text-[#0F2D56]'
-                : 'border-transparent text-[#4A5B78] hover:text-[#0F2D56]'
-            }`}
+            className={`pb-3 px-4 text-xs font-bold border-b-2 transition flex items-center gap-1.5 cursor-pointer ${activeMode === 'ai'
+              ? 'border-[#B58E24] text-[#0F2D56]'
+              : 'border-transparent text-[#4A5B78] hover:text-[#0F2D56]'
+              }`}
           >
             <span>✨</span>
             <span>Gemini AI Studio</span>
@@ -379,11 +378,10 @@ export default function TemplateImportModal({
           <button
             type="button"
             onClick={() => setActiveMode('json')}
-            className={`pb-3 px-4 text-xs font-bold border-b-2 transition flex items-center gap-1.5 cursor-pointer ${
-              activeMode === 'json'
-                ? 'border-[#B58E24] text-[#0F2D56]'
-                : 'border-transparent text-[#4A5B78] hover:text-[#0F2D56]'
-            }`}
+            className={`pb-3 px-4 text-xs font-bold border-b-2 transition flex items-center gap-1.5 cursor-pointer ${activeMode === 'json'
+              ? 'border-[#B58E24] text-[#0F2D56]'
+              : 'border-transparent text-[#4A5B78] hover:text-[#0F2D56]'
+              }`}
           >
             <span>📄</span>
             <span>JSON Manifest</span>
@@ -391,11 +389,10 @@ export default function TemplateImportModal({
           <button
             type="button"
             onClick={() => setActiveMode('form')}
-            className={`pb-3 px-4 text-xs font-bold border-b-2 transition flex items-center gap-1.5 cursor-pointer ${
-              activeMode === 'form'
-                ? 'border-[#B58E24] text-[#0F2D56]'
-                : 'border-transparent text-[#4A5B78] hover:text-[#0F2D56]'
-            }`}
+            className={`pb-3 px-4 text-xs font-bold border-b-2 transition flex items-center gap-1.5 cursor-pointer ${activeMode === 'form'
+              ? 'border-[#B58E24] text-[#0F2D56]'
+              : 'border-transparent text-[#4A5B78] hover:text-[#0F2D56]'
+              }`}
           >
             <span>✏️</span>
             <span>Manual Form</span>
@@ -549,33 +546,30 @@ export default function TemplateImportModal({
                     <button
                       type="button"
                       onClick={() => setActiveAiTab('design')}
-                      className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${
-                        activeAiTab === 'design'
-                          ? 'bg-[#F3E5AB]/65 text-[#8A6410] border border-[#D4AF37]/40'
-                          : 'text-[#4A5B78] hover:text-[#0F2D56]'
-                      }`}
+                      className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${activeAiTab === 'design'
+                        ? 'bg-[#F3E5AB]/65 text-[#8A6410] border border-[#D4AF37]/40'
+                        : 'text-[#4A5B78] hover:text-[#0F2D56]'
+                        }`}
                     >
                       🎨 Design &amp; Palette
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveAiTab('content')}
-                      className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${
-                        activeAiTab === 'content'
-                          ? 'bg-[#F3E5AB]/65 text-[#8A6410] border border-[#D4AF37]/40'
-                          : 'text-[#4A5B78] hover:text-[#0F2D56]'
-                      }`}
+                      className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${activeAiTab === 'content'
+                        ? 'bg-[#F3E5AB]/65 text-[#8A6410] border border-[#D4AF37]/40'
+                        : 'text-[#4A5B78] hover:text-[#0F2D56]'
+                        }`}
                     >
                       📅 Sample Itinerary
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveAiTab('json')}
-                      className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${
-                        activeAiTab === 'json'
-                          ? 'bg-[#F3E5AB]/65 text-[#8A6410] border border-[#D4AF37]/40'
-                          : 'text-[#4A5B78] hover:text-[#0F2D56]'
-                      }`}
+                      className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${activeAiTab === 'json'
+                        ? 'bg-[#F3E5AB]/65 text-[#8A6410] border border-[#D4AF37]/40'
+                        : 'text-[#4A5B78] hover:text-[#0F2D56]'
+                        }`}
                     >
                       💻 JSON Manifest
                     </button>

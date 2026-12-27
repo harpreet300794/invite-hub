@@ -21,6 +21,8 @@ import { isOriginAllowed } from '../config/cors';
 import {
   generateAccessToken,
   generateRefreshToken,
+  getRefreshExpiryDate,
+  hashRefreshToken,
   verifyAccessToken,
   verifyRefreshToken,
   verifyEmailVerificationToken,
@@ -42,6 +44,58 @@ const SIGNUP_OTP_RESEND_COOLDOWN_MS = 30_000;
 const MAX_OTP_VERIFY_ATTEMPTS = 5;
 const PASSWORD_RESET_TTL_MINUTES = 30;
 const PASSWORD_RESET_PURPOSE = 'PASSWORD_RESET';
+const REFRESH_COOKIE_NAME = 'ih_refresh';
+
+function isCookieOnlyTransport(req: Request): boolean {
+  return String(req.headers['x-auth-transport'] || '').toLowerCase() === 'cookie';
+}
+
+function setRefreshCookie(res: Response, token: string, expiresAt: Date): void {
+  const env = getEnvConfig();
+  res.cookie(REFRESH_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: env.NODE_ENV === 'production',
+    path: '/api/auth',
+    expires: expiresAt,
+  });
+}
+
+function clearRefreshCookie(res: Response): void {
+  const env = getEnvConfig();
+  res.clearCookie(REFRESH_COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: env.NODE_ENV === 'production',
+    path: '/api/auth',
+  });
+}
+
+async function issueSessionTokensAndCookie(
+  req: Request,
+  res: Response,
+  user: { id: string; email: string },
+  roleKey: string,
+  familyId?: string
+): Promise<{ accessToken: string; refreshToken?: string }> {
+  const accessToken = generateAccessToken({ userId: user.id, email: user.email, role: roleKey });
+  const refreshToken = generateRefreshToken({ userId: user.id, email: user.email, role: roleKey });
+  const expiresAt = getRefreshExpiryDate();
+  await withDbRetry(() =>
+    prisma.refreshSession.create({
+      data: {
+        userId: user.id,
+        familyId: familyId || crypto.randomUUID(),
+        tokenHash: hashRefreshToken(refreshToken),
+        userAgent: (req.get('user-agent') || '').slice(0, 500) || null,
+        ipAddress: (req.ip || '').slice(0, 64) || null,
+        expiresAt,
+      },
+    })
+  );
+  setRefreshCookie(res, refreshToken, expiresAt);
+  return isCookieOnlyTransport(req) ? { accessToken } : { accessToken, refreshToken };
+}
 
 export interface VerifiedGoogleIdentity {
   email: string;
@@ -233,7 +287,7 @@ router.post('/signup', async (req: Request, res: Response, next: NextFunction) =
         });
       }
 
-      // Unverified pending user: enforce cooldown & refresh details + OTP cleanly
+      // Unverified pending user: enforce cooldown & resend OTP WITHOUT overwriting existing passwordHash (prevents pre-hijack)
       const latestOtp = await prisma.authVerificationToken.findFirst({
         where: { userId: existingUser.id, purpose: { startsWith: SIGNUP_OTP_PREFIX } },
         orderBy: { createdAt: 'desc' },
@@ -249,16 +303,10 @@ router.post('/signup', async (req: Request, res: Response, next: NextFunction) =
         });
       }
 
-      const passwordHash = await bcrypt.hash(password, 12);
-      await prisma.user.update({
-        where: { id: existingUser.id },
-        data: { name, passwordHash },
-      });
-
       const otpDispatch = await issueSignupOtpTokenAndSend({
         userId: existingUser.id,
         email: existingUser.email,
-        name,
+        name: existingUser.name,
       });
 
       return res.status(200).json({
@@ -294,14 +342,12 @@ router.post('/signup', async (req: Request, res: Response, next: NextFunction) =
 
     if (!env.ENABLE_EMAIL_VERIFICATION) {
       const roleKey = resolveUserRoleKey(user.userRoles);
-      const accessToken = generateAccessToken({ userId: user.id, email: user.email, role: roleKey });
-      const refreshToken = generateRefreshToken({ userId: user.id, email: user.email, role: roleKey });
+      const tokens = await issueSessionTokensAndCookie(req, res, user, roleKey);
 
       return res.status(201).json({
         message: 'Account created successfully',
         user: formatUserResponse(user, roleKey),
-        accessToken,
-        refreshToken,
+        ...tokens,
       });
     }
 
@@ -322,8 +368,8 @@ router.post('/signup', async (req: Request, res: Response, next: NextFunction) =
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Validation error',
-        message: error.errors[0]?.message || 'Validation error',
-        details: error.errors,
+        message: error.issues[0]?.message || 'Validation error',
+        details: error.issues,
       });
     }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
@@ -375,55 +421,53 @@ router.post('/verify-signup-otp', async (req: Request, res: Response, next: Next
       });
     }
 
-    const tokenRecord = await prisma.authVerificationToken.findFirst({
-      where: {
-        userId: user.id,
-        purpose: { startsWith: SIGNUP_OTP_PREFIX },
-        usedAt: null,
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-
     const now = new Date();
-    if (!tokenRecord || tokenRecord.expiresAt <= now) {
-      return res.status(400).json({
-        error: 'OTP_EXPIRED',
-        message: 'Verification code has expired. Please request a new code.',
-      });
-    }
-
-    const attempts = parseOtpAttemptCount(tokenRecord.purpose);
-    if (attempts >= MAX_OTP_VERIFY_ATTEMPTS) {
-      await prisma.authVerificationToken.update({
-        where: { id: tokenRecord.id },
-        data: { usedAt: now },
-      });
-      return res.status(429).json({
-        error: 'OTP_ATTEMPTS_EXCEEDED',
-        message: 'Too many incorrect OTP attempts. Please request a new verification code.',
-      });
-    }
-
-    const candidateHash = hashSignupOtp(user.id, otp);
-    if (!verifyTimingSafeHex(tokenRecord.tokenHash, candidateHash)) {
-      const nextAttempts = attempts + 1;
-      const exhausted = nextAttempts >= MAX_OTP_VERIFY_ATTEMPTS;
-      await prisma.authVerificationToken.update({
-        where: { id: tokenRecord.id },
-        data: {
-          purpose: `${SIGNUP_OTP_PREFIX}${nextAttempts}`,
-          ...(exhausted ? { usedAt: now } : {}),
+    const otpCheck = await prisma.$transaction(async (tx) => {
+      const latest = await tx.authVerificationToken.findFirst({
+        where: {
+          userId: user.id,
+          purpose: { startsWith: SIGNUP_OTP_PREFIX },
+          usedAt: null,
         },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true },
       });
-      return res.status(exhausted ? 429 : 400).json({
-        error: exhausted ? 'OTP_ATTEMPTS_EXCEEDED' : 'INVALID_OTP',
-        message: exhausted
-          ? 'Too many incorrect attempts. Please request a new OTP code.'
-          : `Invalid verification code. ${MAX_OTP_VERIFY_ATTEMPTS - nextAttempts} attempt(s) remaining.`,
-      });
-    }
+      if (!latest) {
+        return { outcome: 'EXPIRED' as const };
+      }
 
-    const verifiedUser = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM auth_verification_tokens WHERE id = ${latest.id}::uuid FOR UPDATE`;
+      const locked = await tx.authVerificationToken.findUnique({ where: { id: latest.id } });
+      if (!locked || locked.usedAt || locked.expiresAt <= now) {
+        return { outcome: 'EXPIRED' as const };
+      }
+
+      const attempts = parseOtpAttemptCount(locked.purpose);
+      if (attempts >= MAX_OTP_VERIFY_ATTEMPTS) {
+        await tx.authVerificationToken.update({
+          where: { id: locked.id },
+          data: { usedAt: now },
+        });
+        return { outcome: 'EXCEEDED' as const };
+      }
+
+      const candidateHash = hashSignupOtp(user.id, otp);
+      if (!verifyTimingSafeHex(locked.tokenHash, candidateHash)) {
+        const nextAttempts = attempts + 1;
+        const exhausted = nextAttempts >= MAX_OTP_VERIFY_ATTEMPTS;
+        await tx.authVerificationToken.update({
+          where: { id: locked.id },
+          data: {
+            purpose: `${SIGNUP_OTP_PREFIX}${nextAttempts}`,
+            ...(exhausted ? { usedAt: now } : {}),
+          },
+        });
+        return {
+          outcome: exhausted ? ('EXCEEDED' as const) : ('INVALID' as const),
+          remaining: Math.max(0, MAX_OTP_VERIFY_ATTEMPTS - nextAttempts),
+        };
+      }
+
       await tx.authVerificationToken.updateMany({
         where: {
           userId: user.id,
@@ -433,39 +477,57 @@ router.post('/verify-signup-otp', async (req: Request, res: Response, next: Next
         data: { usedAt: now },
       });
 
-      return tx.user.update({
+      const updatedUser = await tx.user.update({
         where: { id: user.id },
         data: { emailVerifiedAt: now, lastLoginAt: now },
         include: {
           userRoles: { include: { role: { select: { key: true, isStaffRole: true } } } },
         },
       });
+      return { outcome: 'VERIFIED' as const, user: updatedUser };
     });
 
+    if (otpCheck.outcome === 'EXPIRED') {
+      return res.status(400).json({
+        error: 'OTP_EXPIRED',
+        message: 'Verification code has expired. Please request a new code.',
+      });
+    }
+    if (otpCheck.outcome === 'EXCEEDED') {
+      return res.status(429).json({
+        error: 'OTP_ATTEMPTS_EXCEEDED',
+        message: 'Too many incorrect OTP attempts. Please request a new verification code.',
+      });
+    }
+    if (otpCheck.outcome === 'INVALID') {
+      return res.status(400).json({
+        error: 'INVALID_OTP',
+        message: `Invalid verification code. ${otpCheck.remaining} attempt(s) remaining.`,
+      });
+    }
+
+    if (otpCheck.outcome !== 'VERIFIED' || !otpCheck.user) {
+      return res.status(400).json({
+        error: 'INVALID_OTP',
+        message: 'Verification failed. Please request a new verification code.',
+      });
+    }
+
+    const verifiedUser = otpCheck.user;
     const roleKey = resolveUserRoleKey(verifiedUser.userRoles);
-    const accessToken = generateAccessToken({
-      userId: verifiedUser.id,
-      email: verifiedUser.email,
-      role: roleKey,
-    });
-    const refreshToken = generateRefreshToken({
-      userId: verifiedUser.id,
-      email: verifiedUser.email,
-      role: roleKey,
-    });
+    const tokens = await issueSessionTokensAndCookie(req, res, verifiedUser, roleKey);
 
     res.json({
-      message: 'Email verified successfully. Welcome to InviteHub!',
+      message: 'Email verified successfully. Welcome to The Invite Studio!',
       user: formatUserResponse(verifiedUser, roleKey),
-      accessToken,
-      refreshToken,
+      ...tokens,
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Validation error',
-        message: error.errors[0]?.message || 'Validation error',
-        details: error.errors,
+        message: error.issues[0]?.message || 'Validation error',
+        details: error.issues,
       });
     }
     next(error);
@@ -534,8 +596,8 @@ router.post('/resend-signup-otp', async (req: Request, res: Response, next: Next
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Validation error',
-        message: error.errors[0]?.message || 'Validation error',
-        details: error.errors,
+        message: error.issues[0]?.message || 'Validation error',
+        details: error.issues,
       });
     }
     next(error);
@@ -642,21 +704,19 @@ router.post('/google', async (req: Request, res: Response, next: NextFunction) =
     }
 
     const roleKey = resolveUserRoleKey(user.userRoles);
-    const accessToken = generateAccessToken({ userId: user.id, email: user.email, role: roleKey });
-    const refreshToken = generateRefreshToken({ userId: user.id, email: user.email, role: roleKey });
+    const tokens = await issueSessionTokensAndCookie(req, res, user, roleKey);
 
     res.json({
       message: 'Signed in with Google successfully',
       user: formatUserResponse(user, roleKey),
-      accessToken,
-      refreshToken,
+      ...tokens,
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Validation error',
-        message: error.errors[0]?.message || 'Validation error',
-        details: error.errors,
+        message: error.issues[0]?.message || 'Validation error',
+        details: error.issues,
       });
     }
     next(error);
@@ -709,8 +769,7 @@ router.post('/login', async (req: Request, res: Response, next: NextFunction) =>
     }
 
     const roleKey = resolveUserRoleKey(user.userRoles);
-    const accessToken = generateAccessToken({ userId: user.id, email: user.email, role: roleKey });
-    const refreshToken = generateRefreshToken({ userId: user.id, email: user.email, role: roleKey });
+    const tokens = await issueSessionTokensAndCookie(req, res, user, roleKey);
 
     await withDbRetry(() =>
       prisma.user.update({
@@ -722,15 +781,14 @@ router.post('/login', async (req: Request, res: Response, next: NextFunction) =>
     res.json({
       message: 'Login successful',
       user: formatUserResponse(user, roleKey),
-      accessToken,
-      refreshToken,
+      ...tokens,
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Validation error',
-        message: error.errors[0]?.message || 'Validation error',
-        details: error.errors,
+        message: error.issues[0]?.message || 'Validation error',
+        details: error.issues,
       });
     }
     next(error);
@@ -739,64 +797,209 @@ router.post('/login', async (req: Request, res: Response, next: NextFunction) =>
 
 router.post('/refresh', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { refreshToken } = validateRequest(refreshSchema, req.body);
-    const payload = verifyRefreshToken(refreshToken);
+    const env = getEnvConfig();
+    if (!isOriginAllowed(req.headers.origin, env)) {
+      return res.status(403).json({
+        error: 'FORBIDDEN_ORIGIN',
+        message: 'Cross-origin refresh request blocked.',
+      });
+    }
 
-    const user = await withDbRetry(() =>
-      prisma.user.findUnique({
+    const cookieToken =
+      typeof req.cookies?.[REFRESH_COOKIE_NAME] === 'string'
+        ? req.cookies[REFRESH_COOKIE_NAME].trim()
+        : '';
+    const bodyToken =
+      typeof req.body?.refreshToken === 'string' ? req.body.refreshToken.trim() : '';
+    const rawRefreshToken = cookieToken || bodyToken;
+
+    if (!rawRefreshToken) {
+      clearRefreshCookie(res);
+      return res.status(401).json({
+        error: 'INVALID_TOKEN',
+        message: 'Refresh token is required.',
+      });
+    }
+
+    validateRequest(refreshSchema, { refreshToken: rawRefreshToken });
+    const payload = verifyRefreshToken(rawRefreshToken);
+    const incomingHash = hashRefreshToken(rawRefreshToken);
+    const now = new Date();
+
+    const rotation = await prisma.$transaction(async (tx) => {
+      const session = await tx.refreshSession.findUnique({
+        where: { tokenHash: incomingHash },
+      });
+
+      if (!session || session.userId !== payload.userId || session.expiresAt <= now) {
+        return { outcome: 'INVALID' as const };
+      }
+
+      if (session.revokedAt) {
+        // Reuse detected: revoke entire token family immediately
+        await tx.refreshSession.updateMany({
+          where: { familyId: session.familyId, revokedAt: null },
+          data: { revokedAt: now },
+        });
+        return { outcome: 'REUSED' as const };
+      }
+
+      const user = await tx.user.findUnique({
         where: { id: payload.userId },
         include: {
           userRoles: { include: { role: { select: { key: true, isStaffRole: true } } } },
         },
-      })
-    );
-
-    if (!user || user.deletedAt) {
-      return res.status(401).json({
-        error: 'Invalid token',
-        message: 'User not found.',
       });
-    }
 
-    if (user.status === 'SUSPENDED') {
+      if (!user || user.deletedAt) {
+        await tx.refreshSession.update({
+          where: { id: session.id },
+          data: { revokedAt: now },
+        });
+        return { outcome: 'INVALID' as const };
+      }
+
+      if (user.status === 'SUSPENDED') {
+        await tx.refreshSession.updateMany({
+          where: { userId: user.id, revokedAt: null },
+          data: { revokedAt: now },
+        });
+        return { outcome: 'SUSPENDED' as const };
+      }
+
+      const roleKey = resolveUserRoleKey(user.userRoles);
+      const nextRefreshToken = generateRefreshToken({
+        userId: user.id,
+        email: user.email,
+        role: roleKey,
+      });
+      const nextExpiresAt = getRefreshExpiryDate();
+      const nextSession = await tx.refreshSession.create({
+        data: {
+          userId: user.id,
+          familyId: session.familyId,
+          tokenHash: hashRefreshToken(nextRefreshToken),
+          userAgent: (req.get('user-agent') || '').slice(0, 500) || null,
+          ipAddress: (req.ip || '').slice(0, 64) || null,
+          expiresAt: nextExpiresAt,
+        },
+      });
+
+      const revokedPrev = await tx.refreshSession.updateMany({
+        where: { id: session.id, revokedAt: null },
+        data: { revokedAt: now, replacedBy: nextSession.id },
+      });
+      if (revokedPrev.count !== 1) {
+        await tx.refreshSession.updateMany({
+          where: { familyId: session.familyId, revokedAt: null },
+          data: { revokedAt: now },
+        });
+        return { outcome: 'REUSED' as const };
+      }
+
+      const accessToken = generateAccessToken({
+        userId: user.id,
+        email: user.email,
+        role: roleKey,
+      });
+
+      return {
+        outcome: 'OK' as const,
+        user,
+        roleKey,
+        accessToken,
+        nextRefreshToken,
+        nextExpiresAt,
+      };
+    });
+
+    if (rotation.outcome === 'SUSPENDED') {
+      clearRefreshCookie(res);
       return res.status(403).json({
         error: 'ACCOUNT_SUSPENDED',
         message: 'Your account has been suspended.',
       });
     }
 
-    const roleKey = resolveUserRoleKey(user.userRoles);
-    const accessToken = generateAccessToken({ userId: user.id, email: user.email, role: roleKey });
+    if (rotation.outcome !== 'OK') {
+      clearRefreshCookie(res);
+      return res.status(401).json({
+        error: rotation.outcome === 'REUSED' ? 'TOKEN_REVOKED' : 'Invalid token',
+        message:
+          rotation.outcome === 'REUSED'
+            ? 'Session expired or revoked. Please sign in again.'
+            : 'Invalid or expired refresh token.',
+      });
+    }
+
+    setRefreshCookie(res, rotation.nextRefreshToken, rotation.nextExpiresAt);
 
     res.json({
       message: 'Token refreshed successfully',
-      accessToken,
+      accessToken: rotation.accessToken,
+      user: formatUserResponse(rotation.user, rotation.roleKey),
+      ...(isCookieOnlyTransport(req) ? {} : { refreshToken: rotation.nextRefreshToken }),
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
+      clearRefreshCookie(res);
       return res.status(400).json({
         error: 'Validation error',
-        message: error.errors[0]?.message || 'Validation error',
-        details: error.errors,
+        message: error.issues[0]?.message || 'Validation error',
+        details: error.issues,
       });
     }
+    clearRefreshCookie(res);
     next(error);
   }
 });
 
 router.post('/logout', async (req: Request, res: Response, next: NextFunction) => {
   try {
+    const cookieToken =
+      typeof req.cookies?.[REFRESH_COOKIE_NAME] === 'string'
+        ? req.cookies[REFRESH_COOKIE_NAME].trim()
+        : '';
+    const bodyToken =
+      typeof req.body?.refreshToken === 'string' ? req.body.refreshToken.trim() : '';
+    const rawRefreshToken = cookieToken || bodyToken;
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+
+    if (!rawRefreshToken && (!authHeader || !authHeader.startsWith('Bearer '))) {
+      clearRefreshCookie(res);
       return res.status(401).json({
         error: 'Unauthorized',
         message: 'No access token provided.',
       });
     }
 
-    const token = authHeader.substring(7);
-    verifyAccessToken(token);
+    const now = new Date();
+    if (rawRefreshToken) {
+      const tokenHash = hashRefreshToken(rawRefreshToken);
+      const session = await prisma.refreshSession.findUnique({ where: { tokenHash } });
+      if (session && !session.revokedAt) {
+        await prisma.refreshSession.updateMany({
+          where: { familyId: session.familyId, revokedAt: null },
+          data: { revokedAt: now },
+        });
+      }
+    }
 
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        const payload = verifyAccessToken(authHeader.substring(7));
+        if (!rawRefreshToken && payload?.userId) {
+          await prisma.refreshSession.updateMany({
+            where: { userId: payload.userId, revokedAt: null },
+            data: { revokedAt: now },
+          });
+        }
+      } catch {
+        // Allow logout to succeed even if access token is already expired when cookie/refresh was revoked
+      }
+    }
+
+    clearRefreshCookie(res);
     res.json({ message: 'Logged out successfully' });
   } catch (error) {
     next(error);
@@ -815,8 +1018,8 @@ router.post('/verify-email', async (req: Request, res: Response, next: NextFunct
       },
     });
 
-    if (!user) {
-      return res.status(400).json({ error: 'Invalid token', message: 'User not found.' });
+    if (!user || user.deletedAt || user.status === 'SUSPENDED') {
+      return res.status(400).json({ error: 'Invalid token', message: 'User account is unavailable.' });
     }
 
     const updatedUser = await prisma.user.update({
@@ -832,8 +1035,8 @@ router.post('/verify-email', async (req: Request, res: Response, next: NextFunct
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Validation error',
-        message: error.errors[0]?.message || 'Validation error',
-        details: error.errors,
+        message: error.issues[0]?.message || 'Validation error',
+        details: error.issues,
       });
     }
     next(error);
@@ -922,8 +1125,8 @@ router.post('/forgot-password', async (req: Request, res: Response, next: NextFu
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Validation error',
-        message: error.errors[0]?.message || 'Validation error',
-        details: error.errors,
+        message: error.issues[0]?.message || 'Validation error',
+        details: error.issues,
       });
     }
     next(error);
@@ -962,7 +1165,13 @@ router.post('/reset-password', async (req: Request, res: Response, next: NextFun
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
-    await prisma.$transaction(async (tx) => {
+    const consumed = await prisma.$transaction(async (tx) => {
+      const marked = await tx.authVerificationToken.updateMany({
+        where: { id: tokenRecord.id, usedAt: null, expiresAt: { gt: now } },
+        data: { usedAt: now },
+      });
+      if (marked.count !== 1) return false;
+
       await tx.user.update({
         where: { id: user.id },
         data: {
@@ -971,17 +1180,21 @@ router.post('/reset-password', async (req: Request, res: Response, next: NextFun
         },
       });
 
-      await tx.authVerificationToken.update({
-        where: { id: tokenRecord.id },
-        data: { usedAt: now },
-      });
-
       await tx.refreshSession.updateMany({
         where: { userId: user.id, revokedAt: null },
         data: { revokedAt: now },
       });
+      return true;
     });
 
+    if (!consumed) {
+      return res.status(400).json({
+        error: 'INVALID_OR_EXPIRED_RESET_TOKEN',
+        message: 'This password reset link is invalid or has expired. Please request a new one.',
+      });
+    }
+
+    clearRefreshCookie(res);
     res.json({
       message: 'Password reset successfully. Please sign in with your new password.',
     });
@@ -989,8 +1202,8 @@ router.post('/reset-password', async (req: Request, res: Response, next: NextFun
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Validation error',
-        message: error.errors[0]?.message || 'Validation error',
-        details: error.errors,
+        message: error.issues[0]?.message || 'Validation error',
+        details: error.issues,
       });
     }
     next(error);

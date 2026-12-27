@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { formatMinorCurrency, type SupportedCurrency } from '@invitehub/shared';
 import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -173,7 +173,7 @@ export default function PaymentModal({
   const { user } = useAuth();
   const [resolvedThemeId, setResolvedThemeId] = useState<string>(propThemeId || '');
   const [quote, setQuote] = useState<PricingQuote | null>(null);
-  const [checkoutMode, setCheckoutMode] = useState<'razorpay' | 'simulated' | 'disabled'>('simulated');
+  const [checkoutMode, setCheckoutMode] = useState<'razorpay' | 'simulated' | 'disabled'>('disabled');
   const [razorpayTestMode, setRazorpayTestMode] = useState(false);
   const [loadingQuote, setLoadingQuote] = useState(false);
 
@@ -197,9 +197,12 @@ export default function PaymentModal({
   const [cardName, setCardName] = useState('');
   const [upiId, setUpiId] = useState('');
 
+  const quoteSeqRef = useRef(0);
+
   const fetchAuthoritativeQuote = useCallback(
     async (couponToTry: string | null, fallbackOnInvalid = false): Promise<boolean> => {
       if (!invitationId) return false;
+      const reqSeq = ++quoteSeqRef.current;
       setLoadingQuote(true);
       setError('');
       setCouponError('');
@@ -207,6 +210,7 @@ export default function PaymentModal({
         let targetThemeId = propThemeId || resolvedThemeId;
         if (!targetThemeId) {
           const invRes = await api.get(`/api/host/invitations/${invitationId}`);
+          if (reqSeq !== quoteSeqRef.current) return false;
           targetThemeId =
             invRes.data?.invitation?.draftThemeId ||
             invRes.data?.invitation?.themeId ||
@@ -225,6 +229,7 @@ export default function PaymentModal({
           currency: 'INR',
           couponCode: couponToTry || undefined,
         });
+        if (reqSeq !== quoteSeqRef.current) return false;
 
         const nextQuote: PricingQuote = quoteRes.data.quote;
         setQuote(nextQuote);
@@ -275,7 +280,9 @@ export default function PaymentModal({
         }
         return false;
       } finally {
-        setLoadingQuote(false);
+        if (reqSeq === quoteSeqRef.current) {
+          setLoadingQuote(false);
+        }
       }
     },
     [invitationId, propThemeId, resolvedThemeId]
@@ -299,6 +306,15 @@ export default function PaymentModal({
       void fetchAuthoritativeQuote(null);
     }
   }, [isOpen, invitationId, propThemeId]);
+
+  useEffect(() => {
+    if (!isOpen || isProcessing) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, isProcessing, onClose]);
 
   if (!isOpen) return null;
 
@@ -515,9 +531,13 @@ export default function PaymentModal({
   };
 
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(publicUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 3000);
+    navigator.clipboard
+      ?.writeText(publicUrl)
+      .then(() => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 3000);
+      })
+      .catch(() => setError('Unable to copy link automatically. Please copy manually.'));
   };
 
   const discountTotalMinor = quote
@@ -594,11 +614,12 @@ export default function PaymentModal({
               </div>
 
               <div className="p-4 bg-[#FAF9F6] border border-[#D4AF37]/40 rounded-2xl text-left">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#B58E24] mb-1.5">
+                <label htmlFor="payment-public-invite-link" className="block text-[11px] font-bold uppercase tracking-wider text-[#B58E24] mb-1.5">
                   Your Public Shareable Invitation Link:
                 </label>
                 <div className="flex items-center gap-2">
                   <input
+                    id="payment-public-invite-link"
                     type="text"
                     readOnly
                     value={publicUrl}
@@ -802,10 +823,10 @@ export default function PaymentModal({
                 <div className="p-4 bg-[#F3E5AB]/30 border border-[#D4AF37]/45 rounded-2xl text-xs text-[#0F2D56] space-y-1.5">
                   <div className="font-bold text-[#8A6410] flex items-center gap-1.5">
                     <span>⚠️</span>
-                    <span>Demo Payment Disabled in Production</span>
+                    <span>Online Payments Temporarily Unavailable</span>
                   </div>
                   <p className="text-[#4A5B78] leading-relaxed">
-                    Simulated Demo Card / UPI checkout is only active in development mode. To publish in Production without live Razorpay keys, apply a <strong className="text-[#0F2D56]">100% Promo Coupon</strong> above, or configure Razorpay keys on the server.
+                    Checkout is temporarily unavailable right now. Please apply an eligible <strong className="text-[#0F2D56]">Promo Coupon</strong> above or contact our studio team via WhatsApp or email for assistance.
                   </p>
                 </div>
               )}

@@ -36,11 +36,20 @@ export function buildSafeDatabaseUrl(
       parsed.searchParams.set('connect_timeout', '15');
     }
     if (parsed.hostname.includes('pooler.supabase.com')) {
+      const effectivePort = parsed.port || '5432';
       if (!parsed.searchParams.has('connection_limit')) {
         parsed.searchParams.set('connection_limit', String(defaultPoolerConnectionLimit));
       }
-      if (parsed.port === '6543' && !parsed.searchParams.has('pgbouncer')) {
+      if (effectivePort === '6543' && !parsed.searchParams.has('pgbouncer')) {
         parsed.searchParams.set('pgbouncer', 'true');
+      }
+      if (
+        effectivePort === '5432' &&
+        (process.env.VERCEL || process.env.NODE_ENV === 'production')
+      ) {
+        console.warn(
+          '[DB] Supabase pooler is configured on session-mode port 5432 (low client cap). Switch runtime DATABASE_URL to transaction pooler port 6543 with ?pgbouncer=true&connection_limit=1.'
+        );
       }
     }
     return parsed.toString();

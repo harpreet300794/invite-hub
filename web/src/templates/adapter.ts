@@ -1,4 +1,5 @@
 import { resolveMusicUrlWithDefault } from '@invitehub/shared';
+import { safeHref } from './common/invitationRuntime';
 
 export interface TemplateCouple {
   groom: string;
@@ -279,7 +280,7 @@ export function adaptInvitationToTemplateData(input: AdaptInvitationInput): Temp
 
       const venueStr = e.venueName || e.venue || 'Celebration Venue';
       const addressStr = e.venueAddress ?? e.address ?? undefined;
-      const mapStr = e.mapLink || e.mapUrl || '#';
+      const mapStr = safeHref(e.mapLink || e.mapUrl);
 
       return {
         id: e.id,
@@ -464,7 +465,7 @@ export function adaptInvitationToTemplateData(input: AdaptInvitationInput): Temp
     mediaAssets: input.mediaAssets || undefined,
     isPreview: Boolean(input.isPreview),
     previewWatermark: input.previewWatermark ?? null,
-    platformBrandName: input.platformBrandName || 'InviteHub',
+    platformBrandName: input.platformBrandName || 'The Invite Studio',
     unlockedHousehold: input.unlockedHousehold ?? null,
     formChallengeToken: input.formChallengeToken ?? null,
     onRefreshPublicData: input.onRefreshPublicData,

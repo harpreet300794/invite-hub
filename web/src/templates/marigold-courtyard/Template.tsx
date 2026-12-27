@@ -561,7 +561,7 @@ export default function MarigoldCourtyardTemplate({ data }: TemplateProps) {
                   {/* Actions */}
                   <div className="flex items-center space-x-2 pt-2">
                     <a
-                      href={event.mapUrl && event.mapUrl !== '#' ? event.mapUrl : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue} ${event.address || ''}`)}`}
+                      href={safeHref(event.mapUrl) !== '#' ? safeHref(event.mapUrl) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue} ${event.address || ''}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex-1 py-2.5 px-3 bg-[#ea580c] hover:bg-[#c2410c] text-white rounded-xl text-xs font-sans font-bold text-center tracking-wide transition shadow-xs"
@@ -651,7 +651,7 @@ export default function MarigoldCourtyardTemplate({ data }: TemplateProps) {
 
             <div className="flex justify-center gap-3">
               <a
-                href={mainEvent.mapUrl && mainEvent.mapUrl !== '#' ? mainEvent.mapUrl : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mainEvent.venue} ${mainEvent.address || ''}`)}`}
+                href={safeHref(mainEvent.mapUrl) !== '#' ? safeHref(mainEvent.mapUrl) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mainEvent.venue} ${mainEvent.address || ''}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3 bg-gradient-to-r from-[#ea580c] to-[#d97706] text-white font-sans font-bold text-xs uppercase tracking-wider rounded-2xl shadow-md hover:scale-[1.02] transition"
@@ -688,7 +688,7 @@ export default function MarigoldCourtyardTemplate({ data }: TemplateProps) {
           />
           <div className="h-px w-20 bg-[#fed7aa]/30 mx-auto mb-6" />
           <p className="text-[11px] font-sans uppercase tracking-widest text-[#fed7aa]/60">
-            Powered with joy by InviteHub
+            Powered with joy by The Invite Studio
           </p>
         </div>
       </footer>

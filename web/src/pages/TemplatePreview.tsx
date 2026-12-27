@@ -2307,7 +2307,7 @@ export default function TemplatePreview() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, loading: authLoading } = useAuth();
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [dbTheme, setDbTheme] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -2397,12 +2397,12 @@ export default function TemplatePreview() {
     }
   };
 
-  // If accessed directly via /templates/:slug/use, trigger invitation flow
+  // If accessed directly via /templates/:slug/use, wait for auth bootstrap before redirecting
   useEffect(() => {
-    if (window.location.pathname.endsWith('/use') && slug && templateDef) {
+    if (!authLoading && window.location.pathname.endsWith('/use') && slug && templateDef) {
       handleUseTemplate();
     }
-  }, [slug, templateDef, isAuthenticated]);
+  }, [authLoading, slug, templateDef, isAuthenticated]);
 
   if (loading) {
     return (
@@ -2714,7 +2714,7 @@ export default function TemplatePreview() {
         <div className="max-w-7xl mx-auto px-4 py-3.5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 sm:gap-2 min-w-0 text-xs sm:text-sm">
+              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 sm:gap-2 min-w-0 text-xs sm:text-sm overflow-hidden">
                 <Link
                   to="/templates"
                   className="text-[#0F2D56]/75 hover:text-[#B58E24] transition font-semibold shrink-0"
@@ -2723,10 +2723,10 @@ export default function TemplatePreview() {
                 </Link>
                 {breadcrumbCategory && (
                   <>
-                    <span className="text-[#D4AF37] shrink-0" aria-hidden="true">›</span>
+                    <span className="hidden sm:inline text-[#D4AF37] shrink-0" aria-hidden="true">›</span>
                     <Link
                       to={`/templates?category=${encodeURIComponent(breadcrumbCategory)}`}
-                      className="text-[#0F2D56]/75 hover:text-[#B58E24] transition font-semibold shrink-0"
+                      className="hidden sm:inline text-[#0F2D56]/75 hover:text-[#B58E24] transition font-semibold shrink-0"
                     >
                       {breadcrumbCategoryLabel}
                     </Link>
@@ -2742,39 +2742,47 @@ export default function TemplatePreview() {
               </p>
             </div>
 
-            <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
+            <div className="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
               {/* View Mode Toggle */}
-              <div className="flex items-center space-x-1 bg-[#F4F1EA] border border-[#D4AF37]/35 rounded-full p-1 text-xs sm:text-sm">
+              <div className="flex items-center space-x-0.5 sm:space-x-1 bg-[#F4F1EA] border border-[#D4AF37]/35 rounded-full p-0.5 sm:p-1 text-xs sm:text-sm">
                 <button
+                  type="button"
+                  aria-label="Desktop preview"
+                  aria-pressed={viewMode === 'desktop'}
                   onClick={() => setViewMode('desktop')}
-                  className={`px-3 sm:px-4 py-1.5 rounded-full font-semibold transition cursor-pointer ${
+                  className={`px-2.5 sm:px-4 py-1.5 rounded-full font-semibold transition cursor-pointer ${
                     viewMode === 'desktop'
                       ? 'bg-[#0F2D56] text-[#F3E5AB] shadow-sm'
                       : 'text-[#0F2D56]/70 hover:text-[#0F2D56]'
                   }`}
                 >
                   <span className="hidden md:inline">Desktop</span>
-                  <span className="md:hidden">💻</span>
+                  <span className="md:hidden" aria-hidden="true">💻</span>
                 </button>
                 <button
+                  type="button"
+                  aria-label="Mobile preview"
+                  aria-pressed={viewMode === 'mobile'}
                   onClick={() => setViewMode('mobile')}
-                  className={`px-3 sm:px-4 py-1.5 rounded-full font-semibold transition cursor-pointer ${
+                  className={`px-2.5 sm:px-4 py-1.5 rounded-full font-semibold transition cursor-pointer ${
                     viewMode === 'mobile'
                       ? 'bg-[#0F2D56] text-[#F3E5AB] shadow-sm'
                       : 'text-[#0F2D56]/70 hover:text-[#0F2D56]'
                   }`}
                 >
                   <span className="hidden md:inline">Mobile</span>
-                  <span className="md:hidden">📱</span>
+                  <span className="md:hidden" aria-hidden="true">📱</span>
                 </button>
               </div>
 
               {/* Use Template Button */}
               <button
+                type="button"
                 onClick={handleUseTemplate}
-                className="px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-[#DFBA52] via-[#D4AF37] to-[#B58E24] text-[#0F2D56] text-xs sm:text-sm font-bold hover:brightness-105 transition shadow-gold-soft border border-[#F3E5AB] cursor-pointer whitespace-nowrap"
+                className="px-3 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-[#DFBA52] via-[#D4AF37] to-[#B58E24] text-[#0F2D56] text-xs sm:text-sm font-bold hover:brightness-105 transition shadow-gold-soft border border-[#F3E5AB] cursor-pointer whitespace-nowrap"
               >
-                Use Template
+                <span className="sm:hidden">Use</span>
+                <span className="hidden sm:inline">Use Template</span>
               </button>
             </div>
           </div>

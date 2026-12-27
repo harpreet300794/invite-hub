@@ -20,8 +20,17 @@ class AmbientPlayer {
   private oscillators: OscillatorNode[] = [];
   private gainNode: GainNode | null = null;
   private audioElement: HTMLAudioElement | null = null;
+  private stopTimerId: number | null = null;
+
+  private clearStopTimer() {
+    if (this.stopTimerId !== null) {
+      window.clearTimeout(this.stopTimerId);
+      this.stopTimerId = null;
+    }
+  }
 
   public play(style: AmbientMusicStyle, customUrl?: string) {
+    this.clearStopTimer();
     if (this.isPlaying) return;
 
     const cleanUrl = typeof customUrl === 'string' ? customUrl.trim() : '';
@@ -40,10 +49,21 @@ class AmbientPlayer {
           this.audioElement = new Audio(cleanUrl);
           this.audioElement.loop = true;
         }
-        this.audioElement.play().catch(() => {});
-        this.isPlaying = true;
+        const element = this.audioElement;
+        const playPromise = element.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          this.isPlaying = true;
+          playPromise.catch(() => {
+            if (this.audioElement === element) {
+              this.isPlaying = false;
+            }
+          });
+        } else {
+          this.isPlaying = true;
+        }
         return;
       } catch {
+        this.isPlaying = false;
         // Fall back to Web Audio
       }
     }
@@ -51,7 +71,9 @@ class AmbientPlayer {
     try {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       if (!AudioCtx) return;
-      this.ctx = new AudioCtx();
+      if (!this.ctx || this.ctx.state === 'closed') {
+        this.ctx = new AudioCtx();
+      }
 
       if (this.ctx.state === 'suspended') {
         this.ctx.resume();
@@ -122,20 +144,28 @@ class AmbientPlayer {
 
     if (this.gainNode && this.ctx) {
       try {
-        this.gainNode.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.8);
-        setTimeout(() => {
-          this.oscillators.forEach(osc => {
+        const ctxToClose = this.ctx;
+        const oscsToStop = this.oscillators;
+        this.gainNode.gain.exponentialRampToValueAtTime(0.0001, ctxToClose.currentTime + 0.8);
+        this.clearStopTimer();
+        this.stopTimerId = window.setTimeout(() => {
+          this.stopTimerId = null;
+          oscsToStop.forEach(osc => {
             try {
               osc.stop();
               osc.disconnect();
             } catch {}
           });
-          this.oscillators = [];
-          if (this.ctx && this.ctx.state !== 'closed') {
-            this.ctx.close().catch(() => {});
+          if (this.oscillators === oscsToStop) {
+            this.oscillators = [];
           }
-          this.ctx = null;
-          this.gainNode = null;
+          if (ctxToClose.state !== 'closed') {
+            ctxToClose.close().catch(() => {});
+          }
+          if (this.ctx === ctxToClose) {
+            this.ctx = null;
+            this.gainNode = null;
+          }
         }, 850);
       } catch {
         this.oscillators = [];

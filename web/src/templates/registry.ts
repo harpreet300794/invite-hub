@@ -119,7 +119,7 @@ export const TEMPLATE_DEFINITIONS: Record<string, TemplateDefinition> = {
     themeId: '9a4f3b20-1c8d-4e7a-9b52-8c6d1e0f4a10',
     name: 'Royal Jaipur (Master Wedding)',
     category: 'wedding',
-    description: 'Master full-featured royal wedding suite reflecting all InviteHub fields, preset themes, bilingual UI, interactive timeline, gallery albums, audio/video, RSVP, and guestbook',
+    description: 'Master full-featured royal wedding suite reflecting all The Invite Studio fields, preset themes, bilingual UI, interactive timeline, gallery albums, audio/video, RSVP, and guestbook',
     component: RoyalJaipur,
   },
   'udaipur-editorial': {

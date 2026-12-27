@@ -414,11 +414,13 @@ export default function Dashboard() {
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  navigator.clipboard.writeText(
-                                    `${window.location.origin}/i/${invitation.slug}`
-                                  );
-                                  setCopiedSlug(invitation.slug);
-                                  setTimeout(() => setCopiedSlug(null), 2500);
+                                  navigator.clipboard
+                                    ?.writeText(`${window.location.origin}/i/${invitation.slug}`)
+                                    .then(() => {
+                                      setCopiedSlug(invitation.slug);
+                                      window.setTimeout(() => setCopiedSlug(null), 2500);
+                                    })
+                                    .catch(() => {});
                                 }}
                                 className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-950 font-sans font-bold ml-1 hover:underline cursor-pointer"
                               >

@@ -1,6 +1,7 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { isAdminRole, isPartnerRole } from '@invitehub/shared';
+import { useAuth, type User } from '../contexts/AuthContext';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import AuthLayout from '../components/AuthLayout';
 
@@ -34,7 +35,15 @@ export default function Signup() {
     return () => window.clearInterval(timer);
   }, [resendCooldown]);
 
-  const navigateAfterAuth = () => {
+  const navigateAfterAuth = (loggedInUser?: User | null) => {
+    if (loggedInUser && isPartnerRole(loggedInUser.role)) {
+      navigate('/partner/dashboard', { replace: true });
+      return;
+    }
+    if (loggedInUser && isAdminRole(loggedInUser.role)) {
+      navigate('/admin/dashboard', { replace: true });
+      return;
+    }
     const hasPreselectedTemplate = sessionStorage.getItem('selectedTemplate');
     if (hasPreselectedTemplate) {
       navigate('/invitations/new', { replace: true });
@@ -260,7 +269,7 @@ export default function Signup() {
             mode="signup_with"
             dividerLabel="or verify with Email OTP"
             disabled={loading}
-            onSuccess={() => navigateAfterAuth()}
+            onSuccess={(loggedInUser) => navigateAfterAuth(loggedInUser)}
             onError={(msg) => setError(msg)}
           />
 

@@ -71,6 +71,11 @@ before(async () => {
 
   process.env.NODE_ENV = 'test';
   process.env.SKIP_DOTENV = '1';
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  delete process.env.SUPABASE_KEY;
+  delete process.env.CLOUDINARY_CLOUD_NAME;
+  delete process.env.CLOUDINARY_UPLOAD_PRESET;
   process.env.DATABASE_URL = TEST_DB_URL;
   process.env.DIRECT_URL = TEST_DB_URL;
   process.env.JWT_SECRET = STRONG_ACCESS;

@@ -60,7 +60,8 @@ function paragraphs(s?: string): string[] {
 }
 
 function directionsUrl(e: TemplateEvent): string | null {
-  if (clean(e.mapLink)) return clean(e.mapLink);
+  const safe = safeHref(clean(e.mapLink));
+  if (safe !== '#') return safe;
   const q = [clean(e.venueName), clean(e.venueAddress)].filter(Boolean).join(', ');
   return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null;
 }

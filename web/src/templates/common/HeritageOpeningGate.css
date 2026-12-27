@@ -153,17 +153,20 @@
 .hg-mode-video .hg-proclamation {
   z-index: 10;
   opacity: 0;
+  visibility: hidden;
   transform: translateY(12px);
   transition: opacity 0.72s ease 0.1s, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
 }
 
 .hg-mode-video.is-opening:not(.is-revealed) .hg-proclamation {
   opacity: 0;
+  visibility: hidden;
   transform: translateY(12px);
 }
 
 .hg-mode-video.is-revealed .hg-proclamation {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0);
 }
 
@@ -226,6 +229,7 @@
   padding: calc(var(--hg-stage-w, 400px) * 0.02);
   border-radius: 16px;
   opacity: 0;
+  visibility: hidden;
   transform: translateY(12px);
   pointer-events: none;
   transition: opacity 0.72s ease 1.32s, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.32s;
@@ -251,6 +255,7 @@
 
 .hg-gate.is-opening .hg-proclamation {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0);
 }
 
@@ -462,8 +467,9 @@
   opacity: 1;
 }
 
-/* Wax-Sealed Envelope Mechanics */
-.hg-layer-env-closed-bg {
+/* Wax-Sealed Envelope & Closed Doors Backdrop Mechanics */
+.hg-layer-env-closed-bg,
+.hg-layer-doors-closed-bg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -475,6 +481,8 @@
   transition: opacity 0.28s ease;
 }
 
+.hg-layer-doors-closed-bg.is-faded,
+.hg-gate.is-opening .hg-layer-doors-closed-bg,
 .hg-gate.is-opening .hg-layer-env-closed-bg {
   opacity: 0;
 }

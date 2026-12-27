@@ -20,7 +20,6 @@
     "typecheck": "node ../../server/node_modules/typescript/bin/tsc -p tsconfig.types.json --noEmit"
   },
   "dependencies": {
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   }
 }
-

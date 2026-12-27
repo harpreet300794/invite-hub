@@ -117,7 +117,7 @@ export default function RoyalJaipurTemplate({ data }: { data: TemplateData }) {
   const custom = (data.customFieldsJson || {}) as Record<string, any>;
   const previewMode = Boolean(data.isPreview);
   const lang = getNormalizedLanguage(data.language || custom.settings?.language);
-  const brandName = (data.platformBrandName || custom.platform?.brand_name || 'InviteHub').trim() || 'InviteHub';
+  const brandName = (data.platformBrandName || custom.platform?.brand_name || 'The Invite Studio').trim() || 'The Invite Studio';
   const defaultTimezone = (data.timezone || custom.settings?.timezone || 'Asia/Kolkata').trim() || 'Asia/Kolkata';
 
   const heroCfg = (custom.hero || {}) as Record<string, any>;

@@ -9,6 +9,7 @@ import { uploadMedia } from './storage';
 import { validateUploadedMedia } from './mediaValidation';
 
 const execFileAsync = promisify(execFile);
+const SHARP_MAX_INPUT_PIXELS = 40_000_000; // 40 MP cap to protect serverless RAM against decompression bombs
 
 export interface MediaVariantRecord {
   url: string;
@@ -94,12 +95,18 @@ export async function prepareImageUploadArtifacts(input: {
     }
 > {
   const isGif = input.mimeType === 'image/gif';
-  const meta = await sharp(input.buffer, { animated: isGif }).metadata();
+  const meta = await sharp(input.buffer, {
+    animated: isGif,
+    limitInputPixels: SHARP_MAX_INPUT_PIXELS,
+  }).metadata();
   const isAnimatedGif = isGif && (meta.pages ?? 1) > 1;
 
   if (isAnimatedGif) {
     // Synchronous poster extraction from first frame (strips all metadata)
-    const posterBuf = await sharp(input.buffer, { page: 0 })
+    const posterBuf = await sharp(input.buffer, {
+      page: 0,
+      limitInputPixels: SHARP_MAX_INPUT_PIXELS,
+    })
       .rotate()
       .resize({ width: 1200, withoutEnlargement: true })
       .jpeg({ quality: 84 })
@@ -130,19 +137,19 @@ export async function prepareImageUploadArtifacts(input: {
   }
 
   // Static raster image: `.rotate()` applies EXIF orientation then omits all EXIF/GPS/XMP metadata
-  const thumbOut = await sharp(input.buffer)
+  const thumbOut = await sharp(input.buffer, { limitInputPixels: SHARP_MAX_INPUT_PIXELS })
     .rotate()
     .resize({ width: 400, withoutEnlargement: true })
     .webp({ quality: 80 })
     .toBuffer({ resolveWithObject: true });
 
-  const displayOut = await sharp(input.buffer)
+  const displayOut = await sharp(input.buffer, { limitInputPixels: SHARP_MAX_INPUT_PIXELS })
     .rotate()
     .resize({ width: 1600, withoutEnlargement: true })
     .webp({ quality: 82 })
     .toBuffer({ resolveWithObject: true });
 
-  const ogOut = await sharp(input.buffer)
+  const ogOut = await sharp(input.buffer, { limitInputPixels: SHARP_MAX_INPUT_PIXELS })
     .rotate()
     .resize({ width: 1200, height: 630, fit: 'cover', position: 'centre' })
     .jpeg({ quality: 84 })

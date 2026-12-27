@@ -171,7 +171,7 @@ export async function refineAdminPrompt(
   category: string = 'wedding'
 ): Promise<RefinePromptResult> {
   try {
-    const prompt = `You are a world-class luxury digital invitation art director and UI/UX design expert for InviteHub.
+    const prompt = `You are a world-class luxury digital invitation art director and UI/UX design expert for The Invite Studio.
 The administrator wants to create a new invitation template with this raw idea:
 "${rawPrompt}"
 (Event Category: "${category}")
@@ -207,7 +207,7 @@ export async function generateTemplateFromRefinedPrompt(
 ): Promise<{ template: GeneratedTemplateSpec; refinedPrompt: string; isFallback?: boolean }> {
   try {
     const isSingleCelebrant = !['wedding', 'engagement', 'anniversary'].includes(category.toLowerCase());
-    const prompt = `You are the lead architect of the InviteHub Digital Invitation platform.
+    const prompt = `You are the lead architect of The Invite Studio Digital Invitation platform.
 Based on this design brief:
 "${refinedPrompt}"
 (Original User Idea: "${originalPrompt}", Category: "${category}")
@@ -227,7 +227,7 @@ IMPORTANT RULES FOR CATEGORY "${category}":
 - If Category is "party": Set "groom" to Party Name or Host. "bride" MUST BE an empty string "". Tagline must be party vibe. Recommended archetypes: MidnightSoireeTemplate, CoastalPearlTemplate, ArtDecoNoirTemplate.
 - If Category is "wedding", "engagement", or "anniversary": Set "groom" to Partner 1 and "bride" to Partner 2.
 
-Generate a complete, fully functional, production-ready InviteHub theme manifest JSON object conforming strictly to this format:
+Generate a complete, fully functional, production-ready theme manifest JSON object for The Invite Studio conforming strictly to this format:
 
 {
   "name": "Evocative Theme Name matching the user's exact theme and culture",
@@ -313,7 +313,7 @@ export async function adjustTemplateWithFeedback(
   feedback: string
 ): Promise<{ updatedTemplate: GeneratedTemplateSpec; changesSummary: string }> {
   try {
-    const prompt = `You are a digital invitation design assistant for InviteHub.
+    const prompt = `You are a digital invitation design assistant for The Invite Studio.
 The administrator wants adjustments made to this existing template manifest:
 
 Current Template:

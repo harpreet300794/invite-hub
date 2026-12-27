@@ -17,6 +17,7 @@ import {
   normalizeOccasionKey,
   normalizeSlug,
   ROYAL_WEDDING_DEFAULT_PRESETS,
+  safeUrlSchema,
   SUPPORTED_INVITATION_LANGUAGES,
   TEMPLATE_TO_VISIBILITY_MAP,
   TEMPLATE_VISIBILITY_MODES,
@@ -298,7 +299,7 @@ router.post('/', requireHostAccess, async (req: Request, res: Response, next: Ne
       return res.status(400).json({
         error: 'VALIDATION_ERROR',
         message: 'Invalid input data',
-        details: error.errors.map((e) => ({ field: e.path.join('.'), message: e.message })),
+        details: error.issues.map((e) => ({ field: e.path.join('.'), message: e.message })),
       });
     }
     next(error);
@@ -430,10 +431,10 @@ const eventSchema = z.object({
   venueCity: z.string().max(100).optional().nullable(),
   venueAreaPublic: z.string().max(200).optional().nullable(),
   hideFullAddressUntilRsvp: z.boolean().optional().default(false),
-  mapLink: z.string().optional().nullable(),
+  mapLink: safeUrlSchema(1000),
   dressCode: z.string().optional().nullable(),
   eventArtwork: z.string().max(32).optional().default('wedding'),
-  posterImageUrl: z.string().max(1000).optional().nullable(),
+  posterImageUrl: safeUrlSchema(1000),
   rsvpRequiredForEvent: z.boolean().optional().default(true),
   showEvent: z.boolean().optional().default(true),
   orderIndex: z.number().int().optional(),
@@ -447,8 +448,8 @@ const updateInvitationSchema = z.object({
   welcomeMessage: z.string().optional().nullable(),
   storyContent: z.string().optional().nullable(),
   familyInfo: z.string().optional().nullable(),
-  musicUrl: z.string().optional().nullable(),
-  heroImageUrl: z.string().optional().nullable(),
+  musicUrl: safeUrlSchema(1000),
+  heroImageUrl: safeUrlSchema(1000),
   themeId: z.string().uuid().optional(),
   themePresetKey: z.string().max(64).optional(),
   language: z.enum(SUPPORTED_INVITATION_LANGUAGES).optional(),
@@ -457,7 +458,7 @@ const updateInvitationSchema = z.object({
   allowSearchIndexing: z.boolean().optional(),
   rsvpDeadline: z.string().optional().nullable(),
   maxTotalGuests: z.number().int().positive().nullable().optional(),
-  customFieldsJson: z.record(z.unknown()).optional(),
+  customFieldsJson: z.record(z.string(), z.unknown()).optional(),
   events: z.array(eventSchema).optional(),
 });
 
@@ -705,6 +706,25 @@ router.put('/:id', requireHostAccess, async (req: Request, res: Response, next: 
       nextPasscodeHash = await bcrypt.hash(password.trim(), 12);
     } else if (nextVisibilityMode && nextVisibilityMode !== 'PASSCODE_PROTECTED') {
       nextPasscodeHash = null;
+    }
+
+    if (themeId && themeId !== existing.draftThemeId) {
+      const targetTheme = await prisma.theme.findFirst({
+        where: {
+          id: themeId,
+          deletedAt: null,
+          ...(existing.publishedThemeId !== themeId
+            ? { availability: TemplateAvailability.AVAILABLE }
+            : {}),
+        },
+        select: { id: true },
+      });
+      if (!targetTheme) {
+        return res.status(404).json({
+          error: 'THEME_UNAVAILABLE',
+          message: 'Selected template theme is not available.',
+        });
+      }
     }
 
     const updated = await prisma.$transaction(async (tx) => {
@@ -990,12 +1010,19 @@ router.post('/:id/checkout/capture', requireHostAccess, async (req: Request, res
       if (!env.RAZORPAY_KEY_SECRET) {
         throw new DomainError(503, 'GATEWAY_NOT_CONFIGURED', 'Razorpay secret is not configured');
       }
-      if (payment.gatewayOrderId && body.gatewayOrderId && body.gatewayOrderId !== payment.gatewayOrderId) {
+      if (!payment.gatewayOrderId) {
+        throw new DomainError(
+          409,
+          'ORDER_NOT_INITIALIZED',
+          'Razorpay order has not been initialized for this checkout payment'
+        );
+      }
+      if (body.gatewayOrderId && body.gatewayOrderId !== payment.gatewayOrderId) {
         throw new DomainError(400, 'ORDER_ID_MISMATCH', 'Razorpay order ID does not match this checkout payment');
       }
-      const orderRef = payment.gatewayOrderId || body.gatewayOrderId || '';
-      if (!orderRef || !gatewayPaymentId || !body.gatewaySignature) {
-        throw new DomainError(400, 'MISSING_GATEWAY_PROOF', 'Razorpay order ID, payment ID, and signature are required');
+      const orderRef = payment.gatewayOrderId;
+      if (!gatewayPaymentId || !body.gatewaySignature) {
+        throw new DomainError(400, 'MISSING_GATEWAY_PROOF', 'Razorpay payment ID and signature are required');
       }
       signatureVerified = verifyRazorpayPaymentSignature(
         orderRef,
@@ -1235,8 +1262,23 @@ async function getMaxVideoBytesLimit(): Promise<number> {
   return typeof val === 'number' && Number.isInteger(val) && val > 0 ? val : DEFAULT_MAX_VIDEO_UPLOAD_BYTES;
 }
 
-async function assertMediaUploadQuota(invitationId: string, kind: 'photo' | 'video'): Promise<void> {
+async function assertMediaUploadQuota(invitationId: string, kind: 'photo' | 'video' | 'audio'): Promise<void> {
   const quotas = await getQuotas(prisma, { id: invitationId });
+  if (kind === 'audio') {
+    const existingAudio = await prisma.mediaAttachment.count({
+      where: {
+        invitationId,
+        OR: [
+          { slot: 'audio' },
+          { mediaAsset: { mimeType: { startsWith: 'audio/' }, deletedAt: null } },
+        ],
+      },
+    });
+    if (existingAudio >= 5) {
+      throw new DomainError(422, 'QUOTA_EXCEEDED', 'Maximum 5 audio tracks allowed per invitation.');
+    }
+    return;
+  }
   if (kind === 'video') {
     const existingVideos = await prisma.mediaAttachment.count({
       where: {
@@ -1295,6 +1337,8 @@ router.post('/:id/media', requireHostAccess, upload.single('file'), async (req: 
 
     if (isImage) {
       await assertMediaUploadQuota(id, slot === 'video' ? 'video' : 'photo');
+    } else if (validatedMedia.mimeType.startsWith('audio/')) {
+      await assertMediaUploadQuota(id, 'audio');
     }
 
     const checksumSha256 = crypto.createHash('sha256').update(req.file.buffer).digest('hex');
@@ -1310,6 +1354,7 @@ router.post('/:id/media', requireHostAccess, upload.single('file'), async (req: 
         invitationId: id,
       });
 
+    const isServerless = process.env.VERCEL === '1';
       if (processed.kind === 'animated_gif') {
         const attachment = await prisma.$transaction(async (tx) => {
           const asset = await tx.mediaAsset.create({
@@ -1322,7 +1367,10 @@ router.post('/:id/media', requireHostAccess, upload.single('file'), async (req: 
               fileSize: req.file!.buffer.length,
               width: processed.width,
               height: processed.height,
-              status: 'processing',
+              status: isServerless ? 'ready' : 'processing',
+              processingError: isServerless
+                ? 'MP4 transcoding unavailable on serverless runtime; serving optimized poster image.'
+                : null,
               variantsJson: { poster: processed.poster } as any,
               checksumSha256,
             },
@@ -1340,18 +1388,22 @@ router.post('/:id/media', requireHostAccess, upload.single('file'), async (req: 
           });
         });
 
-        void enqueueAnimatedGifToMp4Job({
-          assetId: attachment.mediaAsset.id,
-          invitationId: id,
-          gifBuffer: req.file.buffer,
-          baseStem,
-          folder,
-          poster: processed.poster,
-        });
+        if (!isServerless) {
+          void enqueueAnimatedGifToMp4Job({
+            assetId: attachment.mediaAsset.id,
+            invitationId: id,
+            gifBuffer: req.file.buffer,
+            baseStem,
+            folder,
+            poster: processed.poster,
+          });
+        }
 
-        return res.status(202).json({
+        return res.status(isServerless ? 201 : 202).json({
           success: true,
-          message: 'Animated GIF uploaded; MP4 conversion processing',
+          message: isServerless
+            ? 'Animated GIF uploaded as optimized poster image'
+            : 'Animated GIF uploaded; MP4 conversion processing',
           provider: processed.posterProvider,
           asset: {
             id: attachment.id,
@@ -1521,6 +1573,8 @@ router.post('/:id/media/signed-upload', requireHostAccess, async (req: Request, 
       await assertMediaUploadQuota(id, 'video');
     } else if (normalizedMime.startsWith('image/')) {
       await assertMediaUploadQuota(id, 'photo');
+    } else if (normalizedMime.startsWith('audio/')) {
+      await assertMediaUploadQuota(id, 'audio');
     }
 
     const MIME_TO_EXT: Record<string, string> = {
@@ -1624,7 +1678,12 @@ router.put(
       if (!token) {
         return res.status(401).json({ error: 'MISSING_UPLOAD_TOKEN', message: 'Signed upload token is required.' });
       }
-      const claims = verifyDirectUploadToken(token);
+      let claims: ReturnType<typeof verifyDirectUploadToken>;
+      try {
+        claims = verifyDirectUploadToken(token);
+      } catch {
+        return res.status(401).json({ error: 'INVALID_UPLOAD_TOKEN', message: 'Invalid or expired upload token.' });
+      }
       if (claims.invitationId !== req.params.id) {
         return res.status(403).json({ error: 'INVALID_UPLOAD_TOKEN', message: 'Token scope mismatch.' });
       }
@@ -1635,6 +1694,12 @@ router.put(
       });
       if (!asset) {
         return res.status(404).json({ error: 'MEDIA_NOT_FOUND', message: 'Pending media asset not found.' });
+      }
+      if (asset.status !== 'processing') {
+        return res.status(409).json({
+          error: 'UPLOAD_ALREADY_FINALIZED',
+          message: 'This upload token has already been used.',
+        });
       }
 
       try {
@@ -1664,6 +1729,8 @@ router.put(
       });
 
       const isVideoUpload = claims.mimeType.startsWith('video/');
+      const isServerless = process.env.VERCEL === '1';
+      const shouldRunAsyncProbe = isVideoUpload && !isServerless;
       const checksumSha256 = crypto.createHash('sha256').update(buf).digest('hex');
       await prisma.mediaAsset.update({
         where: { id: asset.id },
@@ -1671,12 +1738,12 @@ router.put(
           cdnUrl: stored.url,
           fileSize: buf.length,
           checksumSha256,
-          status: isVideoUpload ? 'processing' : 'ready',
+          status: shouldRunAsyncProbe ? 'processing' : 'ready',
           processingError: null,
         },
       });
 
-      if (!isVideoUpload) {
+      if (!shouldRunAsyncProbe) {
         return res.status(200).json({
           success: true,
           assetId: asset.id,
@@ -1733,10 +1800,50 @@ router.post('/:id/media/signed-upload/complete', requireHostAccess, async (req: 
       return res.status(404).json({ error: 'Media asset not found' });
     }
 
+    const asset = attachment.mediaAsset;
+    let verifiedSize = asset.fileSize;
+    const supabaseUrl = process.env.SUPABASE_URL;
+    if (supabaseUrl && asset.cdnUrl.startsWith(supabaseUrl.replace(/\/+$/, ''))) {
+      try {
+        const headRes = await fetch(asset.cdnUrl, { method: 'HEAD' });
+        if (!headRes.ok) {
+          return res.status(400).json({
+            error: 'UPLOAD_OBJECT_MISSING',
+            message: 'Uploaded file was not found in storage.',
+          });
+        }
+        const contentLen = Number(headRes.headers.get('content-length') || 0);
+        if (Number.isFinite(contentLen) && contentLen > 0) {
+          const isVideo = asset.mimeType.startsWith('video/');
+          const maxAllowed = isVideo ? await getMaxVideoBytesLimit() : getEnvConfig().MAX_FILE_SIZE;
+          if (contentLen > maxAllowed) {
+            return res.status(413).json({
+              error: 'FILE_TOO_LARGE',
+              message: `Uploaded object exceeds maximum allowed size of ${maxAllowed} bytes`,
+            });
+          }
+          verifiedSize = contentLen;
+        }
+        const remoteMime = (headRes.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+        if (remoteMime && asset.mimeType && !remoteMime.startsWith(asset.mimeType.split('/')[0])) {
+          return res.status(400).json({
+            error: 'MIME_TYPE_MISMATCH',
+            message: `Expected ${asset.mimeType} content, got ${remoteMime}`,
+          });
+        }
+      } catch {
+        return res.status(502).json({
+          error: 'STORAGE_VERIFY_FAILED',
+          message: 'Unable to verify uploaded file with storage provider.',
+        });
+      }
+    }
+
     const updated = await prisma.mediaAsset.update({
-      where: { id: attachment.mediaAsset.id },
+      where: { id: asset.id },
       data: {
         status: 'ready',
+        fileSize: verifiedSize,
         processingError: null,
       },
     });

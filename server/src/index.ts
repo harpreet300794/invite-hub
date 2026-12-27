@@ -32,6 +32,7 @@ import adminRoutes from './routes/admin';
 import partnerRoutes from './routes/partner';
 import publicInvitationRoutes from './routes/publicInvitations';
 import webhookRoutes from './routes/webhooks';
+import cronRoutes from './routes/cron';
 import { expireStaleCheckouts } from './modules/checkout/checkoutService';
 
 async function testDatabaseConnection() {
@@ -41,6 +42,63 @@ async function testDatabaseConnection() {
   } catch (error: any) {
     console.warn('⚠️ Initial database connection check note:', error?.message || error);
   }
+}
+
+/**
+ * Resolve a safe canonical origin without trusting arbitrary HTTP Host headers (prevents SSRF & bypass-secret exfiltration).
+ */
+export function resolveSafeRequestOrigin(
+  req: Pick<Request, 'get' | 'protocol'>,
+  env: Pick<EnvConfig, 'APP_URL' | 'CORS_ORIGINS' | 'CORS_ALLOW_LOCALHOST' | 'PORT' | 'NODE_ENV'>
+): { origin: string; trustedForFetch: boolean; allowBypassHeader: boolean } {
+  let appOrigin: string | null = null;
+  if (env.APP_URL) {
+    try {
+      const parsed = new URL(env.APP_URL);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        appOrigin = parsed.origin;
+      }
+    } catch {
+      appOrigin = null;
+    }
+  }
+
+  if (appOrigin) {
+    return { origin: appOrigin, trustedForFetch: true, allowBypassHeader: true };
+  }
+
+  const rawHost = (req.get('host') || '').trim();
+  const proto = req.protocol === 'https' || env.NODE_ENV === 'production' ? 'https' : 'http';
+  if (rawHost && !/[\s/@\\]/.test(rawHost)) {
+    try {
+      const candidate = `${proto}://${rawHost}`;
+      const candidateOrigin = new URL(candidate).origin;
+      if (isOriginAllowed(candidateOrigin, env) && env.CORS_ORIGINS.includes(candidateOrigin)) {
+        return {
+          origin: candidateOrigin,
+          trustedForFetch: true,
+          allowBypassHeader: false,
+        };
+      }
+    } catch {
+      // Ignore invalid host header
+    }
+  }
+
+  if (env.CORS_ORIGINS.length > 0) {
+    return { origin: env.CORS_ORIGINS[0], trustedForFetch: true, allowBypassHeader: false };
+  }
+
+  const vercelUrl = (process.env.VERCEL_URL || '').trim();
+  if (vercelUrl && /^[a-z0-9.-]+\.vercel\.app$/i.test(vercelUrl)) {
+    return { origin: `https://${vercelUrl}`, trustedForFetch: true, allowBypassHeader: true };
+  }
+
+  return {
+    origin: `http://localhost:${env.PORT}`,
+    trustedForFetch: false,
+    allowBypassHeader: false,
+  };
 }
 
 function readCookieFromHeader(cookieHeader: string | undefined, name: string): string | undefined {
@@ -157,6 +215,7 @@ export function createApp(
         req.method === 'OPTIONS' ||
         req.path === '/healthz' ||
         req.path === '/api/healthz' ||
+        req.path === '/api/cron/maintenance' ||
         req.path === '/api/webhooks/razorpay' ||
         req.path.startsWith('/api/webhooks/')
       ) {
@@ -205,7 +264,7 @@ export function createApp(
         }
       }
 
-      res.setHeader('WWW-Authenticate', 'Basic realm="InviteHub Prototype", charset="UTF-8"');
+      res.setHeader('WWW-Authenticate', 'Basic realm="The Invite Studio Prototype", charset="UTF-8"');
       res.setHeader('Cache-Control', 'private, no-store');
       return res.status(401).send('Authentication required');
     });
@@ -246,6 +305,26 @@ export function createApp(
     standardHeaders: true,
     legacyHeaders: false,
     skipSuccessfulRequests: true,
+  });
+
+  // Strict limiter for outbound email triggers (always counts 200 responses to block email bombing)
+  const emailTriggerLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: env.NODE_ENV === 'test' ? 100 : 8,
+    store: new PgRateLimitStore('auth-email:'),
+    message: { error: 'Too many email verification or reset requests. Please try again later.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+    skipSuccessfulRequests: false,
+  });
+
+  const ssrLimiter = rateLimit({
+    windowMs: 5 * 60 * 1000,
+    max: env.NODE_ENV === 'test' ? 500 : 180,
+    store: new PgRateLimitStore('ssr:'),
+    message: 'Too many requests, please try again shortly.',
+    standardHeaders: true,
+    legacyHeaders: false,
   });
 
   // ============================================================================
@@ -317,11 +396,15 @@ export function createApp(
   // API ROUTES
   // ============================================================================
 
+  app.use('/api/auth/forgot-password', emailTriggerLimiter);
+  app.use('/api/auth/resend-signup-otp', emailTriggerLimiter);
+  app.use('/api/auth/signup', emailTriggerLimiter);
   app.use('/api/auth', authLimiter, authRoutes);
   app.use('/api/host/invitations', apiLimiter, invitationRoutes);
   app.use('/api/partner', apiLimiter, partnerRoutes);
   app.use('/api/admin', apiLimiter, adminRoutes);
   app.use('/api/public', apiLimiter, publicInvitationRoutes);
+  app.use('/api/cron', cronRoutes);
 
   app.use('/api/*', (req: Request, res: Response) => {
     res.status(404).json({
@@ -334,18 +417,24 @@ export function createApp(
   // SEO CRAWLER ENDPOINTS & DYNAMIC OG / WHATSAPP PREVIEW SPA SERVING
   // ============================================================================
 
-  const resolveRequestOrigin = (req: Request): string => {
-    const host = req.get('host') || `localhost:${env.PORT}`;
-    return `${req.protocol}://${host}`;
-  };
+  const resolveRequestOrigin = (req: Request): string =>
+    resolveSafeRequestOrigin(req, env).origin;
 
-  app.get('/robots.txt', (req: Request, res: Response) => {
+  app.get('/favicon.ico', (_req: Request, res: Response) => {
+    res.redirect(302, '/favicon.svg');
+  });
+
+  app.get('/robots.txt', ssrLimiter, (req: Request, res: Response) => {
     res.type('text/plain').send(buildRobotsTxt(resolveRequestOrigin(req)));
   });
 
-  app.get('/sitemap.xml', async (req: Request, res: Response) => {
-    const xml = await buildSitemapXml(prisma, resolveRequestOrigin(req));
-    res.type('application/xml').send(xml);
+  app.get('/sitemap.xml', ssrLimiter, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const xml = await buildSitemapXml(prisma, resolveRequestOrigin(req));
+      res.type('application/xml').send(xml);
+    } catch (error) {
+      next(error);
+    }
   });
 
   const handleInvitationSsr = async (req: Request, res: Response, next: NextFunction) => {
@@ -480,8 +569,8 @@ export function createApp(
     }
   };
 
-  app.get('/i/:slug', handleInvitationSsr);
-  app.get('/invites/:slug', handleInvitationSsr);
+  app.get('/i/:slug', ssrLimiter, handleInvitationSsr);
+  app.get('/invites/:slug', ssrLimiter, handleInvitationSsr);
 
   const webBuildPath = options?.webDistDir || path.join(__dirname, '../../web/dist');
   if (fs.existsSync(webBuildPath)) {
@@ -502,49 +591,62 @@ export function createApp(
     const htmlPath = path.join(webBuildPath, 'index.html');
     let cachedBaseHtml: string | null = null;
 
-    app.get('*', async (req: Request, res: Response) => {
-      if (!fs.existsSync(htmlPath)) {
-        return res.status(503).send('Service unavailable - frontend not built');
+    app.get('*', async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        if (!fs.existsSync(htmlPath)) {
+          return res.status(503).send('Service unavailable - frontend not built');
+        }
+        if (!cachedBaseHtml) {
+          cachedBaseHtml = fs.readFileSync(htmlPath, 'utf8');
+        }
+        const isPreview = Boolean(req.query.previewToken || req.query.preview);
+        const meta = await resolveRouteSeoMeta(prisma, req.path, resolveRequestOrigin(req), {
+          isPreview,
+          preloadedInvitation: res.locals.preloadedInvitation,
+        });
+        res.setHeader('X-Robots-Tag', meta.robots);
+        if (basicAuthActive) {
+          res.setHeader('Cache-Control', 'private, no-store');
+        } else if (!isPreview && res.locals.isPublicOpenInvitation && !req.query.guest) {
+          res.removeHeader('Vary');
+          res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400');
+        } else {
+          res.setHeader('Vary', 'User-Agent');
+        }
+        return res.type('html').send(buildHtmlWithMeta(cachedBaseHtml, meta));
+      } catch (error) {
+        return next(error);
       }
-      if (!cachedBaseHtml) {
-        cachedBaseHtml = fs.readFileSync(htmlPath, 'utf8');
-      }
-      const isPreview = Boolean(req.query.previewToken || req.query.preview);
-      const meta = await resolveRouteSeoMeta(prisma, req.path, resolveRequestOrigin(req), {
-        isPreview,
-        preloadedInvitation: res.locals.preloadedInvitation,
-      });
-      res.setHeader('X-Robots-Tag', meta.robots);
-      if (basicAuthActive) {
-        res.setHeader('Cache-Control', 'private, no-store');
-      } else if (!isPreview && res.locals.isPublicOpenInvitation && !req.query.guest) {
-        res.removeHeader('Vary');
-        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400');
-      } else {
-        res.setHeader('Vary', 'User-Agent');
-      }
-      return res.type('html').send(buildHtmlWithMeta(cachedBaseHtml, meta));
     });
   } else {
     let cachedRemoteHtml: string | null = null;
     app.get('*', async (req: Request, res: Response) => {
       if (process.env.VERCEL === '1' || env.NODE_ENV === 'production') {
         try {
-          const origin = resolveRequestOrigin(req);
+          const safeOriginInfo = resolveSafeRequestOrigin(req, env);
+          const origin = safeOriginInfo.origin;
+          const fetchOrigin = safeOriginInfo.trustedForFetch ? origin : null;
           const isPreview = Boolean(req.query.previewToken || req.query.preview);
           const [htmlText, meta] = await Promise.all([
             cachedRemoteHtml
               ? Promise.resolve(cachedRemoteHtml)
-              : fetch(`${origin}/index.html`, {
-                  headers: process.env.VERCEL_AUTOMATION_BYPASS_SECRET
-                    ? { 'x-vercel-protection-bypass': process.env.VERCEL_AUTOMATION_BYPASS_SECRET }
-                    : undefined,
-                }).then(async (upstream) => {
-                  if (!upstream.ok) return null;
-                  const body = await upstream.text();
-                  cachedRemoteHtml = body;
-                  return body;
-                }),
+              : fetchOrigin
+                ? fetch(`${fetchOrigin}/index.html`, {
+                    headers:
+                      safeOriginInfo.allowBypassHeader && process.env.VERCEL_AUTOMATION_BYPASS_SECRET
+                        ? { 'x-vercel-protection-bypass': process.env.VERCEL_AUTOMATION_BYPASS_SECRET }
+                        : undefined,
+                    redirect: 'manual',
+                  }).then(async (upstream) => {
+                    if (!upstream.ok) return null;
+                    const contentType = upstream.headers.get('content-type') || '';
+                    if (!contentType.toLowerCase().includes('text/html')) return null;
+                    const body = await upstream.text();
+                    if (!/<div\s+id=["']root["']/i.test(body)) return null;
+                    cachedRemoteHtml = body;
+                    return body;
+                  })
+                : Promise.resolve(null),
             resolveRouteSeoMeta(prisma, req.path, origin, {
               isPreview,
               preloadedInvitation: res.locals.preloadedInvitation,
@@ -705,7 +807,7 @@ if (require.main === module && !process.env.VERCEL && env) {
 
   app.listen(env.PORT, () => {
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log('🚀 InviteHub SaaS Platform');
+    console.log('🚀 The Invite Studio SaaS Platform');
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log(`✅ Server:      http://localhost:${env.PORT}`);
     console.log(`✅ Environment: ${env.NODE_ENV}`);

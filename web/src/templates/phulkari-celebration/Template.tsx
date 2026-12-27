@@ -40,8 +40,11 @@ const styleOf = (e: EventItem): EventStyle => {
   if (/reception/.test(n)) return 'reception';
   return 'default';
 };
-const mapsUrl = (e: EventItem) =>
-  e.mapLink || (e.venueAddress || e.venueName ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venueName ?? ''} ${e.venueAddress ?? ''}`.trim())}` : '');
+const mapsUrl = (e: EventItem) => {
+  const safe = safeHref(e.mapLink);
+  if (safe !== '#') return safe;
+  return e.venueAddress || e.venueName ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venueName ?? ''} ${e.venueAddress ?? ''}`.trim())}` : '';
+};
 const css = (v: Record<string, string>) => v as CSSProperties;
 const T = {
   field: uri(tile('diamond', PAL.fuchsia)),

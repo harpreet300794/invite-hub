@@ -168,7 +168,7 @@ const PLATFORM_SETTINGS_SEED: Array<{ key: string; valueJson: unknown; descripti
   },
   {
     key: 'platform.brand_name',
-    valueJson: 'InviteHub',
+    valueJson: 'The Invite Studio',
     description: 'Configurable platform brand name used in SEO meta, footer, and ICS exports',
   },
   {

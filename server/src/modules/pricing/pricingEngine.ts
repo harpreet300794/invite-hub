@@ -1,4 +1,4 @@
-import { CampaignStatus, DiscountType, StackingPolicy, TaxMode, EntitlementStatus, PromoTargetScope } from '@prisma/client';
+import { CampaignStatus, DiscountType, StackingPolicy, TaxMode, EntitlementStatus, PromoTargetScope, TemplateAvailability } from '@prisma/client';
 import { computeTaxExclusiveSplit, computeTaxInclusiveSplit, OrderType } from '@invitehub/shared';
 import { DomainError } from '../common/errors';
 import { DbClient, getPlatformSetting } from '../common/locks';
@@ -157,14 +157,20 @@ export async function computePricingQuote(
   }
 
   const theme = await db.theme.findFirst({
-    where: { id: input.themeId, deletedAt: null },
+    where: {
+      id: input.themeId,
+      deletedAt: null,
+      ...(invitation.publishedThemeId !== input.themeId
+        ? { availability: TemplateAvailability.AVAILABLE }
+        : {}),
+    },
     include: {
       pricing: { where: { currency, isActive: true } },
       entityTerms: { select: { termId: true } },
     },
   });
   if (!theme) {
-    throw new DomainError(404, 'THEME_NOT_FOUND', 'Template theme not found');
+    throw new DomainError(404, 'THEME_NOT_FOUND', 'Template theme is unavailable');
   }
 
   const pricing = theme.pricing[0];
@@ -181,6 +187,7 @@ export async function computePricingQuote(
   }
 
   const availableCreditMinor = creditAccount?.availableCreditMinor ?? 0;
+  const reservedCreditMinor = creditAccount?.reservedCreditMinor ?? 0;
   const totalCreatedMinor = creditAccount?.totalCreatedMinor ?? 0;
   const totalRefundedMinor = creditAccount?.totalRefundedMinor ?? 0;
   const effectiveRemainingPool = totalCreatedMinor - totalRefundedMinor;
@@ -458,6 +465,13 @@ export async function computePricingQuote(
   // 3. Determine action based on existing invitation credit pool & lateral swap allowance
   // Note: No template is free to publish; if promo/coupon brings first-time price to 0, require a settled paid/zero-total order flow or admin comp rather than unrecorded free claim.
   if (availableCreditMinor === 0) {
+    if (reservedCreditMinor > 0) {
+      throw new DomainError(
+        409,
+        'CREDIT_RESERVATION_ACTIVE',
+        'An upgrade or design-switch checkout currently reserves your invitation credit. Complete or cancel that checkout before starting another quote.'
+      );
+    }
     const taxSplit =
       defaultTaxMode === TaxMode.TAX_INCLUSIVE
         ? computeTaxInclusiveSplit(afterCouponMinor, gstRateBps)

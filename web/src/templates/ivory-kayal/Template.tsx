@@ -508,9 +508,9 @@ export default function IvoryKayalTemplate({ data }: TemplateProps) {
 
                   {/* Actions: Map and Copy Address */}
                   <div className="mt-6 pt-4 border-t border-[#f5f0e8] flex flex-wrap gap-3 items-center">
-                    {event.mapUrl && event.mapUrl !== '#' ? (
+                    {safeHref(event.mapUrl) !== '#' ? (
                       <a
-                        href={event.mapUrl}
+                        href={safeHref(event.mapUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center space-x-1.5 px-4 py-2 bg-[#2a4d45] text-white rounded-lg text-xs font-sans tracking-wide hover:bg-[#1e3a33] transition"
@@ -618,7 +618,7 @@ export default function IvoryKayalTemplate({ data }: TemplateProps) {
 
             <div className="flex flex-wrap justify-center gap-3">
               <a
-                href={mainEvent.mapUrl && mainEvent.mapUrl !== '#' ? mainEvent.mapUrl : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mainEvent.venue} ${mainEvent.address || ''}`)}`}
+                href={safeHref(mainEvent.mapUrl) !== '#' ? safeHref(mainEvent.mapUrl) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mainEvent.venue} ${mainEvent.address || ''}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-2.5 bg-[#2a4d45] text-white rounded-xl text-xs font-sans tracking-wide hover:bg-[#1e3a33] transition shadow-xs"
@@ -660,7 +660,7 @@ export default function IvoryKayalTemplate({ data }: TemplateProps) {
           />
           <div className="h-px w-24 bg-[#c5a059]/40 mx-auto mb-6" />
           <p className="text-[11px] text-[#faf8f5]/60 tracking-widest uppercase">
-            Crafted with warmth on InviteHub
+            Crafted with warmth on The Invite Studio
           </p>
         </div>
       </footer>

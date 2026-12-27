@@ -39,10 +39,13 @@ export default function PublicInvitationView() {
   const [errorMessage, setErrorMessage] = useState('');
   const [draftInfo, setDraftInfo] = useState<{ title?: string; eventType?: string } | null>(null);
 
-  const loadPublicInvitation = useCallback(async () => {
+  const loadPublicInvitation = useCallback(async (opts?: { silent?: boolean }) => {
     if (!slug) return;
+    const silent = Boolean(opts?.silent);
     try {
-      setLoading(true);
+      if (!silent) {
+        setLoading(true);
+      }
       setErrorStatus(null);
       setErrorMessage('');
       setGateRequired(null);
@@ -140,9 +143,13 @@ export default function PublicInvitationView() {
         );
       }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, [slug, explicitAdminPreview, previewToken, isAdminUser]);
+
+  const refreshPublicInvitation = useCallback(() => loadPublicInvitation({ silent: true }), [loadPublicInvitation]);
 
   useEffect(() => {
     if (!slug || authLoading) return;
@@ -186,19 +193,19 @@ export default function PublicInvitationView() {
     const isCodeGate = gateRequired.mode === 'code_only' || gateRequired.visibilityMode === 'INVITE_CODE';
     return (
       <div
-        className="min-h-screen flex flex-col items-center justify-center px-4 text-slate-100 relative overflow-hidden"
+        className="min-h-screen flex flex-col items-center justify-center px-4 text-[#FAF9F6] relative overflow-hidden"
         style={{
-          background: 'radial-gradient(ellipse at 50% 35%, #5d1829, #481220 65%, #2a0912)',
+          background: 'radial-gradient(ellipse at 50% 35%, #193E72, #0F2D56 65%, #091B36)',
         }}
       >
-        <div className="max-w-md w-full bg-[#2a0912]/90 border border-[#C6A56B]/55 rounded-2xl p-8 shadow-2xl text-center">
-          <div className="w-14 h-14 mx-auto rounded-full border border-[#C6A56B] flex items-center justify-center text-2xl mb-4 text-[#C6A56B]">
+        <div className="max-w-md w-full bg-[#091B36]/90 border border-[#D4AF37]/50 rounded-2xl p-8 shadow-2xl text-center">
+          <div className="w-14 h-14 mx-auto rounded-full border border-[#D4AF37] flex items-center justify-center text-2xl mb-4 text-[#F3E5AB]">
             ✦
           </div>
-          <h1 className="text-2xl font-serif text-[#F8F2E7] mb-2">
+          <h1 className="text-2xl font-serif text-[#FAF9F6] mb-2">
             {s['gate.title'] || 'Private Celebration'}
           </h1>
-          <p className="text-sm text-[#EDE2D0]/85 mb-6 leading-relaxed">
+          <p className="text-sm text-[#FAF9F6]/80 mb-6 leading-relaxed">
             {isCodeGate
               ? s['gate.subtitle.code'] || 'Enter your household invitation code to unlock this celebration.'
               : s['gate.subtitle.password'] || 'Enter the invitation password provided by your host.'}
@@ -214,19 +221,19 @@ export default function PublicInvitationView() {
                   : s['gate.placeholder.password'] || 'Enter password'
               }
               aria-label={isCodeGate ? 'Invitation Code' : 'Invitation Password'}
-              className="w-full px-4 py-3 rounded-lg bg-[#481220] border border-[#C6A56B]/60 text-[#F8F2E7] placeholder:text-[#EDE2D0]/45 focus:outline-none focus:border-[#C6A56B]"
+              className="w-full px-4 py-3 rounded-lg bg-[#0F2D56] border border-[#D4AF37]/55 text-[#FAF9F6] placeholder:text-[#FAF9F6]/45 focus:outline-none focus:border-[#F3E5AB]"
               autoFocus
               required
             />
             {gateError && (
-              <p role="alert" className="text-xs text-rose-300 bg-rose-950/60 border border-rose-500/40 rounded-lg px-3 py-2">
+              <p role="alert" className="text-xs text-rose-200 bg-rose-950/60 border border-rose-400/40 rounded-lg px-3 py-2">
                 {gateError}
               </p>
             )}
             <button
               type="submit"
               disabled={gateSubmitting}
-              className="w-full py-3 px-6 rounded bg-gradient-to-b from-[#d6b87e] to-[#b48f55] text-[#2a0912] font-semibold uppercase tracking-widest text-xs border border-[#C6A56B] hover:brightness-110 transition disabled:opacity-60"
+              className="w-full py-3 px-6 rounded bg-gradient-to-b from-[#DFBA52] to-[#B58E24] text-[#0F2D56] font-semibold uppercase tracking-widest text-xs border border-[#D4AF37] hover:brightness-110 transition disabled:opacity-60"
             >
               {gateSubmitting ? 'Verifying...' : s['gate.submit'] || 'Unlock Invitation'}
             </button>
@@ -269,10 +276,11 @@ export default function PublicInvitationView() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             {!isExpired && (
               <Link
-                to="/login"
-                className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-rose-600 text-slate-950 font-bold rounded-xl text-xs hover:from-amber-400 hover:to-rose-500 transition shadow-lg"
+                to={user ? '/dashboard' : '/login'}
+                state={!user ? { from: { pathname: `/i/${slug}` } } : undefined}
+                className="px-5 py-2.5 bg-gradient-to-r from-[#DFBA52] to-[#B58E24] text-[#0F2D56] font-bold rounded-xl text-xs hover:brightness-110 transition shadow-lg"
               >
-                Host Login &amp; Publish →
+                {user ? 'Open Dashboard to Publish →' : 'Host Login & Publish →'}
               </Link>
             )}
             <Link
@@ -338,7 +346,7 @@ export default function PublicInvitationView() {
     platformBrandName: invitation.platformBrandName || undefined,
     unlockedHousehold: serverMeta.unlockedHousehold ?? invitation.unlockedHousehold ?? null,
     formChallengeToken: serverMeta.formChallengeToken ?? null,
-    onRefreshPublicData: loadPublicInvitation,
+    onRefreshPublicData: refreshPublicInvitation,
   });
 
   const occasionFallback = resolveDefaultTemplateForCategory(invitation.occasionType || invitation.eventType);

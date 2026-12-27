@@ -7,7 +7,8 @@ export function isNonEmpty(val: unknown): boolean {
 export function safeHref(url: unknown): string {
   if (!url) return '#';
   const t = String(url).trim();
-  if (t.startsWith('/') && !t.startsWith('//')) return t;
+  if (!t || /[\u0000-\u001f\u007f]/.test(t)) return '#';
+  if (t.startsWith('/') && !t.startsWith('//') && !t.startsWith('/\\')) return t;
   return /^(https?:|mailto:|tel:)/i.test(t) ? t : '#';
 }
 
@@ -30,7 +31,7 @@ export function getNormalizedLanguage(lang: unknown): 'en' | 'hi' | 'pa' {
   return lang === 'hi' || lang === 'pa' ? lang : 'en';
 }
 
-export function createTranslator(lang?: string | null, brandName = 'InviteHub', couple = 'the Couple') {
+export function createTranslator(lang?: string | null, brandName = 'The Invite Studio', couple = 'the Couple') {
   const dict: UiStringDictionary = getUiStrings(getNormalizedLanguage(lang), brandName, couple);
   return (key: UiStringKey, fallback?: string): string => dict[key] || fallback || '';
 }

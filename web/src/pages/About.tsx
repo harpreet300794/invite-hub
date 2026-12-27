@@ -321,7 +321,7 @@ export default function About() {
                 to="/templates"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F2D56] hover:text-[#B58E24] transition-colors"
               >
-                <span>View All 10 Categories</span>
+                <span>View All 8 Categories</span>
                 <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
               </Link>
             </div>

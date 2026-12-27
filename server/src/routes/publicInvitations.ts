@@ -381,7 +381,11 @@ router.get('/invitations/:slug', async (req: Request, res: Response, next: NextF
       formChallengeToken: generateFormChallengeToken(invitation.id),
       unlockedHousehold,
       invitation: formatPublicInvitationView(invitation, {
-        unlockedAddresses: Boolean(unlockedHousehold),
+        unlockedAddresses: Boolean(
+          unlockedHousehold &&
+            (invitation.visibilityMode === VisibilityMode.GUEST_TOKEN_ONLY ||
+              unlockedHousehold.existingRsvp?.isAttending === true)
+        ),
         brandName: branding.brandName,
       }),
     });
@@ -553,14 +557,20 @@ router.post(
 
     setGateCookie(res, invitation, party.id);
 
+    const invitedEventIds = party.allowedEvents.map((ae) => ae.eventId);
+    const restrictToInvited =
+      invitation.visibilityMode === VisibilityMode.GUEST_TOKEN_ONLY ||
+      invitedEventIds.length > 0;
+    const invitedSet = new Set(invitedEventIds);
+
     const unlockedEvents: Record<string, { venueAddress: string | null; mapLink: string | null }> = {};
     for (const ev of invitation.events) {
-      if (ev.showEvent !== false) {
-        unlockedEvents[ev.id] = {
-          venueAddress: ev.venueAddress,
-          mapLink: ev.mapLink,
-        };
-      }
+      if (ev.showEvent === false) continue;
+      if (restrictToInvited && invitedEventIds.length > 0 && !invitedSet.has(ev.id)) continue;
+      unlockedEvents[ev.id] = {
+        venueAddress: ev.venueAddress,
+        mapLink: ev.mapLink,
+      };
     }
 
     return res.json({
@@ -570,7 +580,7 @@ router.post(
         householdName: party.householdName,
         maxGuests: party.maxGuests,
         members: party.members,
-        invitedEventIds: party.allowedEvents.map((ae) => ae.eventId),
+        invitedEventIds,
         existingRsvp: party.rsvp,
       },
       unlockedEvents,
@@ -584,6 +594,34 @@ router.post(
  * POST /api/public/invitations/:slug/rsvp
  * Submit or update RSVP (disabled in draft preview mode; enforced by PG triggers for party & invitation caps).
  */
+const publicRsvpBodySchema = z.object({
+  guestName: z.string().trim().max(120).optional(),
+  name: z.string().trim().max(120).optional(),
+  email: z.string().trim().email().max(160).or(z.literal('')).optional().nullable(),
+  phone: z.string().trim().max(32).optional().nullable(),
+  attending: z.union([z.boolean(), z.enum(['attending', 'not_attending', 'declined', 'true', 'false'])]).optional(),
+  isAttending: z.union([z.boolean(), z.enum(['true', 'false'])]).optional(),
+  attendeeCount: z.coerce.number().int().min(1).max(100).optional(),
+  partySize: z.coerce.number().int().min(1).max(100).optional(),
+  mealPreference: z.string().trim().max(80).optional().nullable(),
+  accommodationNeeded: z.union([z.boolean(), z.enum(['yes', 'no', 'true', 'false'])]).optional(),
+  customAnswer: z.string().trim().max(500).optional().nullable(),
+  dietaryRestrictions: z.string().trim().max(500).optional().nullable(),
+  wishes: z.string().trim().max(1000).optional().nullable(),
+  message: z.string().trim().max(1000).optional().nullable(),
+  code: z.string().trim().max(128).optional().nullable(),
+  eventAttendance: z
+    .array(
+      z.object({
+        eventId: z.string().uuid(),
+        isAttending: z.boolean(),
+        attendingCount: z.coerce.number().int().min(0).max(100).optional(),
+      })
+    )
+    .max(50)
+    .optional(),
+});
+
 router.post(
   '/invitations/:slug/rsvp',
   submissionLimiter,
@@ -593,6 +631,13 @@ router.post(
     if (!assertNotPreviewRequest(req, res)) return;
 
     const { slug } = req.params;
+    const parsedBody = publicRsvpBodySchema.safeParse(req.body ?? {});
+    if (!parsedBody.success) {
+      return res.status(400).json({
+        error: 'VALIDATION_ERROR',
+        message: parsedBody.error.issues[0]?.message || 'Invalid RSVP submission.',
+      });
+    }
     const {
       guestName,
       name,
@@ -610,7 +655,7 @@ router.post(
       message,
       code,
       eventAttendance,
-    } = req.body;
+    } = parsedBody.data;
 
     const invitation = await prisma.invitation.findFirst({
       where: {
@@ -651,6 +696,9 @@ router.post(
         select: { id: true },
       });
       verifiedPartyId = matched?.id ?? null;
+      if (!verifiedPartyId) {
+        await incrementGlobalSlugFailures(slug);
+      }
     }
 
     if (invitation.visibilityMode === VisibilityMode.GUEST_TOKEN_ONLY && !verifiedPartyId) {
@@ -661,8 +709,13 @@ router.post(
     }
 
     const validEventIds = new Set(invitation.events.map((e) => e.id));
+    const seenEventIds = new Set<string>();
     const perEventRows = Array.isArray(eventAttendance)
-      ? eventAttendance.filter((ea: any) => ea && typeof ea.eventId === 'string' && validEventIds.has(ea.eventId))
+      ? eventAttendance.filter((ea) => {
+          if (!validEventIds.has(ea.eventId) || seenEventIds.has(ea.eventId)) return false;
+          seenEventIds.add(ea.eventId);
+          return true;
+        })
       : [];
 
     const result = await prisma.$transaction(async (tx) => {
@@ -872,6 +925,8 @@ const PUBLIC_THEMES_CACHE = new Map<
   { expiresAt: number; payload: { success: boolean; themes: any[]; total: number; supportWhatsappNumber: string } }
 >();
 const PUBLIC_THEMES_TTL_MS = 30_000;
+const PUBLIC_THEMES_MAX_KEYS = 64;
+const ALLOWED_CACHE_CURRENCIES = new Set(['INR', 'USD']);
 
 export function clearPublicThemesCache(): void {
   PUBLIC_THEMES_CACHE.clear();
@@ -886,8 +941,15 @@ router.get('/themes', async (req: Request, res: Response, next: NextFunction) =>
   try {
     const { category, currency = 'INR', mode } = req.query;
     const isGalleryMode = mode === 'gallery';
-    const cur = String(currency).toUpperCase();
-    const cacheKey = `${category ? String(category) : 'all'}:${cur}:${isGalleryMode ? 'gallery' : 'full'}`;
+    const rawCur = String(currency).toUpperCase();
+    const cur = ALLOWED_CACHE_CURRENCIES.has(rawCur) ? rawCur : 'INR';
+    const normalizedCategory =
+      category && category !== 'all' ? normalizeOccasionKey(String(category)).slice(0, 40) : 'all';
+    const cacheKey = `${normalizedCategory}:${cur}:${isGalleryMode ? 'gallery' : 'full'}`;
+    if (PUBLIC_THEMES_CACHE.size >= PUBLIC_THEMES_MAX_KEYS && !PUBLIC_THEMES_CACHE.has(cacheKey)) {
+      const oldestKey = PUBLIC_THEMES_CACHE.keys().next().value;
+      if (oldestKey) PUBLIC_THEMES_CACHE.delete(oldestKey);
+    }
     const cached = PUBLIC_THEMES_CACHE.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
       res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=60, stale-while-revalidate=300');

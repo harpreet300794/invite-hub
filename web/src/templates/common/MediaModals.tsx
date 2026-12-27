@@ -1,7 +1,8 @@
+import { useEffect } from 'react';
 import type { NormalizedPhoto, NormalizedVideo } from './useMasterWeddingState';
 import { isNonEmpty, resolveVideoPlayback } from './invitationRuntime';
 
-/** Shared accessible photo lightbox modal with keyboard arrow & escape support. */
+/** Shared accessible photo lightbox modal with keyboard Escape support. */
 export function SharedLightboxModal({
   photo,
   onClose,
@@ -9,6 +10,15 @@ export function SharedLightboxModal({
   photo: NormalizedPhoto | null | undefined;
   onClose: () => void;
 }) {
+  useEffect(() => {
+    if (!photo) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [photo, onClose]);
+
   if (!photo) return null;
   return (
     <div
@@ -42,6 +52,15 @@ export function SharedVideoModal({
   thumbPosition?: string;
   onClose: () => void;
 }) {
+  useEffect(() => {
+    if (!video) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [video, onClose]);
+
   if (!video) return null;
   const resolved = resolveVideoPlayback(video, previewMode);
   return (
@@ -57,7 +76,13 @@ export function SharedVideoModal({
         </button>
         <div className="aspect-video bg-black">
           {resolved.mode === 'embed' && (
-            <iframe src={resolved.embedUrl} title={video.video_title} className="w-full h-full border-0" allowFullScreen />
+            <iframe
+              src={resolved.embedUrl}
+              title={video.video_title}
+              className="w-full h-full border-0"
+              sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+              allowFullScreen
+            />
           )}
           {resolved.mode === 'native' && (
             <video
