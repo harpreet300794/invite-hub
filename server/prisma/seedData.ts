@@ -183,13 +183,13 @@ const PLATFORM_SETTINGS_SEED: Array<{ key: string; valueJson: unknown; descripti
   },
   {
     key: 'publishing.validity_days',
-    valueJson: 365,
-    description: 'Published invitation live duration in days from first publication before expiring',
+    valueJson: 60,
+    description: 'Maximum published invitation live duration in days from purchase before requiring renewal',
   },
   {
     key: 'publishing.post_event_live_days',
-    valueJson: 90,
-    description: 'Minimum days after last event date that a published invitation stays live before expiry',
+    valueJson: 7,
+    description: 'Maximum days after the last scheduled event date that a published invitation stays live (whichever comes first with validity_days)',
   },
   {
     key: 'publishing.retention_grace_days',

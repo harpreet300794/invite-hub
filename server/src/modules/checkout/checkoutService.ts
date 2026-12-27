@@ -3,6 +3,7 @@ import {
   CampaignReservationStatus,
   CouponRedemptionStatus,
   CreditReservationStatus,
+  InvitationStatus,
   OrderStatus,
   OrderType,
   PaymentGateway,
@@ -26,6 +27,11 @@ import {
 import { computePricingQuote } from '../pricing/pricingEngine';
 import { releaseCreditReservation, reserveCreditForOrder, settleCreditOnAppliedPayment } from '../credits/creditLedger';
 import { grantEntitlementFromSettledOrder } from '../entitlements/entitlementService';
+import {
+  computePublishedExpiryDates,
+  getPublishingPolicy,
+  isInvitationExpired,
+} from '../entitlements/quotaService';
 import { releasePromoAndCouponReservations } from './reservationCleanup';
 import { recordAuditLog } from '../common/audit';
 import {
@@ -382,6 +388,23 @@ export async function createCheckoutOrder(
         currency: order.currency,
         targetNetPriceMinor: firstItem.afterCouponMinor,
       });
+
+      const invAfterZero = await tx.invitation.findUnique({
+        where: { id: order.invitationId },
+        select: { status: true, expiresAt: true, events: { select: { eventDate: true, showEvent: true } } },
+      });
+      if (invAfterZero && isInvitationExpired({ status: invAfterZero.status, expiresAt: invAfterZero.expiresAt }, now)) {
+        const policy = await getPublishingPolicy(tx);
+        const renewed = computePublishedExpiryDates(now, invAfterZero.events, policy, { isRenewal: true });
+        await tx.invitation.update({
+          where: { id: order.invitationId },
+          data: {
+            expiresAt: renewed.expiresAt,
+            retentionUntil: renewed.retentionUntil,
+            ...(invAfterZero.status === InvitationStatus.EXPIRED ? { status: InvitationStatus.PUBLISHED } : {}),
+          },
+        });
+      }
     }
 
     const hydrated = await tx.order.findUniqueOrThrow({
@@ -636,9 +659,27 @@ export async function captureAndSettleOrder(
       existingEntitlementId: ctxSnap.targetEntitlementId ?? null,
     });
 
+    const invState = await tx.invitation.findUnique({
+      where: { id: order.invitationId },
+      select: { status: true, expiresAt: true, events: { select: { eventDate: true, showEvent: true } } },
+    });
+    let renewalData: { expiresAt: Date; retentionUntil: Date; status?: InvitationStatus } | undefined;
+    if (invState && isInvitationExpired({ status: invState.status, expiresAt: invState.expiresAt }, now)) {
+      const policy = await getPublishingPolicy(tx);
+      const renewed = computePublishedExpiryDates(now, invState.events, policy, { isRenewal: true });
+      renewalData = {
+        expiresAt: renewed.expiresAt,
+        retentionUntil: renewed.retentionUntil,
+        ...(invState.status === InvitationStatus.EXPIRED ? { status: InvitationStatus.PUBLISHED } : {}),
+      };
+    }
+
     await tx.invitation.update({
       where: { id: order.invitationId },
-      data: { draftThemeId: item.themeId },
+      data: {
+        draftThemeId: item.themeId,
+        ...(renewalData || {}),
+      },
     });
 
     return {

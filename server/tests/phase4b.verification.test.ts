@@ -241,9 +241,9 @@ test('A7: ADMIN_COMP requires AuditLog & 100%-off coupon produces PAID order pas
     (err: any) => err?.code === 'COMP_AUDIT_REQUIRED'
   );
 
-  // Also verifies optional expiresAt = max(publishedAt+365d, lastEventDate+90d) -> 2028-06-01 + 90d!
+  // Verifies expiresAt = min(publishedAt+60d, lastEventDate+7d) -> capped at now + 60d!
   const prep = await verifyAndPreparePublish(makeCompTx(1), 'inv-comp', now);
-  assert.ok(prep.expiresAt > new Date('2028-06-01T00:00:00Z'));
+  assert.equal(prep.expiresAt.getTime(), now.getTime() + 60 * 86_400_000);
 
   // 100%-off coupon order settles atomically as OrderStatus.PAID with FREE_SETTLEMENT
   let orderStatusUpdated: OrderStatus | null = null;

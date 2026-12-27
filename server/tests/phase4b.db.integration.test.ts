@@ -431,7 +431,9 @@ test('H4, H5, H6 & H7 on real throwaway DB: Shared PG rate-limit escalation, PAI
     });
     return p;
   });
-  assert.ok(prep.expiresAt.getTime() > farEventDate.getTime() + 85 * 86_400_000);
+  // Far event (+500d) is capped at 60d from purchase/publish (whichever comes first)
+  assert.ok(prep.expiresAt.getTime() <= Date.now() + 61 * 86_400_000);
+  assert.ok(prep.expiresAt.getTime() >= Date.now() + 59 * 86_400_000);
 
   // Create a paid upgrade/fresh invitation via real checkout + captureAndSettleOrder so ledger lots & triggers match cleanly
   const inv3 = await testPrisma.invitation.create({

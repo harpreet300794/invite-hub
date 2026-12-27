@@ -1167,3 +1167,101 @@ test('P1-08: USD/INR zero or missing template pricing is rejected; valid USD pri
   assert.equal(orderRes.order.payments[0]?.currency, 'USD');
   assert.equal(orderRes.order.payments[0]?.amountMinor, quote214.totalPayableMinor);
 });
+
+test('Terms expiry policy: min(purchase + 60d, lastEvent + 7d) and paid renewal at same amount', async () => {
+  const ct = await testPrisma.contentType.findUniqueOrThrow({ where: { slug: 'wedding' } });
+  const hostRole = await testPrisma.role.findUniqueOrThrow({ where: { key: 'HOST' } });
+  const theme = await testPrisma.theme.findUniqueOrThrow({ where: { slug: 'test-avail-theme' } });
+
+  const host = await testPrisma.user.create({
+    data: {
+      email: `renew-host-${crypto.randomBytes(4).toString('hex')}@example.com`,
+      passwordHash: await bcrypt.hash('Pass!123456', 10),
+      name: 'Renew Host',
+      emailVerifiedAt: new Date(),
+      userRoles: { create: { roleId: hostRole.id } },
+    },
+  });
+
+  const { computePublishedExpiryDates } = await import('../src/modules/entitlements/quotaService');
+  const policy = { validityDays: 60, postEventLiveDays: 7, retentionGraceDays: 90 };
+  const base = new Date('2027-01-01T00:00:00Z');
+
+  // Case 1: Event in +10d -> expires at +17d (7d after last event comes first)
+  const soon = computePublishedExpiryDates(base, [{ eventDate: new Date('2027-01-11T00:00:00Z'), showEvent: true }], policy);
+  assert.equal(soon.expiresAt.toISOString(), '2027-01-18T00:00:00.000Z');
+
+  // Case 2: Event in +120d -> expires at +60d (60d from purchase comes first)
+  const far = computePublishedExpiryDates(base, [{ eventDate: new Date('2027-05-01T00:00:00Z'), showEvent: true }], policy);
+  assert.equal(far.expiresAt.toISOString(), '2027-03-02T00:00:00.000Z');
+
+  // Case 3: Expired published invitation requires full same-amount renewal (creditAppliedMinor = 0) and restores live status
+  const inv = await testPrisma.invitation.create({
+    data: {
+      userId: host.id,
+      slug: `renew-inv-${crypto.randomBytes(4).toString('hex')}`,
+      title: 'Renewal Wedding',
+      contentTypeId: ct.id,
+      contentSchemaVersion: 1,
+      draftThemeId: theme.id,
+      publishedThemeId: theme.id,
+      status: InvitationStatus.DRAFT,
+      events: { create: { name: 'Reception', eventDate: new Date(Date.now() - 20 * 86_400_000), showEvent: true } },
+    },
+  });
+  const initOrder = await mods.createCheckoutOrder(testPrisma, {
+    userId: host.id,
+    invitationId: inv.id,
+    themeId: theme.id,
+    currency: 'INR',
+    gateway: PaymentGateway.RAZORPAY,
+    idempotencyKey: `renew-init-${crypto.randomUUID()}`,
+  });
+  await mods.captureAndSettleOrder(testPrisma, {
+    paymentId: initOrder.order.payments[0].id,
+    gatewayPaymentId: `pay_ri_${crypto.randomBytes(4).toString('hex')}`,
+    gatewayOrderId: `order_ri_${crypto.randomBytes(4).toString('hex')}`,
+    signatureVerified: true,
+    rawGatewayMetaJson: {},
+  });
+  await testPrisma.invitation.update({
+    where: { id: inv.id },
+    data: {
+      status: InvitationStatus.EXPIRED,
+      publishedAt: new Date(Date.now() - 70 * 86_400_000),
+      publishedRevision: 1,
+      publishedSnapshotJson: { title: 'Renewal Wedding' },
+      expiresAt: new Date(Date.now() - 10 * 86_400_000),
+    },
+  });
+
+  const renewQuote = await mods.computePricingQuote(testPrisma, {
+    userId: host.id,
+    invitationId: inv.id,
+    themeId: theme.id,
+    currency: 'INR',
+  });
+  assert.equal(renewQuote.requiresOrderPayment, true);
+  assert.equal(renewQuote.creditAppliedMinor, 0);
+  assert.equal(renewQuote.totalPayableMinor, 29900);
+
+  const renewOrder = await mods.createCheckoutOrder(testPrisma, {
+    userId: host.id,
+    invitationId: inv.id,
+    themeId: theme.id,
+    currency: 'INR',
+    gateway: PaymentGateway.RAZORPAY,
+    idempotencyKey: `renew-pay-${crypto.randomUUID()}`,
+  });
+  await mods.captureAndSettleOrder(testPrisma, {
+    paymentId: renewOrder.order.payments[0].id,
+    gatewayPaymentId: `pay_rn_${crypto.randomBytes(4).toString('hex')}`,
+    gatewayOrderId: `order_rn_${crypto.randomBytes(4).toString('hex')}`,
+    signatureVerified: true,
+    rawGatewayMetaJson: {},
+  });
+
+  const afterRenew = await testPrisma.invitation.findUniqueOrThrow({ where: { id: inv.id } });
+  assert.equal(afterRenew.status, InvitationStatus.PUBLISHED);
+  assert.ok(afterRenew.expiresAt && afterRenew.expiresAt.getTime() > Date.now() + 59 * 86_400_000);
+});

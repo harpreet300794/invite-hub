@@ -1,6 +1,20 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, ShieldCheck, RotateCcw } from 'lucide-react';
+import {
+  buildWhatsAppChatUrl,
+  DEFAULT_SUPPORT_WHATSAPP_NUMBER,
+  normalizeWhatsAppDigits,
+} from '@invitehub/shared';
+
+function formatSupportNumberDisplay(raw?: string | null): string {
+  const digits = normalizeWhatsAppDigits(raw);
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  return `+${digits}`;
+}
+import api from '../lib/api';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 
@@ -36,14 +50,6 @@ function LegalPageShell({
             {title}
           </h1>
           <p className="text-sm text-[#354A6A] leading-relaxed max-w-2xl">{summary}</p>
-        </div>
-
-        <div className="mb-8 rounded-2xl border border-amber-300/80 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 leading-relaxed">
-          <strong className="font-semibold">Draft Notice — Pending Final Legal Review:</strong>{' '}
-          This document accurately summarizes how The Invite Studio currently operates. Legal entity name,
-          registered business address, grievance officer contact, governing jurisdiction, and final
-          commercial refund timelines should be reviewed and confirmed by legal counsel before full public
-          promotion.
         </div>
 
         <div className="bg-white rounded-3xl border border-[#D4AF37]/30 shadow-sm divide-y divide-[#D4AF37]/15">
@@ -159,7 +165,7 @@ export function PrivacyPolicyPage() {
               <a href="mailto:hello@theinvitestudio.com" className="text-[#8A6D1F] hover:underline font-medium">
                 hello@theinvitestudio.com
               </a>
-              . <em>[Pending review: legal entity details, registered address, DPDP Act Grievance Officer, and exact retention periods.]</em>
+              .
             </p>
           ),
         },
@@ -188,13 +194,15 @@ export function TermsOfServicePage() {
           ),
         },
         {
-          title: '2. Publication Validity & Edits',
+          title: '2. Publication Validity, Edits & Renewal',
           body: (
             <p>
-              Published invitations remain active for the validity period configured by the platform (currently
-              365 days from publication or 90 days after the last scheduled event date, whichever is later,
-              subject to grace retention). Hosts remain responsible for verifying event dates, times, venue
-              details, and privacy visibility settings before sharing links.
+              Published invitations remain live for at most <strong>60 days from purchase</strong> or{' '}
+              <strong>7 days after the last scheduled event date</strong>, <strong>whichever comes first</strong>.
+              Hosts can continue editing content on their purchased template while it is active. To keep
+              an invitation live longer, hosts must <strong>renew it for the same template amount</strong>.
+              Hosts remain responsible for verifying event dates, times, venue details, and privacy
+              visibility settings before sharing links.
             </p>
           ),
         },
@@ -230,7 +238,7 @@ export function TermsOfServicePage() {
               <a href="mailto:hello@theinvitestudio.com" className="text-[#8A6D1F] hover:underline font-medium">
                 hello@theinvitestudio.com
               </a>
-              . <em>[Pending review: liability cap, arbitration/governing law, and registered corporate entity.]</em>
+              .
             </p>
           ),
         },
@@ -240,12 +248,41 @@ export function TermsOfServicePage() {
 }
 
 export function RefundPolicyPage() {
+  const [supportWhatsappNumber, setSupportWhatsappNumber] = useState<string>(
+    DEFAULT_SUPPORT_WHATSAPP_NUMBER
+  );
+
+  useEffect(() => {
+    let mounted = true;
+    api
+      .get('/api/public/site-config')
+      .then((res) => {
+        if (!mounted) return;
+        const num = res.data?.supportWhatsappNumber;
+        if (typeof num === 'string' && num.trim()) {
+          setSupportWhatsappNumber(num.trim());
+        }
+      })
+      .catch(() => {
+        // Fall back to DEFAULT_SUPPORT_WHATSAPP_NUMBER silently if unavailable
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const whatsappUrl = buildWhatsAppChatUrl({
+    number: supportWhatsappNumber,
+    message: 'Hi! I need billing or refund support for my invitation on The Invite Studio.',
+  });
+  const whatsappDisplay = formatSupportNumberDisplay(supportWhatsappNumber);
+
   return (
     <LegalPageShell
       icon={<RotateCcw className="w-3.5 h-3.5" />}
       eyebrow="Billing & Refunds"
       title="Refund & Cancellation Policy"
-      summary="How template purchases, design switches, cancellations, failed payments, and refunds are handled."
+      summary="How template purchases, editing after payment, design switches, failed payments, and refunds are handled."
       sections={[
         {
           title: '1. Preview Before You Pay',
@@ -253,7 +290,8 @@ export function RefundPolicyPage() {
             <p>
               Because The Invite Studio allows you to browse, customize, and preview every template for free
               before paying to publish, we encourage reviewing your invitation details, mobile layout, and
-              event schedule prior to completing checkout.
+              event schedule prior to completing checkout. After payment, you can still edit your purchased
+              template&apos;s content, photos, videos, music, and event details during its active validity window.
             </p>
           ),
         },
@@ -268,12 +306,11 @@ export function RefundPolicyPage() {
           ),
         },
         {
-          title: '3. Design Switches & Credit Adjustments',
+          title: '3. Design Switches',
           body: (
             <p>
-              After purchasing an invitation design, eligible lateral design switches or upgrades may be
-              applied using the invitation&apos;s available credit balance and swap allowance displayed on
-              the checkout screen. Any price difference is shown before payment confirmation.
+              Design switches are <strong>not offered after payment</strong>. Each purchase covers the single
+              selected template design for one invitation, so please preview designs carefully before paying.
             </p>
           ),
         },
@@ -281,10 +318,8 @@ export function RefundPolicyPage() {
           title: '4. Refunds for Published Invitations',
           body: (
             <p>
-              Once a digital invitation has been published and made live for guests, approved refunds revoke
-              active publishing entitlements and unpublish the live link. Partial or full refund eligibility
-              and processing timelines depend on the reason for the request and Razorpay/bank settlement
-              windows. <em>[Pending owner/legal decision: confirm exact refund eligibility window, e.g. 24h/7d or non-refundable once published, and standard 5–7 business day bank credit timeline.]</em>
+              <strong>No refunds</strong> are offered once a template purchase is completed or an invitation is
+              published, except in cases of verified failed settlements or duplicate charges described above.
             </p>
           ),
         },
@@ -292,11 +327,23 @@ export function RefundPolicyPage() {
           title: '5. How to Request Support',
           body: (
             <p>
-              Email{' '}
+              Reach us via{' '}
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#8A6D1F] hover:underline font-medium"
+              >
+                WhatsApp ({whatsappDisplay})
+              </a>
+              , email{' '}
               <a href="mailto:hello@theinvitestudio.com" className="text-[#8A6D1F] hover:underline font-medium">
                 hello@theinvitestudio.com
-              </a>{' '}
-              or reach us via the <Link to="/contact" className="text-[#8A6D1F] hover:underline font-medium">Contact page</Link>{' '}
+              </a>
+              , or the{' '}
+              <Link to="/contact" className="text-[#8A6D1F] hover:underline font-medium">
+                Contact page
+              </Link>{' '}
               with your registered email address and order number.
             </p>
           ),

@@ -2,6 +2,7 @@ import { CampaignStatus, DiscountType, StackingPolicy, TaxMode, EntitlementStatu
 import { computeTaxExclusiveSplit, computeTaxInclusiveSplit, OrderType } from '@invitehub/shared';
 import { DomainError } from '../common/errors';
 import { DbClient, getPlatformSetting } from '../common/locks';
+import { isInvitationExpired } from '../entitlements/quotaService';
 
 export type QuoteAction =
   | 'ALREADY_OWNED'
@@ -203,8 +204,13 @@ export async function computePricingQuote(
     },
   });
 
-  // 1. Check already owned or suspended balance settlement
-  if (existingEntitlement?.status === EntitlementStatus.ACTIVE) {
+  const isExpiredForRenewal = isInvitationExpired(
+    { status: invitation.status, expiresAt: invitation.expiresAt },
+    now
+  );
+
+  // 1. Check already owned (only while validity period has NOT expired) or suspended balance settlement
+  if (existingEntitlement?.status === EntitlementStatus.ACTIVE && !isExpiredForRenewal) {
     return {
       invitationId: invitation.id,
       themeId: theme.id,
@@ -463,9 +469,11 @@ export async function computePricingQuote(
   const afterCouponMinor = afterCampaignPromoMinor - couponDiscountMinor;
 
   // 3. Determine action based on existing invitation credit pool & lateral swap allowance
-  // Note: No template is free to publish; if promo/coupon brings first-time price to 0, require a settled paid/zero-total order flow or admin comp rather than unrecorded free claim.
-  if (availableCreditMinor === 0) {
-    if (reservedCreditMinor > 0) {
+  // Note: Expired invitations require a full renewal payment at the same template price (no old credit offset).
+  // No template is free to publish; if promo/coupon brings price to 0, require a settled zero-total order flow or admin comp.
+  const isRenewal = Boolean(isExpiredForRenewal && existingEntitlement?.status === EntitlementStatus.ACTIVE);
+  if (availableCreditMinor === 0 || isRenewal) {
+    if (!isRenewal && reservedCreditMinor > 0) {
       throw new DomainError(
         409,
         'CREDIT_RESERVATION_ACTIVE',
@@ -508,8 +516,10 @@ export async function computePricingQuote(
       lateralSwapsRemaining,
       appliedCampaigns,
       appliedCoupon,
-      targetEntitlementId: null,
-      explanationSummary: `Initial purchase of "${theme.name}": net price ${(afterCouponMinor / 100).toFixed(2)} ${currency}.`,
+      targetEntitlementId: isRenewal ? existingEntitlement!.id : null,
+      explanationSummary: isRenewal
+        ? `Renew "${theme.name}" for ${(afterCouponMinor / 100).toFixed(2)} ${currency} (up to 60 days from purchase or 7 days after your last event, whichever comes first).`
+        : `Initial purchase of "${theme.name}": net price ${(afterCouponMinor / 100).toFixed(2)} ${currency}.`,
     };
   }
 

@@ -199,13 +199,14 @@ test('verifyAndPreparePublish enforces PAID order, active entitlement, visible e
     (err: any) => err?.code === 'INVITATION_EXPIRED'
   );
 
-  // Valid -> computes 365d expiry & 90d retention grace
+  // Valid -> computes min(60d from purchase/publish, 7d post-event) expiry & 90d retention grace
   const prep = await verifyAndPreparePublish(
     makeStubTx({ hasEntitlement: true, orderStatus: OrderStatus.PAID, visibleEventCount: 2 }),
     'inv-1',
     now
   );
   assert.ok(prep.expiresAt > now);
+  assert.ok(prep.expiresAt.getTime() <= now.getTime() + 60 * 86_400_000 + 1000);
   assert.ok(prep.retentionUntil > prep.expiresAt);
   assert.equal(isInvitationExpired({ status: InvitationStatus.PUBLISHED, expiresAt: prep.expiresAt }, now), false);
 });

@@ -772,17 +772,24 @@ router.put('/:id', requireHostAccess, async (req: Request, res: Response, next: 
         }
       }
 
-      // H5: When events change on a published invitation, recompute expiresAt = max(publishedAt+validity, lastEventDate+post_event_live_days)
+      // Recompute expiresAt = min(purchaseOrPublishDate + validity_days, lastEventDate + post_event_live_days)
       let nextExpiresAt: Date | undefined;
       let nextRetentionUntil: Date | undefined;
       if (eventsData !== undefined && existing.status === InvitationStatus.PUBLISHED) {
-        const policy = await getPublishingPolicy(tx);
-        const latestEvents = await tx.event.findMany({
-          where: { invitationId: id },
-          select: { eventDate: true, showEvent: true },
-        });
+        const [policy, latestPaidOrder, latestEvents] = await Promise.all([
+          getPublishingPolicy(tx),
+          tx.order.findFirst({
+            where: { invitationId: id, status: OrderStatus.PAID },
+            orderBy: { paidAt: 'desc' },
+            select: { paidAt: true },
+          }),
+          tx.event.findMany({
+            where: { invitationId: id },
+            select: { eventDate: true, showEvent: true },
+          }),
+        ]);
         const recomputed = computePublishedExpiryDates(
-          existing.publishedAt || new Date(),
+          latestPaidOrder?.paidAt || existing.publishedAt || new Date(),
           latestEvents,
           policy
         );

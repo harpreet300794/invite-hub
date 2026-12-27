@@ -57,28 +57,32 @@ export async function getBrandingPolicy(db: DbClient): Promise<BrandingPolicy> {
   };
 }
 
-/** Resolve published invitation lifetime, post-event live floor, and retention grace settings. */
+/** Resolve published invitation lifetime (default 60d from purchase), post-event live cap (default 7d), and retention grace settings. */
 export async function getPublishingPolicy(db: DbClient): Promise<PublishingPolicy> {
   const [validityDays, postEventLiveDays, retentionGraceDays] = await Promise.all([
-    getPlatformSetting<number>(db, 'publishing.validity_days', 365),
-    getPlatformSetting<number>(db, 'publishing.post_event_live_days', 90),
+    getPlatformSetting<number>(db, 'publishing.validity_days', 60),
+    getPlatformSetting<number>(db, 'publishing.post_event_live_days', 7),
     getPlatformSetting<number>(db, 'publishing.retention_grace_days', 90),
   ]);
   return {
-    validityDays: Number.isInteger(validityDays) && validityDays >= 7 ? validityDays : 365,
-    postEventLiveDays: Number.isInteger(postEventLiveDays) && postEventLiveDays >= 7 ? postEventLiveDays : 90,
+    validityDays: Number.isInteger(validityDays) && validityDays >= 7 ? validityDays : 60,
+    postEventLiveDays: Number.isInteger(postEventLiveDays) && postEventLiveDays >= 7 ? postEventLiveDays : 7,
     retentionGraceDays: Number.isInteger(retentionGraceDays) && retentionGraceDays >= 7 ? retentionGraceDays : 90,
   };
 }
 
 /**
- * H5 Formula: `expiresAt = max(baseDate + validity_days, lastEventDate + post_event_live_days)`.
+ * Published validity formula:
+ * `expiresAt = min(baseDate + validity_days, lastEventDate + post_event_live_days)` (whichever comes first).
+ * For renewals after an event has already passed beyond `post_event_live_days`, falls back to `baseDate + validity_days`
+ * so a paid renewal is never immediately expired.
  * `retentionUntil = expiresAt + retention_grace_days`.
  */
 export function computePublishedExpiryDates(
   baseDate: Date,
   events: ReadonlyArray<{ eventDate: Date | string; showEvent?: boolean }>,
-  policy: PublishingPolicy
+  policy: PublishingPolicy,
+  options?: { isRenewal?: boolean }
 ): { expiresAt: Date; retentionUntil: Date } {
   const baseValidUntil = new Date(baseDate.getTime() + policy.validityDays * 86_400_000);
   const visible = events.filter((ev) => ev.showEvent !== false);
@@ -87,10 +91,14 @@ export function computePublishedExpiryDates(
     if (Number.isNaN(d.getTime())) return latest;
     return !latest || d.getTime() > latest.getTime() ? d : latest;
   }, null);
-  const postEventFloor = lastEventDate
+  const postEventCutoff = lastEventDate
     ? new Date(lastEventDate.getTime() + policy.postEventLiveDays * 86_400_000)
     : baseValidUntil;
-  const expiresAt = postEventFloor.getTime() > baseValidUntil.getTime() ? postEventFloor : baseValidUntil;
+  const effectivePostEvent =
+    options?.isRenewal && postEventCutoff.getTime() <= baseDate.getTime()
+      ? baseValidUntil
+      : postEventCutoff;
+  const expiresAt = effectivePostEvent.getTime() < baseValidUntil.getTime() ? effectivePostEvent : baseValidUntil;
   const retentionUntil = new Date(expiresAt.getTime() + policy.retentionGraceDays * 86_400_000);
   return { expiresAt, retentionUntil };
 }
@@ -211,11 +219,22 @@ export async function verifyAndPreparePublish(
     }
   }
 
-  const computed = computePublishedExpiryDates(invitation.publishedAt || now, visibleEvents, policy);
-  const expiresAt = invitation.expiresAt
-    ? (computed.expiresAt.getTime() > invitation.expiresAt.getTime() ? computed.expiresAt : invitation.expiresAt)
-    : computed.expiresAt;
-  const retentionUntil = new Date(expiresAt.getTime() + policy.retentionGraceDays * 86_400_000);
+  const latestPaidOrder =
+    !activeEntitlement.orderItem?.order?.paidAt && typeof tx.order?.findFirst === 'function'
+      ? await tx.order.findFirst({
+          where: { invitationId, status: OrderStatus.PAID },
+          orderBy: { paidAt: 'desc' },
+          select: { paidAt: true },
+        })
+      : null;
+  const baseDate =
+    activeEntitlement.orderItem?.order?.paidAt ||
+    latestPaidOrder?.paidAt ||
+    invitation.publishedAt ||
+    now;
+  const computed = computePublishedExpiryDates(baseDate, visibleEvents, policy);
+  const expiresAt = computed.expiresAt;
+  const retentionUntil = computed.retentionUntil;
 
   return {
     invitation,
