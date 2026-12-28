@@ -1415,7 +1415,7 @@ export default function TemplateGallery() {
               const isCardActive = hoveredCardId === template.id || tappedScrollId === template.id;
               const formattedPrice =
                 template.priceAmount > 0
-                  ? `₹${Math.round(template.priceAmount / 100).toLocaleString('en-IN')}`
+                  ? `Rs ${Math.round(template.priceAmount / 100).toLocaleString('en-IN')}`
                   : 'Price at checkout';
               const categoryLabel = template.category.replace(/_/g, ' ');
               const whatsappHref = buildWhatsAppChatUrl({
@@ -1551,7 +1551,6 @@ export default function TemplateGallery() {
                           <span className="text-[20px] font-bold text-[#0F2D56] tracking-tight">
                             {formattedPrice}
                           </span>
-                          <span className="text-[11px] text-[#4A5B78]">/ invite</span>
                         </div>
                         <span className="text-[11px] font-semibold text-[#B58E24] whitespace-nowrap">
                           Instant customization
